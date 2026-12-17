@@ -17,7 +17,7 @@ function Router() {
   useEffect(() => {
     if (projectSlug || hash.length < 2) return;
     document.getElementById(hash.slice(1))?.scrollIntoView();
-  }, [projectSlug]);
+  }, [projectSlug, hash]);
 
   return (
     <BaseLayout>

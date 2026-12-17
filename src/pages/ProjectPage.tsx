@@ -12,9 +12,23 @@ export default function ProjectPage({ slug }: { slug: string }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
-  if (state.status === "loading") return <p>Cargando…</p>;
-
   const project = state.status === "success" ? state.projects.find((p) => p.slug === slug) : undefined;
+
+  useEffect(() => {
+    if (project) document.title = t.detail.titleOf(project.prettyName);
+  }, [project, t]);
+
+  if (state.status === "loading") return <p>{t.loading}</p>;
+
+  if (state.status === "error") return (
+    <section className="scene project-page">
+      <div className="shell project-shell">
+        <a className="project-back" href="#proyectos"><PixelHand /> {t.detail.back}</a>
+        <h1 className="project-title">{t.loadError}</h1>
+        <button type="button" className="retry-btn" onClick={state.retry}>{t.retry}</button>
+      </div>
+    </section>
+  );
 
   if (!project) {
     return (
@@ -27,7 +41,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
     );
   }
 
-  const description = project.description ?? (t.lang === "es" ? "Sin descripción" : "No description");
+  const description = project.description ?? t.noDesc;
 
   return (
     <section className="scene project-page">
@@ -38,21 +52,15 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <p className="project-desc">{description}</p>
 
         <figure className="project-frame">
-          {/* Cambiamos el role a "region" porque es un iframe, no una imagen */}
-          <div className="project-screen" role="region" aria-label={`Demo de ${project.prettyName}`}>
-
-            {/* 👇 AQUÍ ESTÁ EL IFRAME INTEGRADO 👇 */}
+          <div className="project-screen" role="region" aria-label={t.detail.demoAria(project.prettyName)}>
             {project.enlacePage ? (
               <iframe
                 src={project.enlacePage}
                 title={project.prettyName}
-                loading="lazy"
-                style={{ width: '100%', height: '100%', border: 'none' }}
               />
             ) : (
-              <span>Demo no disponible</span>
+              <span>{t.detail.noDemo}</span>
             )}
-
           </div>
         </figure>
 
@@ -68,9 +76,11 @@ export default function ProjectPage({ slug }: { slug: string }) {
               <PixelHand /> {t.detail.demo}
             </a>
           )}
-          <a className="project-code" href={project.enlaceDemo} target="_blank" rel="noreferrer">
-            <PixelHand /> {t.detail.code}
-          </a>
+          {project.enlaceDemo && (
+            <a className="project-code" href={project.enlaceDemo} target="_blank" rel="noreferrer">
+              <PixelHand /> {t.detail.code}
+            </a>
+          )}
         </div>
       </div>
     </section>

@@ -2,12 +2,17 @@ import type { Dict } from "./es";
 
 const en: Dict = {
   lang: "en",
-  nav: { aria: "Main navigation", home: "lira, go to top", github: "Visit GitHub profile", switch: "cambiar idioma a español" },
+  nav: { aria: "Main navigation", home: "lira, go to top", github: "Visit GitHub profile", switch: "switch language to Spanish", skip: "skip to content" },
   navItems: { "sobre-mi": ["about me", "me"], tecnologias: ["technologies", "tech"], proyectos: ["projects", "projects"], contacto: ["contact", "contact"] },
   role: "DAW2 student",
   intro:
     "Hi, I'm Lira Acedo Gijón, a second-year Web Application Development student. Welcome to my little world of code.",
   seeProjects: "See projects",
+  loading: "Loading…",
+  loadError: "Could not load the projects.",
+  retry: "retry",
+  noDesc: "No description",
+  loader: { text: "loading", progress: "loading progress" },
   about: {
     title: "about me",
     lines: [
@@ -50,7 +55,7 @@ const en: Dict = {
       // "API BIBLIOTECA": "REST API to manage loans for a school library.",
     },
   },
-  detail: { back: "back", code: "view code", demo: "live demo", tech: "technologies", image: "Screenshot of", notFound: "Project not found" },
+  detail: { back: "back", code: "view code", demo: "live demo", tech: "technologies", image: "Screenshot of", notFound: "Project not found", noDemo: "demo not available", demoAria: (name) => `Demo of ${name}`, titleOf: (name) => `${name} | My Portfolio` },
   playground: {
     send: "send",
     sending: "sending...",

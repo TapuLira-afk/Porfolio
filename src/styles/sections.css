@@ -279,7 +279,6 @@
   overflow-x: auto;
   font-family: var(--font-pixel);
   text-transform: uppercase;
-  scrollbar-width: none;
 }
 
 .pocket-tabs button,
@@ -1019,4 +1018,20 @@ button.is-active .pixel-hand {
   .loader-dots::after {
     animation: none !important;
   }
+}
+
+/* botón de reintento (estado de error de proyectos) */
+.retry-btn {
+  border: 3px solid #fff;
+  padding: 0.5rem 1.1rem;
+  background: var(--void);
+  color: #fff;
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+}
+
+.retry-btn:hover,
+.retry-btn:focus-visible {
+  background: #fff;
+  color: var(--void);
 }

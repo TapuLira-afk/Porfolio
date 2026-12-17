@@ -5,8 +5,7 @@ import PixelHand from "./PixelHand";
 export default function Loader({ onDone, minMs = 900 }: { onDone: () => void; minMs?: number }) {
   const [progress, setProgress] = useState(0);
   const [leaving, setLeaving] = useState(false);
-  const { lang } = useLanguage();
-  const es = lang === "es";
+  const { t } = useLanguage();
 
   useEffect(() => {
     const start = performance.now();
@@ -17,10 +16,17 @@ export default function Loader({ onDone, minMs = 900 }: { onDone: () => void; mi
       if (document.readyState === "complete") res();
       else window.addEventListener("load", () => res(), { once: true });
     });
-    Promise.all([loaded, document.fonts.ready]).then(() => {
+    const assets = Promise.all([loaded, document.fonts.ready]).then(() => {
       const imgs = Array.from(document.images).map((i) => i.decode().catch(() => undefined));
       return Promise.all(imgs);
-    }).then(() => {
+    });
+
+    // Tope de seguridad: nunca dejamos el loader colgado si algo tarda demasiado.
+    const cap = new Promise<void>((res) => {
+      setTimeout(res, 2500);
+    });
+
+    Promise.race([assets, cap]).then(() => {
       ready = true;
     });
 
@@ -57,12 +63,13 @@ export default function Loader({ onDone, minMs = 900 }: { onDone: () => void; mi
     <div className={`loader ${leaving ? "is-leaving" : ""}`} role="status" aria-live="polite">
       <div className="loader-box dialog">
         <p className="loader-text">
-          {es ? "cargando" : "loading"}
+          {t.loader.text}
           <span className="loader-dots" aria-hidden="true" />
         </p>
         <div
           className="loader-bar"
           role="progressbar"
+          aria-label={t.loader.progress}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={pct}

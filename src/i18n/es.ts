@@ -1,11 +1,16 @@
 const es = {
   lang: "es",
-  nav: { aria: "Navegación principal", home: "lira, ir al inicio", github: "Visitar perfil de GitHub", switch: "cambiar idioma a inglés" },
+  nav: { aria: "Navegación principal", home: "lira, ir al inicio", github: "Visitar perfil de GitHub", switch: "cambiar idioma a inglés", skip: "saltar al contenido" },
   navItems: { "sobre-mi": ["sobre mí", "mí"], tecnologias: ["tecnologías", "tecnologías"], proyectos: ["proyectos", "proyectos"], contacto: ["contacto", "contacto"] } as Record<string, [string, string]>,
   role: "Estudiante de DAW2",
   intro:
     "Hola, soy Lira Acedo Gijón, estudiante de segundo de Desarrollo de Aplicaciones Web. Bienvenida a mi pequeño mundo de código.",
   seeProjects: "Ver proyectos",
+  loading: "Cargando…",
+  loadError: "No se pudieron cargar los proyectos.",
+  retry: "reintentar",
+  noDesc: "Sin descripción",
+  loader: { text: "cargando", progress: "progreso de carga" },
   about: {
     title: "sobre mí",
     lines: [
@@ -49,7 +54,7 @@ const es = {
       "La Armeria RPG": "Práctica de JavaScript ES6 para crear una armería RPG con clases, catálogo, jugador, filtros, búsqueda, ofertas no acumulativas y compras con notificaciones."
     } as Record<string, string>,
   },
-  detail: { back: "volver", code: "ver código", demo: "ver demo", tech: "tecnologías", image: "Captura de", notFound: "Proyecto no encontrado" },
+  detail: { back: "volver", code: "ver código", demo: "ver demo", tech: "tecnologías", image: "Captura de", notFound: "Proyecto no encontrado", noDemo: "demo no disponible", demoAria: (name: string) => `Demo de ${name}`, titleOf: (name: string) => `${name} | Mi Portafolio` },
   playground: {
     send: "enviar",
     sending: "enviando...",

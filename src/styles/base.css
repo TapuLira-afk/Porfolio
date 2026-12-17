@@ -1,10 +1,22 @@
 html {
   scroll-behavior: smooth;
-  scrollbar-width: none;
+  scrollbar-width: thin;
+  scrollbar-color: #fff rgb(10 10 10 / 40%);
 }
 
-html::-webkit-scrollbar {
-  display: none;
+::-webkit-scrollbar {
+  width: 12px;
+  height: 12px;
+}
+
+::-webkit-scrollbar-track {
+  background: rgb(10 10 10 / 40%);
+}
+
+::-webkit-scrollbar-thumb {
+  background: #fff;
+  border: 3px solid rgb(10 10 10 / 40%);
+  background-clip: padding-box;
 }
 
 body {
@@ -19,6 +31,24 @@ body {
 a {
   color: inherit;
   text-decoration: none;
+}
+
+.skip-link {
+  position: fixed;
+  top: 0.6rem;
+  left: 0.6rem;
+  z-index: 100;
+  transform: translateY(-250%);
+  border: 3px solid #fff;
+  padding: 0.4rem 0.9rem;
+  background: var(--void);
+  color: #fff;
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
 }
 
 button {

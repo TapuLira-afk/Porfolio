@@ -6,7 +6,7 @@ export default function CharacterCard({ project }: { project: Project }) {
   const { t } = useLanguage();
 
   // Si no hay descripción en GitHub, usamos un texto por defecto
-  const description = project.description ?? (t.lang === "es" ? "Sin descripción" : "No description");
+  const description = project.description ?? t.noDesc;
 
   return (
     <a className="char-card" href={`#/proyecto/${project.slug}`}>

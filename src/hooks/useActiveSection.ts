@@ -8,6 +8,7 @@ export default function useActiveSection(ids: string[]) {
       (entries) => {
         entries.forEach((e) => {
           if (e.isIntersecting) setActive(e.target.id);
+          else setActive((prev) => (prev === e.target.id ? "" : prev));
         });
       },
       { rootMargin: "-40% 0px -55% 0px" },

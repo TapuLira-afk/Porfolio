@@ -163,11 +163,6 @@
   font-size: 0.85rem;
   text-transform: uppercase;
   white-space: nowrap;
-  scrollbar-width: none;
-}
-
-.mobile-nav::-webkit-scrollbar {
-  display: none;
 }
 
 .mobile-nav a.is-active {

@@ -23,12 +23,12 @@ export default function Tech() {
         <h2 className="scene-title">{`{ ${t.tech.title} }`}</h2>
 
         <div className="pocket">
-          <div className="pocket-box pocket-tabs" role="tablist">
+          <div className="pocket-box pocket-tabs">
             {techGroups.map((g) => (
               <button
                 key={g.id}
-                role="tab"
-                aria-selected={g.id === groupId}
+                type="button"
+                aria-pressed={g.id === groupId}
                 className={g.id === groupId ? "is-active" : ""}
                 onClick={() => pickGroup(g.id)}
               >
@@ -52,9 +52,10 @@ export default function Tech() {
               {group.items.map((item, i) => (
                 <li key={item.name}>
                   <button
+                    type="button"
+                    aria-pressed={i === index}
                     className={i === index ? "is-active" : ""}
                     onClick={() => setIndex(i)}
-                    onMouseEnter={() => setIndex(i)}
                   >
                     <PixelHand />
                     <TechLogo name={item.name} />
