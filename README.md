@@ -1,5 +1,12 @@
 # Portafolio Personal
 
+[![Deploy to GitHub Pages](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml)
+[![Lighthouse Scores](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml)
+[![Quality Gate](https://sonarcloud.io/api/project_badges/quality_gate?project=TapuLira-afk_Porfolio)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
+[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=reliability_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
+[![Security](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=security_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
+[![Stars](https://img.shields.io/github/stars/TapuLira-afk/Porfolio.svg)](https://github.com/TapuLira-afk/Porfolio)
+
 Aplicación de portafolio personal construida con React 19, Vite y Tailwind CSS v4. Muestra proyectos, habilidades y experiencia profesional en un formato retro-pixel responsive, con puntuaciones de Lighthouse en el pie de página actualizadas automáticamente en cada despliegue.
 
 **Sitio en vivo:** <https://tapulira-afk.github.io/Porfolio/>
