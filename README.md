@@ -19,8 +19,6 @@
 
 </div>
 
-> 🎮 **Modo retro activado.** Aplicación de portafolio personal construida con React 19, Vite y Tailwind CSS v4: proyectos, habilidades y experiencia profesional en un formato retro-pixel responsive, con las puntuaciones de Lighthouse del pie de página actualizadas automáticamente en cada despliegue.
-
 ---
 
 ## ✨ Características
