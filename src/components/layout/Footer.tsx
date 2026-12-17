@@ -1,6 +1,7 @@
 import { profile } from "../../data/profile";
 import { useLanguage } from "../../i18n/LanguageContext";
 import { GithubIcon, GitlabIcon, MailIcon } from "../ui/Icons";
+import LighthouseScores from "./LighthouseScores";
 
 const socials = [
   { label: "Email", href: `mailto:${profile.email}`, Icon: MailIcon },
@@ -31,6 +32,7 @@ export default function Footer() {
         <p>
           © {new Date().getFullYear()} {profile.name} · {t.footer}
         </p>
+        <LighthouseScores />
       </div>
     </footer>
   );

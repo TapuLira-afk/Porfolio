@@ -76,6 +76,13 @@ const en: Dict = {
     },
   },
   contact: { title: "contact", text: "Want to talk? Choose how you'd like to contact me." },
+  lighthouse: {
+    title: "lighthouse",
+    performance: "performance",
+    accessibility: "accessibility",
+    bestPractices: "best practices",
+    seo: "seo",
+  },
   footer: "made with pixels",
   bulb: { night: "Night mode on", day: "Day mode on" },
 };

@@ -75,6 +75,13 @@ const es = {
     } as Record<string, string>,
   },
   contact: { title: "contacto", text: "¿Hablamos? Elige como contactarme." },
+  lighthouse: {
+    title: "lighthouse",
+    performance: "rendimiento",
+    accessibility: "accesibilidad",
+    bestPractices: "buenas prácticas",
+    seo: "seo",
+  },
   footer: "Desarrolladora Full Stack",
   bulb: { night: "Modo noche activado", day: "Modo día activado" },
 };

@@ -849,6 +849,119 @@ button.is-active .pixel-hand {
   height: 1.5rem;
 }
 
+/* lighthouse scores */
+.lighthouse {
+  margin-top: 1rem;
+  padding-top: 0.9rem;
+  border-top: 2px dashed rgb(255 255 255 / 35%);
+  animation: lh-rise 0.4s steps(3) both;
+}
+
+@keyframes lh-rise {
+  from {
+    opacity: 0;
+    transform: translateY(5px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* mayor especificidad que `.footer-box p`, que fija margin: 0 */
+.lighthouse .lighthouse-title {
+  margin: 0 0 0.7rem;
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--lilac);
+}
+
+.lighthouse-rings {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lighthouse-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.lh-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: inherit;
+}
+
+.lh-ring-svg {
+  width: 3.4rem;
+  height: 3.4rem;
+  transform: rotate(-90deg);
+}
+
+.lh-ring-track {
+  fill: none;
+  stroke: rgb(255 255 255 / 20%);
+  stroke-width: 4;
+}
+
+.lh-ring-arc {
+  fill: none;
+  stroke-width: 4;
+  stroke-linecap: round;
+}
+
+.lh-ring--good .lh-ring-arc {
+  stroke: var(--juice);
+}
+
+.lh-ring--warn .lh-ring-arc {
+  stroke: var(--gold);
+}
+
+.lh-ring--bad .lh-ring-arc {
+  stroke: var(--hp);
+}
+
+.lh-ring-number {
+  position: absolute;
+  font-family: var(--font-pixel);
+  font-size: 0.95rem;
+}
+
+.lh-ring-label {
+  font-family: var(--font-pixel);
+  font-size: 0.65rem;
+  color: rgb(255 255 255 / 75%);
+}
+
+a.lh-ring:hover .lh-ring-number,
+a.lh-ring:focus-visible .lh-ring-number {
+  color: #fff;
+}
+
+@media (max-width: 520px) {
+  .lh-ring-svg {
+    width: 2.8rem;
+    height: 2.8rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lighthouse {
+    animation: none;
+  }
+}
+
 /* móvil */
 @media (max-width: 520px) {
   .scene {
