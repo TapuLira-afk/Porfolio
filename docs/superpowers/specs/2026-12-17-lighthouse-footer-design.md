@@ -67,6 +67,12 @@ sitio ante empleadores, clientes y colaboradores.
 - **i18n**: etiquetas de categoría en español e inglés siguiendo el patrón existente
   de `src/i18n/` (contexto `useLanguage`).
 - **Estilos**: en `src/styles/sections.css`, junto a las reglas actuales del footer.
+- **Estética (pedido de la usuaria)**: los anillos deben seguir la estética artística
+  de la página (portafolio "preciosa en plan artística", estilo Jesse Zhou): usar la
+  paleta y tipografías existentes (Gaegu / Pixelify Sans), animaciones suaves y
+  transiciones coherentes con el resto del sitio, sin introducir colores fuera del
+  lenguaje visual del proyecto. Los colores semánticos Lighthouse (verde/naranja/rojo) se
+  integran con la paleta actual en lugar de imponerse en crudo.
 - **Siembra inicial**: commitear un `public/lighthouse-scores.json` inicial (con la
   última auditoría conocida: perf 0.99, a11y 1.0, bp 0.78, seo 1.0) para que el
   footer funcione desde el primer momento, sin esperar al primer workflow.
