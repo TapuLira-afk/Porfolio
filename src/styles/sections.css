@@ -920,16 +920,17 @@ button.is-active .pixel-hand {
   stroke-linecap: round;
 }
 
+/* bandas derivadas del rosa firma --floor (#FFD6F6): más rojo = peor */
 .lh-ring--good .lh-ring-arc {
-  stroke: var(--juice);
+  stroke: var(--floor);
 }
 
 .lh-ring--warn .lh-ring-arc {
-  stroke: var(--gold);
+  stroke: color-mix(in srgb, var(--floor) 50%, var(--hp));
 }
 
 .lh-ring--bad .lh-ring-arc {
-  stroke: var(--hp);
+  stroke: color-mix(in srgb, var(--floor) 25%, var(--hp));
 }
 
 .lh-ring-number {
