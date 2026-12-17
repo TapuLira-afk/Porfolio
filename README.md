@@ -1,11 +1,18 @@
 # Portafolio Personal
 
 [![Deploy to GitHub Pages](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml)
-[![Lighthouse Scores](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml)
+[![Lighthouse](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml)
 [![Quality Gate](https://sonarcloud.io/api/project_badges/quality_gate?project=TapuLira-afk_Porfolio)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
 [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=reliability_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
 [![Security](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=security_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
-[![Stars](https://img.shields.io/github/stars/TapuLira-afk/Porfolio.svg)](https://github.com/TapuLira-afk/Porfolio)
+
+![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-9135FF?style=for-the-badge&logo=vite&logoColor=white)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
+![Vitest](https://img.shields.io/badge/Vitest-00FF74?style=for-the-badge&logo=vitest&logoColor=black)
+![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)
+![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
 
 Aplicación de portafolio personal construida con React 19, Vite y Tailwind CSS v4. Muestra proyectos, habilidades y experiencia profesional en un formato retro-pixel responsive, con puntuaciones de Lighthouse en el pie de página actualizadas automáticamente en cada despliegue.
 
@@ -82,4 +89,4 @@ El workflow `update-projects.yml` (disparación manual) reconstruye la API del r
 
 ## Autora
 
-Desarrollado por Lira Acedo Gijon
+Desarrollado por [Lira Acedo Gijon](https://github.com/TapuLira-afk)
