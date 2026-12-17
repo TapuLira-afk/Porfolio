@@ -26,9 +26,12 @@ export default function Loader({ onDone, minMs = 900 }: { onDone: () => void; mi
       setTimeout(res, 2500);
     });
 
-    Promise.race([assets, cap]).then(() => {
-      ready = true;
-    });
+    // catch: si assets rechaza (p. ej. fonts.ready), tratamos como "listo" para no colgar el loader
+    void Promise.race([assets, cap])
+      .catch(() => undefined)
+      .then(() => {
+        ready = true;
+      });
 
     const tick = (now: number) => {
       const elapsed = Math.min((now - start) / minMs, 1);

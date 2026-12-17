@@ -12,7 +12,7 @@ export default function LighthouseScores() {
 
   useEffect(() => {
     let cancelled = false
-    ;(async () => {
+    void (async () => {
       try {
         const res = await fetch(
           `${import.meta.env.BASE_URL}lighthouse-scores.json`,

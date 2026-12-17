@@ -14,7 +14,8 @@ concurrency:
 
 jobs:
     audit:
-        if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        # solo auditar si el workflow_run proviene de este repositorio (nunca de forks)
+        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
         runs-on: ubuntu-latest
         steps:
             - uses: actions/checkout@v4
@@ -23,7 +24,7 @@ jobs:
 
             - name: Run Lighthouse
               id: lighthouse
-              uses: treosh/lighthouse-ci-action@v13
+              uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # v13
               with:
                   urls: |
                       https://tapulira-afk.github.io/Porfolio/
