@@ -31,7 +31,7 @@ export default function LighthouseScores() {
 
   if (!data) return null
 
-  const categories: { key: LighthouseScoreKey label: string }[] = [
+  const categories: { key: LighthouseScoreKey; label: string }[] = [
     { key: "performance", label: t.lighthouse.performance },
     { key: "accessibility", label: t.lighthouse.accessibility },
     { key: "bestPractices", label: t.lighthouse.bestPractices },

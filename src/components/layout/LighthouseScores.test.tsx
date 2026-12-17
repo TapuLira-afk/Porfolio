@@ -14,8 +14,8 @@ const sample = {
   scores: { performance: 0.99, accessibility: 1, bestPractices: 0.78, seo: 1 },
 }
 
-function mockFetch(response: { ok: boolean json: () => Promise<unknown> }) {
-  const fetchMock = vi.fn(async () => response)
+function mockFetch(response: { ok: boolean; json: () => Promise<unknown> }) {
+  const fetchMock = vi.fn(async (_url: string) => response)
   vi.stubGlobal("fetch", fetchMock)
   return fetchMock
 }
