@@ -4,7 +4,7 @@
 
 [![Deploy to GitHub Pages](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml)
 [![Lighthouse](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml)
-[![Quality Gate](https://sonarcloud.io/api/project_badges/quality_gate?project=TapuLira-afk_Porfolio)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
+<a href="https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio"><img src="https://sonarcloud.io/api/project_badges/quality_gate?project=TapuLira-afk_Porfolio" alt="Quality Gate" height="20"></a>
 [![Reliability](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=reliability_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
 [![Security](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=security_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
 <br>
