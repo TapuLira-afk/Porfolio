@@ -1,0 +1,72 @@
+name: Lighthouse Scores
+
+on:
+    workflow_run:
+        workflows: ["Deploy to GitHub Pages"]
+        types: [completed]
+
+permissions:
+    contents: write
+
+concurrency:
+    group: lighthouse-scores
+    cancel-in-progress: false
+
+jobs:
+    audit:
+        if: ${{ github.event.workflow_run.conclusion == 'success' }}
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v4
+              with:
+                  ref: main
+
+            - name: Run Lighthouse
+              id: lighthouse
+              uses: treosh/lighthouse-ci-action@v13
+              with:
+                  urls: |
+                      https://tapulira-afk.github.io/Porfolio/
+                  runs: 1
+                  temporaryPublicStorage: true
+
+            - name: Extract scores into public/lighthouse-scores.json
+              env:
+                  RESULTS_PATH: ${{ steps.lighthouse.outputs.resultsPath }}
+              run: |
+                  node --input-type=module <<'EOF'
+                  import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+                  import { join } from 'node:path'
+                  const resultsPath = process.env.RESULTS_PATH
+                  const manifest = JSON.parse(readFileSync(join(resultsPath, 'manifest.json'), 'utf8'))
+                  const links = existsSync(join(resultsPath, 'links.json'))
+                    ? JSON.parse(readFileSync(join(resultsPath, 'links.json'), 'utf8'))
+                    : {}
+                  const entry = manifest.find((m) => m.isRepresentativeRun) ?? manifest[0]
+                  const s = entry.summary
+                  const out = {
+                    url: entry.url,
+                    generatedAt: new Date().toISOString(),
+                    reportUrl: links[entry.url] ?? null,
+                    scores: {
+                      performance: s.performance,
+                      accessibility: s.accessibility,
+                      bestPractices: s['best-practices'],
+                      seo: s.seo,
+                    },
+                  }
+                  writeFileSync('public/lighthouse-scores.json', JSON.stringify(out, null, 2) + '\n')
+                  console.log('scores written:', JSON.stringify(out.scores))
+                  EOF
+
+            - name: Commit scores
+              run: |
+                  git config user.name "github-actions[bot]"
+                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+                  git add public/lighthouse-scores.json
+                  if git diff --staged --quiet; then
+                    echo "No score changes; nothing to commit"
+                  else
+                    git commit -m "chore: update lighthouse scores [skip ci]"
+                    git push
+                  fi
