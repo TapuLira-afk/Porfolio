@@ -1,55 +1,49 @@
 # Porfolio
 
-Portafolio personal de **Lira Acedo Gijon** — desarrollador web Full Stack.
+Portafolio personal de **Lira Acedo Gijón** — estudiante de Desarrollo de
+Aplicaciones Web (DAW2) y desarrolladora Full Stack.
 Sitio estático en producción: [tapulira-afk.github.io/Porfolio](https://tapulira-afk.github.io/Porfolio/)
 
 ## Tech stack
 
 - ⚛️ React 19 + TypeScript
-- ⚡ Vite 7 (build y dev server)
+- ⚡ Vite 8 (build y dev server)
 - 🎨 Tailwind CSS 4
 - 🌐 i18n propio (ES/EN con `LanguageContext`)
-- 🧪 Vitest (unit) + Playwright (e2e)
-- 🔎 ESLint 9 con typescript-eslint
+- 🧪 Vitest (tests unitarios co-ubicados en `src/`)
+- ✨ oxfmt (formateo de código)
 
 ## Requisitos
 
-- Node.js `>= 22.12.0`
-- npm
+- Node.js 22 o superior (la toolchain la gestiona [mise](https://mise.jdx.dev) vía `.mise.toml`)
+- pnpm (lockfile: `pnpm-lock.yaml`)
 
 ## Uso local
 
 ```bash
 git clone https://github.com/tapulira-afk/Porfolio.git
 cd Porfolio
-npm install
-npm run dev   # abre http://localhost:5173
+pnpm install
+pnpm dev   # abre http://localhost:8443
 ```
 
 ## Scripts
 
-| Comando             | Descripción                                |
-| ------------------- | ------------------------------------------ |
-| `npm run dev`       | Servidor de desarrollo con HMR             |
-| `npm run build`     | Build de producción en `dist/`             |
-| `npm run preview`   | Sirve el build de producción localmente    |
-| `npm run lint`      | ESLint sobre todo el proyecto              |
-| `npm test`          | Tests unitarios (Vitest, una corrida)      |
-| `npm run test:watch`| Tests unitarios en modo watch              |
-| `npm run test:e2e`  | Tests e2e (Playwright; requiere build previo) |
-
-Para los tests e2e necesitas las navegadores instaladas una vez:
-
-```bash
-npx playwright install chromium
-```
+| Comando        | Descripción                               |
+| -------------- | ----------------------------------------- |
+| `pnpm dev`     | Servidor de desarrollo con HMR (puerto 8443) |
+| `pnpm build`   | Build de producción en `dist/`            |
+| `pnpm preview` | Sirve el build de producción localmente   |
+| `pnpm test`    | Tests unitarios (Vitest, una corrida)     |
+| `pnpm format`  | Formatea el código con oxfmt              |
 
 ## Estructura del proyecto
 
 ```
 Porfolio/
-├── index.html               # Entry point HTML
-├── public/                  # Assets estáticos (favicon, robots, sitemap)
+├── index.html               # Entry point HTML (meta, fuentes, #root)
+├── public/                  # Assets estáticos: favicon, robots.txt,
+│                            # data/projects.json y lighthouse-scores.json
 ├── src/
 │   ├── main.tsx             # Bootstrap de React
 │   ├── App.tsx              # Router por hash + layout
@@ -64,23 +58,34 @@ Porfolio/
 │   ├── styles/              # Tokens y estilos base
 │   ├── types/               # Tipos de TypeScript
 │   └── utils/               # Utilidades (normalize, lighthouse)
-├── tests/                   # Tests e2e (Playwright)
-├── .github/workflows/       # CI (lint + build) y deploy a GitHub Pages
+├── .github/workflows/       # deploy, lighthouse y update-projects
 └── docs/superpowers/        # Planes y specs de diseño
 ```
+
+Los tests unitarios viven junto al código (`*.test.ts` / `*.test.tsx`) y se
+ejecutan con `vitest.config.ts`.
 
 ## Despliegue
 
 El sitio se publica con GitHub Pages mediante el workflow
 `.github/workflows/deploy.yml`:
 
-1. El workflow corre en cada push a `main`.
-2. Instala dependencias, corre los tests, hace el build (`npm run build`)
-   y publica el contenido de `dist/` en Pages.
+1. El workflow corre en cada push a `main` (y también puede lanzarse a mano).
+2. Instala dependencias (`pnpm install --frozen-lockfile`), hace el build
+   (`pnpm build`) y publica el contenido de `dist/` en Pages.
 
-El build usa `VITE_BASE=/Porfolio/` porque el sitio vive en un subdirectorio
-de GitHub Pages. Para desplegar en otro dominio, ajusta `base` en
-`vite.config.ts` y la variable `VITE_BASE` del workflow.
+El `base` del build lo calcula `vite.config.ts`: `/Porfolio/` por defecto
+(derivado de `GITHUB_REPOSITORY`) o `FIGMA_PUBLIC_URL` si está definida
+(entorno Figma Make).
+
+Otros workflows:
+
+- `lighthouse.yml`: tras cada deploy correcto ejecuta Lighthouse sobre el
+  sitio en producción y actualiza `public/lighthouse-scores.json` (los
+  scores que se muestran en el footer).
+- `update-projects.yml`: manual (`workflow_dispatch`). Refresca
+  `public/data/projects.json` desde la API del repo `info-github` y
+  dispara un deploy.
 
 ### Configuración requerida
 
@@ -89,5 +94,5 @@ En **Settings → Pages** del repositorio, el *Source* debe estar en
 
 ## Licencia
 
-Copyright © 2025 Carlos Tapia Lira. Todos los derechos reservados.
+Copyright © 2026 Lira Acedo Gijón. Todos los derechos reservados.
 No se permite la copia, distribución o uso sin autorización.
