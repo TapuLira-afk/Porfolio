@@ -1314,6 +1314,14 @@ a.lh-ring:focus-visible .lh-ring-number {
   font-family: var(--font-pixel);
 }
 
+/* Ancho fijo para el porcentaje: evita que el número mueva el layout
+   al pasar de 9% → 10% → 100%. */
+.loader-foot > span {
+  min-width: 4ch;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 .loader-hand {
   width: 2rem;
   animation: loader-nudge 0.8s steps(2) infinite;

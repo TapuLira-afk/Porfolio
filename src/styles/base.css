@@ -135,6 +135,9 @@ main {
   width: 0.55em;
   height: 1em;
   margin-left: 2px;
+  /* El cursor no suma ancho a la línea: así el texto mecanografiado
+     nunca ensancha su contenedor y evita layout shifts al terminar. */
+  margin-right: calc(-0.55em - 2px);
   vertical-align: -0.12em;
   background: #fff;
   animation: blink 0.8s steps(2) infinite;
