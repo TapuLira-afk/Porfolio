@@ -23,13 +23,14 @@ function deriveLevel(lenguajes: string[]): number {
     return Math.min(1 + lenguajes.length, 10);
 }
 
-// Caché a nivel de módulo: todos los consumidores comparten la misma petición.
-let cache: Promise<Project[]> | null = null;
+// Caché a nivel de módulo por archivo: todos los consumidores comparten la petición.
+const cache = new Map<string, Promise<Project[]>>();
 
-function fetchProjects(): Promise<Project[]> {
-    if (!cache) {
-        const jsonUrl = `${import.meta.env.BASE_URL}data/projects.json`.replace(/\/\//g, "/");
-        cache = fetch(jsonUrl)
+function fetchProjects(file: string): Promise<Project[]> {
+    let promise = cache.get(file);
+    if (!promise) {
+        const jsonUrl = `${import.meta.env.BASE_URL}data/${file}`.replace(/\/\//g, "/");
+        promise = fetch(jsonUrl)
             .then((res) => {
                 if (!res.ok) throw new Error(`HTTP ${res.status}`);
                 return res.json() as Promise<ProjectJson[]>;
@@ -44,22 +45,23 @@ function fetchProjects(): Promise<Project[]> {
                     }))
                     .sort((a, b) => b.level - a.level),
             );
-        // Si falla, limpiamos la caché para que un reintento vuelva a pedir los datos.
-        cache.catch(() => {
-            cache = null;
+        cache.set(file, promise);
+        // Si falla, limpiamos la entrada para que un reintento vuelva a pedir los datos.
+        promise.catch(() => {
+            cache.delete(file);
         });
     }
-    return cache;
+    return promise;
 }
 
-export function useProjects(): StateWithRetry {
+export function useProjects(file = "projects.json"): StateWithRetry {
     const [state, setState] = useState<State>({ status: "loading" });
     const [attempt, setAttempt] = useState(0);
 
     useEffect(() => {
         let cancelled = false;
 
-        fetchProjects()
+        fetchProjects(file)
             .then((projects) => {
                 if (!cancelled) setState({ status: "success", projects });
             })
@@ -68,10 +70,10 @@ export function useProjects(): StateWithRetry {
             });
 
         return () => { cancelled = true; };
-    }, [attempt]);
+    }, [file, attempt]);
 
     const retry = () => {
-        cache = null;
+        cache.delete(file);
         setAttempt((n) => n + 1);
     };
 
