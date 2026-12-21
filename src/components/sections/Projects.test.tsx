@@ -29,6 +29,7 @@ describe("Projects (topic)", () => {
     it("muestra los proyectos del topic", () => {
         hook.mockReturnValue({ status: "success", projects: [project("Project-2026")], retry: vi.fn() });
         render(<Projects />);
+        expect(hook).toHaveBeenCalledWith("proyectos.json");
         expect(screen.getByText("{ proyectos }")).toBeTruthy();
         expect(screen.getByText("Project-2026")).toBeTruthy();
     });
