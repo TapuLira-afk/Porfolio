@@ -3,7 +3,6 @@ import { navItems } from "../../data/nav";
 import { profile } from "../../data/profile";
 import useActiveSection from "../../hooks/useActiveSection";
 import PixelHand from "../ui/PixelHand";
-import avatarUrl from "../../assets/github-avatar.jpg";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 const ids = navItems.map((n) => n.id);
@@ -42,7 +41,7 @@ export default function Navbar() {
             <span className="lb-sr">{`, ${t.nav.switch}`}</span>
           </button>
           <a className="gh-link" href={profile.github} target="_blank" rel="noreferrer" aria-label={t.nav.github}>
-            <img src={avatarUrl} alt="" />
+            <img src={profile.avatar} alt="" width={96} height={96} decoding="async" />
           </a>
         </div>
       </nav>
