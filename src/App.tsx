@@ -7,6 +7,7 @@ import BaseLayout from "./layouts/BaseLayout";
 import Hero from "./components/sections/Hero";
 import Tech from "./components/sections/Tech";
 import Projects from "./components/sections/Projects";
+import Exercises from "./components/sections/Exercises";
 import Contact from "./components/sections/Contact";
 
 // Ruta de detalle: se carga solo al navegar a un proyecto (#proyecto/…),
@@ -32,6 +33,7 @@ function Router() {
           <Hero />
           <Tech />
           <Projects />
+          <Exercises />
           <Contact />
         </>
       )}

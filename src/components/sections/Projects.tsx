@@ -1,10 +1,11 @@
+// Proyectos reales: repos con el topic "proyecto" (los genera update-projects.yml).
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useProjects } from "../../hooks/useProjects";
 import CharacterCard from "../ui/CharacterCard";
 
 export default function Projects() {
   const { t } = useLanguage();
-  const state = useProjects();
+  const state = useProjects("proyectos.json");
 
   if (state.status === "loading") return <section id="proyectos" className="scene"><div className="shell"><p>{t.loading}</p></div></section>;
   if (state.status === "error") return (
@@ -16,7 +17,6 @@ export default function Projects() {
     </section>
   );
 
-  // Mostramos TODOS los proyectos que devuelve la API
   return (
     <section id="proyectos" className="scene">
       <div className="shell">

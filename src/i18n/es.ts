@@ -1,7 +1,7 @@
 const es = {
   lang: "es",
   nav: { aria: "Navegación principal", home: "lira, ir al inicio", github: "Visitar perfil de GitHub", switch: "cambiar idioma a inglés", skip: "saltar al contenido" },
-  navItems: { "sobre-mi": ["sobre mí", "mí"], tecnologias: ["tecnologías", "tecnologías"], proyectos: ["proyectos", "proyectos"], contacto: ["contacto", "contacto"] } as Record<string, [string, string]>,
+  navItems: { "sobre-mi": ["sobre mí", "mí"], tecnologias: ["tecnologías", "tecnologías"], proyectos: ["proyectos", "proyectos"], ejercicios: ["ejercicios", "ejercicios"], contacto: ["contacto", "contacto"] } as Record<string, [string, string]>,
   role: "Estudiante de DAW2",
   intro: "¡Hola! Te doy la bienvenida a mi pequeño mundo de código.",
   seeProjects: "Ver proyectos",
@@ -52,6 +52,9 @@ const es = {
       "Registro Enunciado": "Ejercicio de formulario de registro en HTML/CSS/JS que valida en el cliente nombre de usuario (formato y disponibilidad), email, fecha de nacimiento y contraseña con confirmación, mostrando errores accesibles.",
       "La Armeria RPG": "Práctica de JavaScript ES6 para crear una armería RPG con clases, catálogo, jugador, filtros, búsqueda, ofertas no acumulativas y compras con notificaciones."
     } as Record<string, string>,
+  },
+  exercises: {
+    title: "ejercicios prácticos",
   },
   detail: { back: "volver", code: "ver código", demo: "ver demo", tech: "tecnologías", image: "Captura de", notFound: "Proyecto no encontrado", noDemo: "demo no disponible", demoAria: (name: string) => `Demo de ${name}`, titleOf: (name: string) => `${name} | Mi Portafolio` },
   playground: {

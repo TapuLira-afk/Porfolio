@@ -3,7 +3,7 @@ import type { Dict } from "./es";
 const en: Dict = {
   lang: "en",
   nav: { aria: "Main navigation", home: "lira, go to top", github: "Visit GitHub profile", switch: "switch language to Spanish", skip: "skip to content" },
-  navItems: { "sobre-mi": ["about me", "me"], tecnologias: ["technologies", "tech"], proyectos: ["projects", "projects"], contacto: ["contact", "contact"] },
+  navItems: { "sobre-mi": ["about me", "me"], tecnologias: ["technologies", "tech"], proyectos: ["projects", "projects"], ejercicios: ["exercises", "exercises"], contacto: ["contact", "contact"] },
   role: "DAW2 student",
   intro: "Hi! Welcome to my little world of code.",
   seeProjects: "See projects",
@@ -53,6 +53,9 @@ const en: Dict = {
       "The Armeria RPG": "Practice ES6 JavaScript to create an RPG armory with classes, catalog, player, filters, search, non-cumulative offers and purchases with notifications."
       // "API BIBLIOTECA": "REST API to manage loans for a school library.",
     },
+  },
+  exercises: {
+    title: "practice exercises",
   },
   detail: { back: "back", code: "view code", demo: "live demo", tech: "technologies", image: "Screenshot of", notFound: "Project not found", noDemo: "demo not available", demoAria: (name) => `Demo of ${name}`, titleOf: (name) => `${name} | My Portfolio` },
   playground: {
