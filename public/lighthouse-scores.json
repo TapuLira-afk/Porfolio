@@ -1,9 +1,9 @@
 {
   "url": "https://tapulira-afk.github.io/Porfolio/",
-  "generatedAt": "2026-12-17T14:48:38.469Z",
-  "reportUrl": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797518917811-25560.report.html",
+  "generatedAt": "2026-12-21T17:00:14.022Z",
+  "reportUrl": "https://storage.googleapis.com/lighthouse-infrastructure.appspot.com/reports/1797872413157-55266.report.html",
   "scores": {
-    "performance": 0.79,
+    "performance": 0.96,
     "accessibility": 1,
     "bestPractices": 1,
     "seo": 1
