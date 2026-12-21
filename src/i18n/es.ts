@@ -3,8 +3,7 @@ const es = {
   nav: { aria: "Navegación principal", home: "lira, ir al inicio", github: "Visitar perfil de GitHub", switch: "cambiar idioma a inglés", skip: "saltar al contenido" },
   navItems: { "sobre-mi": ["sobre mí", "mí"], tecnologias: ["tecnologías", "tecnologías"], proyectos: ["proyectos", "proyectos"], contacto: ["contacto", "contacto"] } as Record<string, [string, string]>,
   role: "Estudiante de DAW2",
-  intro:
-    "Hola, soy Lira Acedo Gijón, estudiante de segundo de Desarrollo de Aplicaciones Web. Bienvenida a mi pequeño mundo de código.",
+  intro: "¡Hola! Te doy la bienvenida a mi pequeño mundo de código.",
   seeProjects: "Ver proyectos",
   loading: "Cargando…",
   loadError: "No se pudieron cargar los proyectos.",
@@ -14,7 +13,7 @@ const es = {
   about: {
     title: "sobre mí",
     lines: [
-      "Estoy en DAW2 y me encanta convertir ideas raras en aplicaciones que funcionan.",
+      "Estudio Desarrollo de Aplicaciones Web y me encanta convertir ideas raras en aplicaciones que funcionan.",
       "Busco prácticas y mi primer proyecto real donde seguir aprendiendo con un buen equipo.",
       // "Fuera del código: videojuegos, pixel art y demasiado café.",
     ],
@@ -74,7 +73,7 @@ const es = {
       "/api/prestamos/{id}": "Cancela un préstamo.",
     } as Record<string, string>,
   },
-  contact: { title: "contacto", text: "¿Hablamos? Elige como contactarme." },
+  contact: { title: "contacto", text: "¿Hablamos?" },
   lighthouse: {
     title: "lighthouse",
     performance: "rendimiento",

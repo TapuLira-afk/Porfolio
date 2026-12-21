@@ -5,8 +5,7 @@ const en: Dict = {
   nav: { aria: "Main navigation", home: "lira, go to top", github: "Visit GitHub profile", switch: "switch language to Spanish", skip: "skip to content" },
   navItems: { "sobre-mi": ["about me", "me"], tecnologias: ["technologies", "tech"], proyectos: ["projects", "projects"], contacto: ["contact", "contact"] },
   role: "DAW2 student",
-  intro:
-    "Hi, I'm Lira Acedo Gijón, a second-year Web Application Development student. Welcome to my little world of code.",
+  intro: "Hi! Welcome to my little world of code.",
   seeProjects: "See projects",
   loading: "Loading…",
   loadError: "Could not load the projects.",
@@ -16,7 +15,7 @@ const en: Dict = {
   about: {
     title: "about me",
     lines: [
-      "I'm in DAW2 and I love turning weird ideas into apps that actually work.",
+      "I study Web Application Development and love turning weird ideas into apps that actually work.",
       "I'm looking for an internship and my first real project, to keep learning with a great team.",
     ],
     motivation: "Motivation",
@@ -75,7 +74,7 @@ const en: Dict = {
       "/api/prestamos/{id}": "Cancels a loan.",
     },
   },
-  contact: { title: "contact", text: "Want to talk? Choose how you'd like to contact me." },
+  contact: { title: "contact", text: "Want to talk?" },
   lighthouse: {
     title: "lighthouse",
     performance: "performance",

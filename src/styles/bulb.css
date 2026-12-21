@@ -82,39 +82,52 @@
   cursor: grabbing;
 }
 
+.lb-pull::before {
+  content: "";
+  position: absolute;
+  inset: -40px -86px auto;
+  height: 300px;
+  pointer-events: none;
+  opacity: var(--heat, 0);
+  background: radial-gradient(circle, #fff4bbac 0%, #ffbf6359 26%, #ffae5724 44%, transparent 70%);
+}
+
 .lb-pull:focus-visible .lb-bulb {
   outline: 3px dashed var(--floor);
   outline-offset: 6px;
 }
 
 .lb-bulb {
-  position: relative;
+  display: block;
+  overflow: visible;
+  color: color-mix(in srgb, white calc(var(--lit) * 100%), #a09aba);
   width: 128px;
   height: 184px;
 }
 
-.lb-bulb span {
-  position: absolute;
-  inset: 0;
-  background-repeat: no-repeat;
-  background-size: 128px 744px;
-  background-position: 0 -560px;
-  image-rendering: auto;
+.b-shell {
+  filter: drop-shadow(calc(2px - var(--reflection, 0px) / 4) 3px 0 rgb(16 6 52 / 48%));
 }
 
-.lb-bulb .b-night {
-  filter: drop-shadow(0 0 1px #8892b8) drop-shadow(0 0 1px #8892b8);
+.b-reflection {
+  transform: translateX(calc(var(--reflection, 0px) / 6));
 }
 
-.lb-bulb .b-glow {
-  inset: 0;
+.b-filament {
+  fill: color-mix(in srgb, #fff3a0 calc(var(--heat, 0) * 100%), #625978);
+  filter: drop-shadow(0 0 2px rgb(255 170 45 / var(--heat, 0)));
+}
+
+.b-rays {
   opacity: var(--heat, 0);
-  background:
-    radial-gradient(circle at 53% 50%, rgb(255 250 225 / 95%) 0 4px, transparent 5px),
-    radial-gradient(circle at 53% 50%, rgb(255 205 110 / 70%) 0, rgb(255 170 70 / 28%) 22px, transparent 36px);
-  mix-blend-mode: screen;
-  background-size: 100% 100%;
-  background-position: 0 0;
+  transform-origin: 16px 28px;
+  transition: transform 120ms steps(2);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lb-pull:is(:hover, :focus-visible, .is-dragging) .b-rays {
+    transform: scale(1.12);
+  }
 }
 
 .lb-handle {
@@ -193,16 +206,6 @@
   pointer-events: none;
   background: radial-gradient(ellipse at 50% 20%, #1a0f4d 0%, #0a0626 55%, #030112 100%);
   opacity: calc(1 - var(--lit));
-}
-
-.room-wall {
-  filter: brightness(calc(1 - (1 - var(--lit)) * 0.3));
-}
-
-.room-floor {
-  background:
-    radial-gradient(color-mix(in srgb, #ff9a6a calc(var(--lit) * 100%), #a85a8a) 2px, transparent 2.5px) 0 0 / 46px 46px,
-    color-mix(in srgb, var(--floor) calc(var(--lit) * 100%), #8a6aa8);
 }
 
 .party-card,

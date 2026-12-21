@@ -15,7 +15,7 @@ export default function Doodles() {
         <circle cx="45" cy="25" r="14" />
       </svg>
 
-      <svg className="doodle" style={{ right: "6%", top: "18%", width: 64 }} viewBox="0 0 64 64" fill="none" stroke="#fff" strokeWidth="2">
+      <svg className="doodle" style={{ left: "2%", top: "42%", width: 64 }} viewBox="0 0 64 64" fill="none" stroke="#fff" strokeWidth="2">
         <circle cx="32" cy="32" r="26" />
         <path d="M14 26c8-2 12 4 18 2s8-8 16-4M18 44c6 2 10-2 14 0s10 2 14-4" />
       </svg>

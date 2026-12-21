@@ -21,7 +21,7 @@
   padding: 1.6rem 1.8rem 2.2rem;
   background: var(--void);
   border: 4px solid #fff;
-  box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 6px #fff;
+  box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 6px #fff, 7px 7px var(--space-deep);
 }
 
 .dialog-text {
@@ -61,6 +61,24 @@
   gap: 0.8rem;
   padding: 0.3rem 0.5rem;
   font-size: clamp(1.3rem, 2.4vw, 1.9rem);
+  color: var(--floor);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.25em;
+}
+
+@media (min-width: 700px) {
+  #contacto .dialog {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-block: 2rem;
+  }
+
+  #contacto .dialog-text,
+  .menu-list {
+    margin: 0;
+  }
 }
 
 .menu-list .pixel-hand,
@@ -76,7 +94,7 @@
 }
 
 .menu-list a:hover {
-  color: var(--floor);
+  color: white;
 }
 
 /* menu superior */
@@ -86,6 +104,7 @@
   z-index: 50;
   background: var(--void);
   border-bottom: 4px solid #fff;
+  box-shadow: 0 4px var(--space-deep);
 }
 
 .topbar-inner {
@@ -100,7 +119,7 @@
 
 .brand {
   font-family: var(--font-pixel);
-  font-size: 1.5rem;
+  font-size: 1.75rem;
 }
 
 .brand span {
@@ -109,7 +128,7 @@
 
 .topbar-links {
   display: none;
-  gap: 2.2rem;
+  gap: clamp(0.75rem, 2.4vw, 2.2rem);
   font-family: var(--font-pixel);
   font-size: 1rem;
   text-transform: uppercase;
@@ -125,8 +144,20 @@
   color: var(--lilac);
 }
 
-.topbar-links a.is-active .pixel-hand {
+.topbar-links a.is-active,
+.topbar-links a:hover,
+.mobile-nav a:hover {
+  color: var(--floor);
+}
+
+.topbar-links a.is-active .pixel-hand,
+.topbar-links a:hover .pixel-hand,
+.topbar-links a:focus-visible .pixel-hand {
   visibility: visible;
+}
+
+.topbar-links:has(a:hover, a:focus-visible) a:not(:hover, :focus-visible) .pixel-hand {
+  visibility: hidden;
 }
 
 .gh-link {
@@ -155,7 +186,8 @@
 
 .mobile-nav {
   display: flex;
-  gap: 1.25rem;
+  justify-content: safe center;
+  gap: clamp(0.75rem, 3vw, 1.5rem);
   overflow-x: auto;
   border-top: 2px solid rgb(255 255 255 / 40%);
   padding: 0.55rem 1.25rem;
@@ -169,7 +201,7 @@
   color: var(--floor);
 }
 
-@media (min-width: 768px) {
+@media (min-width: 960px) {
   .topbar-links {
     display: flex;
   }
@@ -247,5 +279,6 @@
 
   .mobile-nav {
     padding: 0.55rem 0.9rem;
+    font-size: clamp(0.75rem, 3.25vw, 0.9rem);
   }
 }

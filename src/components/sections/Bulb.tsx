@@ -1,6 +1,5 @@
 import { useEffect, useRef } from "react";
 import { BULB_CONFIG as CONFIG } from "../../data/bulb";
-import bulbUrl from "../../assets/bombilla.webp";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
@@ -40,7 +39,7 @@ export default function Bulb() {
     const rBody = cord.querySelector<SVGPathElement>(".r-body")!;
     const rHl = cord.querySelector<SVGPathElement>(".r-hl")!;
     const pull = pullRef.current!;
-    const bulbEl = pull.querySelector<HTMLElement>(".lb-bulb")!;
+    const bulbEl = pull.querySelector<SVGSVGElement>(".lb-bulb")!;
     const status = statusRef.current!;
 
     const root = document.documentElement;
@@ -325,8 +324,9 @@ export default function Bulb() {
 
       const tau = heatTarget > heat ? 0.55 : 0.22;
       heat += (heatTarget - heat) * (1 - Math.exp(-dt / tau));
-      const glow = heat;
-      pull.style.setProperty("--heat", glow.toFixed(3));
+      pull.style.setProperty("--heat", heat.toFixed(3));
+      const reflection = reduceMotion || Math.abs(bAng) < 0.1 ? 0 : clamp(bAng * 0.5, -6, 6);
+      pull.style.setProperty("--reflection", `${reflection.toFixed(1)}px`);
       rShadow.style.transform = `translate(${(4 - bx * 0.08).toFixed(2)}px, 5px)`;
       let speed = 0;
       for (let i = 1; i < N; i++) speed += Math.hypot(px[i] - qx[i], py[i] - qy[i]);
@@ -359,6 +359,7 @@ export default function Bulb() {
       if (settled && lit === litTo && Math.abs(heat - heatTarget) < 0.002) {
         rig.style.transform = `rotate(0deg) scale(${scale.toFixed(4)})`;
         pull.style.transform = "translate3d(0px, 0px, 0px) rotate(0deg)";
+        pull.style.removeProperty("--reflection");
         const rest = ropePath();
         for (const el of [rShadow, rRim, rBody, rHl, rGhost]) el.setAttribute("d", rest);
         rGhost.style.opacity = "0";
@@ -405,10 +406,17 @@ export default function Bulb() {
         </svg>
 
         <div className="lb-pull" ref={pullRef} role="button" tabIndex={0} aria-pressed="false" aria-label={t.bulb.day}>
-          <div className="lb-bulb" aria-hidden="true">
-            <span className="b-night" style={{ backgroundImage: `url(${bulbUrl})` }} />
-            <span className="b-glow" />
-          </div>
+          <svg className="lb-bulb" viewBox="0 0 32 46" shapeRendering="crispEdges" aria-hidden="true">
+            <g className="b-shell" strokeLinejoin="miter">
+              <path fill="#100d19" stroke="currentColor" d="M15 1h2v3h2v2h3v10h2v2h1v2h1v2h1v3v7h-1v3h-2v2h-2v1h-3v1h-6v-1h-3v-1H8v-2H6v-3H5v-7h1v-3h1v-2h1v-2h2v-2v-10h3v-2h2V1Z" />
+              <path fill="#443959" d="M18 16h1v1h1v3h1v2h2v2h1v2h1v6h-1v2h-2v2h-3v1h-6v-1h5v-1h2v-2h2v-2h1v-5h-1v-2h-1v-2h-1v-2h-1v-2Z" />
+              <path fill="currentColor" d="M9 7h14v1H9zM9 9h14v1H9zM9 11h14v1H9zM9 13h14v1H9zM9 15h14v1H9z" />
+              <path fill="#a69ab9" d="M14 16h1v7h-1zM17 16h1v7h-1z" />
+              <path className="b-reflection" fill="currentColor" d="M11 20h1v2h-1v2h-1v3H8v-3h1v-2h2zM8 29h2v2H8zM11 33h1v1h2v1h-3z" />
+              <path className="b-filament" d="M15 16h2v6h-2zM11 22h2v2h-2zM15 22h2v2h-2zM19 22h2v2h-2zM10 24h2v2h-2zM13 24h2v2h-2zM17 24h2v2h-2zM20 24h2v2h-2zM11 26h2v2h-2zM15 26h2v2h-2zM19 26h2v2h-2z" />
+            </g>
+            <path className="b-rays" fill="currentColor" d="M4 15h2v2h2v2H6v-2H4zM25 17h2v-2h2v2h-2v2h-2zM-1 26h4v2h-4zM29 26h5v2h-5zM2 36h2v-1h1v2H4v1H2zM27 35h2v1h2v2h-2v-1h-2zM9 40h2v2h-1v2H8v-2h1zM21 40h2v2h1v2h-2v-2h-1zM15 42h2v4h-2z" />
+          </svg>
         </div>
       </div>
 

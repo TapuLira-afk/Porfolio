@@ -1,5 +1,4 @@
 import { skipNextLoader } from "../../hooks/loaderSkip";
-import { useEffect, useState } from "react";
 import { navItems } from "../../data/nav";
 import { profile } from "../../data/profile";
 import useActiveSection from "../../hooks/useActiveSection";
@@ -12,13 +11,6 @@ const ids = navItems.map((n) => n.id);
 export default function Navbar() {
   const { t, lang, toggle } = useLanguage();
   const active = useActiveSection(ids);
-  const [picked, setPicked] = useState("");
-
-  useEffect(() => {
-    setPicked(active);
-  }, [active]);
-
-  const marked = picked || active;
 
   return (
     <header className="topbar">
@@ -33,9 +25,8 @@ export default function Navbar() {
               key={item.id}
               href={`#${item.id}`}
               onClick={skipNextLoader}
-              className={marked === item.id ? "is-active" : ""}
-              onMouseEnter={() => setPicked(item.id)}
-              onFocus={() => setPicked(item.id)}
+              className={active === item.id ? "is-active" : ""}
+              aria-current={active === item.id ? "location" : undefined}
             >
               <PixelHand />
               <span>{"{"}</span> {t.navItems[item.id][0]} <span>{"}"}</span>
@@ -58,7 +49,7 @@ export default function Navbar() {
 
       <div className="mobile-nav">
         {navItems.map((item) => (
-          <a key={item.id} href={`#${item.id}`} onClick={skipNextLoader} className={active === item.id ? "is-active" : ""}>
+            <a key={item.id} href={`#${item.id}`} onClick={skipNextLoader} className={active === item.id ? "is-active" : ""} aria-current={active === item.id ? "location" : undefined}>
             {"{ "}
             {t.navItems[item.id][1]}
             {" }"}

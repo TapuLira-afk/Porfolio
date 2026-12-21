@@ -97,10 +97,20 @@ main {
 
 .star {
   position: absolute;
-  width: 6px;
-  height: 6px;
+  width: 4px;
+  height: 4px;
   background: #fff;
   animation: twinkle 3s steps(2) infinite;
+}
+
+.star:nth-child(3n + 1) {
+  box-shadow: -4px 0 white, 4px 0 white, 0 -4px white, 0 4px white;
+}
+
+@media (max-width: 1200px) {
+  .doodle {
+    opacity: 0.3;
+  }
 }
 
 @keyframes twinkle {

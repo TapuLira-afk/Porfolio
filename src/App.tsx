@@ -6,7 +6,6 @@ import { consumeLoaderSkip } from "./hooks/loaderSkip";
 import Loader from "./components/ui/Loader";
 import BaseLayout from "./layouts/BaseLayout";
 import Hero from "./components/sections/Hero";
-import About from "./components/sections/About";
 import Tech from "./components/sections/Tech";
 import Projects from "./components/sections/Projects";
 import Contact from "./components/sections/Contact";
@@ -26,7 +25,6 @@ function Router() {
       ) : (
         <>
           <Hero />
-          <About />
           <Tech />
           <Projects />
           <Contact />
