@@ -32,6 +32,7 @@ export default defineConfig(({ mode }) => {
     plugins: [
       react(),
       tailwindcss(),
+      inlineEntryCss(),
       ...(isFigma
         ? [
           figmaSiteConfiguration(siteConfiguration),
@@ -60,6 +61,42 @@ export default defineConfig(({ mode }) => {
     },
   }
 })
+
+/**
+ * Inlines the entry stylesheet into the built index.html and drops the
+ * separate .css asset. The initial paint only needs this one stylesheet
+ * (~9 KB over the wire); inlining it removes the render-blocking request
+ * that delays FCP/SI. Stylesheets belonging to lazy chunks (e.g.
+ * ProjectPage) are not referenced by index.html and stay as separate
+ * files loaded on demand. Build-only: dev keeps Vite's normal CSS flow.
+ */
+function inlineEntryCss(): Plugin {
+  return {
+    name: 'inline-entry-css',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_options, bundle) {
+      const htmlAsset = bundle['index.html']
+      if (!htmlAsset || htmlAsset.type !== 'asset' || typeof htmlAsset.source !== 'string') return
+
+      let html = htmlAsset.source
+      for (const [fileName, asset] of Object.entries(bundle)) {
+        if (!fileName.endsWith('.css') || asset.type !== 'asset' || typeof asset.source !== 'string') continue
+        // A stylesheet can only be inlined if it is safe inside a <style> tag.
+        if (asset.source.includes('</style>')) continue
+
+        const escapedName = fileName.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+        const linkTag = html.match(new RegExp(`<link[^>]*href="[^"]*${escapedName}"[^>]*>`))
+        if (!linkTag) continue
+
+        html = html.replace(linkTag[0], `<style>\n${asset.source}\n</style>`)
+        delete bundle[fileName]
+      }
+
+      htmlAsset.source = html
+    },
+  }
+}
 
 type FigmaSiteConfiguration = {
   title?: string
