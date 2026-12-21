@@ -41,12 +41,13 @@ pnpm dev   # abre http://localhost:8443
 
 ```
 Porfolio/
-├── index.html               # Entry point HTML (meta, fuentes, #root)
+├── index.html               # Entry point HTML (meta, #root)
 ├── public/                  # Assets estáticos: favicon, robots.txt,
 │                            # data/projects.json y lighthouse-scores.json
 ├── src/
 │   ├── main.tsx             # Bootstrap de React
 │   ├── App.tsx              # Router por hash + layout
+│   ├── assets/              # foto.webp, avatar de GitHub y fuentes woff2
 │   ├── components/
 │   │   ├── layout/          # Navbar, Footer, LighthouseScores
 │   │   ├── sections/        # Hero, About, Projects, Tech, Contact, Bulb
@@ -55,9 +56,9 @@ Porfolio/
 │   ├── hooks/               # useProjects, useTypewriter, useActiveSection…
 │   ├── i18n/                # Traducciones ES/EN
 │   ├── pages/               # Página de detalle de proyecto
-│   ├── styles/              # Tokens y estilos base
+│   ├── styles/              # Tokens, fuentes autoalojadas y estilos base
 │   ├── types/               # Tipos de TypeScript
-│   └── utils/               # Utilidades (normalize, lighthouse)
+│   └── utils/               # Utilidades (lighthouse)
 ├── .github/workflows/       # deploy, lighthouse y update-projects
 └── docs/superpowers/        # Planes y specs de diseño
 ```

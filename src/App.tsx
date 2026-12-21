@@ -1,6 +1,5 @@
-import { useCallback, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { LanguageProvider } from "./i18n/LanguageContext";
-import ProjectPage from "./pages/ProjectPage";
 import useHashRoute from "./hooks/useHashRoute";
 import { consumeLoaderSkip } from "./hooks/loaderSkip";
 import Loader from "./components/ui/Loader";
@@ -9,6 +8,10 @@ import Hero from "./components/sections/Hero";
 import Tech from "./components/sections/Tech";
 import Projects from "./components/sections/Projects";
 import Contact from "./components/sections/Contact";
+
+// Ruta de detalle: se carga solo al navegar a un proyecto (#proyecto/…),
+// saca su código del bundle inicial.
+const ProjectPage = lazy(() => import("./pages/ProjectPage"));
 
 function Router() {
   const { hash, projectSlug } = useHashRoute();
@@ -21,7 +24,9 @@ function Router() {
   return (
     <BaseLayout>
       {projectSlug ? (
-        <ProjectPage slug={projectSlug} />
+        <Suspense fallback={null}>
+          <ProjectPage slug={projectSlug} />
+        </Suspense>
       ) : (
         <>
           <Hero />
