@@ -17,42 +17,91 @@ jobs:
         # solo auditar si el workflow_run proviene de este repositorio (nunca de forks)
         if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
         runs-on: ubuntu-latest
+        timeout-minutes: 25
         steps:
-            - uses: actions/checkout@v4
+            - name: Checkout Porfolio
+              uses: actions/checkout@v4
               with:
                   ref: main
 
-            - name: Run Lighthouse
-              id: lighthouse
-              uses: treosh/lighthouse-ci-action@f7e634c1119b73c70851271c2182a2be93d762a1 # v13
+            # info-github expone GET /api/lighthouse (API de PageSpeed Insights).
+            # Si el repositorio es privado, hace falta el secret INFO_GITHUB_TOKEN
+            # (PAT de solo lectura con acceso a info-github); si es público, no.
+            - name: Checkout info-github
+              uses: actions/checkout@v4
               with:
-                  urls: |
-                      https://tapulira-afk.github.io/Porfolio/
-                  runs: 1
-                  temporaryPublicStorage: true
+                  repository: TapuLira-afk/info-github
+                  ref: main
+                  token: ${{ secrets.INFO_GITHUB_TOKEN || github.token }}
+                  path: info-github
+
+            - name: Set up Java 25
+              uses: actions/setup-java@v4
+              with:
+                  distribution: temurin
+                  java-version: '25'
+                  cache: maven
+                  cache-dependency-path: info-github/github/pom.xml
+
+            - name: Build info-github
+              run: |
+                  cd info-github/github
+                  ./mvnw -B -DskipTests package
+
+            - name: Start info-github
+              env:
+                  PAGESPEED_API_KEY: ${{ secrets.PAGESPEED_API_KEY }}
+              run: |
+                  nohup java -jar info-github/github/target/app.jar > /tmp/info-github.log 2>&1 &
+                  echo $! > /tmp/info-github.pid
+
+            - name: Wait for info-github startup
+              run: |
+                  for i in $(seq 1 60); do
+                      if curl -sf http://localhost:8084/v3/api-docs > /dev/null; then
+                          echo "info-github ready"
+                          exit 0
+                      fi
+                      sleep 2
+                  done
+                  echo "info-github did not start in time" >&2
+                  cat /tmp/info-github.log >&2 || true
+                  exit 1
+
+            - name: Query lighthouse scores
+              run: |
+                  for i in 1 2 3 4 5; do
+                      if curl -sf --max-time 150 http://localhost:8084/api/lighthouse -o /tmp/lighthouse.json; then
+                          echo "Scores received:"
+                          cat /tmp/lighthouse.json
+                          exit 0
+                      fi
+                      echo "Attempt $i failed; retrying in 15s..."
+                      sleep 15
+                  done
+                  echo "Could not get lighthouse scores after 5 attempts" >&2
+                  cat /tmp/info-github.log >&2 || true
+                  exit 1
 
             - name: Extract scores into public/lighthouse-scores.json
-              env:
-                  RESULTS_PATH: ${{ steps.lighthouse.outputs.resultsPath }}
               run: |
                   node --input-type=module <<'EOF'
-                  import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-                  import { join } from 'node:path'
-                  const resultsPath = process.env.RESULTS_PATH
-                  const manifest = JSON.parse(readFileSync(join(resultsPath, 'manifest.json'), 'utf8'))
-                  const links = existsSync(join(resultsPath, 'links.json'))
-                    ? JSON.parse(readFileSync(join(resultsPath, 'links.json'), 'utf8'))
-                    : {}
-                  const entry = manifest.find((m) => m.isRepresentativeRun) ?? manifest[0]
-                  const s = entry.summary
+                  import { readFileSync, writeFileSync } from 'node:fs'
+                  const data = JSON.parse(readFileSync('/tmp/lighthouse.json', 'utf8'))
+                  const s = data.scores ?? {}
+                  for (const key of ['performance', 'accessibility', 'bestPractices', 'seo']) {
+                    if (typeof s[key] !== 'number') {
+                      throw new Error(`Missing score '${key}' in info-github response`)
+                    }
+                  }
                   const out = {
-                    url: entry.url,
-                    generatedAt: new Date().toISOString(),
-                    reportUrl: links[entry.url] ?? null,
+                    url: data.url,
+                    generatedAt: data.generatedAt,
+                    reportUrl: data.reportUrl ?? null,
                     scores: {
                       performance: s.performance,
                       accessibility: s.accessibility,
-                      bestPractices: s['best-practices'],
+                      bestPractices: s.bestPractices,
                       seo: s.seo,
                     },
                   }
