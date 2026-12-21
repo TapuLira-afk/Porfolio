@@ -66,10 +66,13 @@ pnpm dev        # servidor de desarrollo
 
 ```
 ├── .github/workflows/   # CI/CD: despliegue, Lighthouse, actualización de datos
+├── docs/
+│   └── superpowers/     # planes y especificaciones de las funcionalidades
 ├── public/
 │   ├── data/            # projects.json (sincronizado por CI)
 │   └── lighthouse-scores.json
 └── src/
+    ├── assets/          # imágenes y recursos estáticos
     ├── components/      # layout/, sections/ y ui/
     ├── data/            # datos estáticos (perfil, tecnologías, navegación)
     ├── hooks/           # hooks personalizados
@@ -77,8 +80,11 @@ pnpm dev        # servidor de desarrollo
     ├── layouts/         # diseños de página
     ├── pages/           # páginas y vista de detalle de proyecto
     ├── styles/          # tokens de diseño y CSS global
+    ├── types/           # tipos de TypeScript (p. ej. projects)
     └── utils/           # funciones auxiliares (p. ej. scoreBand)
 ```
+
+> Los directorios de herramientas locales (`.figma/`, `.superpowers/`, `.tool-decisions/`) no se versionan: están listados en [.gitignore](.gitignore). Los planes y especificaciones que sí interesan conservar viven en `docs/superpowers/`.
 
 ## 🛡️ Calidad
 

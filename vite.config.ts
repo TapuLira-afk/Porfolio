@@ -1,9 +1,17 @@
 import { defineConfig, type HtmlTagDescriptor, type Plugin } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
+import fs from 'node:fs'
 import path from 'node:path'
 
-import siteConfiguration from './.figma/make/site.json'
+// Figma Make provides `.figma/make/site.json` next to the project, but it is
+// a local, non-versioned file. Read it defensively so builds outside Figma
+// Make (e.g. GitHub Actions) work without it; the Figma plugins stay
+// disabled unless FIGMA_PUBLIC_URL is set anyway.
+const siteConfigPath = path.resolve(__dirname, './.figma/make/site.json')
+const siteConfiguration: FigmaSiteConfiguration = fs.existsSync(siteConfigPath)
+  ? JSON.parse(fs.readFileSync(siteConfigPath, 'utf-8'))
+  : {}
 
 const repoName = process.env.GITHUB_REPOSITORY?.split('/')[1] ?? 'Porfolio'
 const isFigma = !!process.env.FIGMA_PUBLIC_URL
