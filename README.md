@@ -1,107 +1,93 @@
-<div align="center">
+# Porfolio
 
-# Portfolio Personal
+Portafolio personal de **Carlos Tapia Lira** — desarrollador web Full Stack.
+Sitio estático en producción: [tapulira-afk.github.io/Porfolio](https://tapulira-afk.github.io/Porfolio/)
 
-[![Deploy to GitHub Pages](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/deploy.yml)
-[![Lighthouse](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml/badge.svg)](https://github.com/TapuLira-afk/Porfolio/actions/workflows/lighthouse.yml)
-[![Reliability](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=reliability_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
-[![Security](https://sonarcloud.io/api/project_badges/measure?project=TapuLira-afk_Porfolio&metric=security_rating)](https://sonarcloud.io/project/overview?id=TapuLira-afk_Porfolio)
-<br>
-![React](https://img.shields.io/badge/React-61DAFB?style=for-the-badge&logo=react&logoColor=black)
-![Vite](https://img.shields.io/badge/Vite-9135FF?style=for-the-badge&logo=vite&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?style=for-the-badge&logo=typescript&logoColor=white)
-![Vitest](https://img.shields.io/badge/Vitest-00FF74?style=for-the-badge&logo=vitest&logoColor=black)
-![pnpm](https://img.shields.io/badge/pnpm-F69220?style=for-the-badge&logo=pnpm&logoColor=white)
-![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?style=for-the-badge&logo=githubactions&logoColor=white)
-<br>
-[![Ver demo en vivo](https://img.shields.io/badge/VER_DEMO_EN_VIVO-5a2bff?style=for-the-badge)](https://tapulira-afk.github.io/Porfolio/)
+## Tech stack
 
-</div>
+- ⚛️ React 19 + TypeScript
+- ⚡ Vite 7 (build y dev server)
+- 🎨 Tailwind CSS 4
+- 🌐 i18n propio (ES/EN con `LanguageContext`)
+- 🧪 Vitest (unit) + Playwright (e2e)
+- 🔎 ESLint 9 con typescript-eslint
 
----
+## Requisitos
 
-## ✨ Características
+- Node.js `>= 22.12.0`
+- npm
 
-- React 19 + TypeScript con navegación por hash para las vistas de proyecto
-- Estilos con Tailwind CSS v4 y tokens de diseño propios (paleta pixel-art)
-- Internacionalización (i18n) español / inglés
-- Carga progresiva con loader animado
-- Puntuaciones de Lighthouse (rendimiento, accesibilidad, buenas prácticas, SEO) en el footer, actualizadas por CI tras cada despliegue
-- Catálogo de proyectos sincronizado automáticamente desde una API Java externa
-- Diseño responsive
-
----
-
-## 🧰 Tecnologías
-
-- **React 19** — interfaz de usuario
-- **Vite 8** — build y dev server
-- **Tailwind CSS v4** — estilos utilitarios (`@tailwindcss/vite`)
-- **TypeScript 5.7** — tipado estático
-- **Vitest + Testing Library** — pruebas unitarias
-- **oxfmt** — formateo de código
-- **GitHub Actions** — CI/CD (despliegue, auditoría Lighthouse, SonarCloud)
-
-## 🚀 Primeros pasos
-
-Requiere [mise](https://mise.jdx.dev) (fija Node 22 y pnpm 10) o equivalentes instalados a mano.
+## Uso local
 
 ```bash
-pnpm install
-pnpm dev        # servidor de desarrollo
+git clone https://github.com/tapulira-afk/Porfolio.git
+cd Porfolio
+npm install
+npm run dev   # abre http://localhost:5173
 ```
 
-### ⚔️ Scripts
+## Scripts
 
-| Script | Descripción |
-|---|---|
-| `pnpm dev` | Inicia el servidor de desarrollo |
-| `pnpm build` | Construye la aplicación para producción |
-| `pnpm preview` | Previsualiza el build de producción |
-| `pnpm test` | Ejecuta la suite de pruebas (Vitest) |
-| `pnpm format` | Formatea el código con oxfmt |
+| Comando             | Descripción                                |
+| ------------------- | ------------------------------------------ |
+| `npm run dev`       | Servidor de desarrollo con HMR             |
+| `npm run build`     | Build de producción en `dist/`             |
+| `npm run preview`   | Sirve el build de producción localmente    |
+| `npm run lint`      | ESLint sobre todo el proyecto              |
+| `npm test`          | Tests unitarios (Vitest, una corrida)      |
+| `npm run test:watch`| Tests unitarios en modo watch              |
+| `npm run test:e2e`  | Tests e2e (Playwright; requiere build previo) |
 
-## 🗂️ Estructura del proyecto
+Para los tests e2e necesitas las navegadores instaladas una vez:
 
-```
-├── .github/workflows/   # CI/CD: despliegue, Lighthouse, actualización de datos
-├── docs/
-│   └── superpowers/     # planes y especificaciones de las funcionalidades
-├── public/
-│   ├── data/            # projects.json (sincronizado por CI)
-│   └── lighthouse-scores.json
-└── src/
-    ├── assets/          # imágenes y recursos estáticos
-    ├── components/      # layout/, sections/ y ui/
-    ├── data/            # datos estáticos (perfil, tecnologías, navegación)
-    ├── hooks/           # hooks personalizados
-    ├── i18n/            # traducciones y contexto de idioma
-    ├── layouts/         # diseños de página
-    ├── pages/           # páginas y vista de detalle de proyecto
-    ├── styles/          # tokens de diseño y CSS global
-    ├── types/           # tipos de TypeScript (p. ej. projects)
-    └── utils/           # funciones auxiliares (p. ej. scoreBand)
+```bash
+npx playwright install chromium
 ```
 
-> Los directorios de herramientas locales (`.figma/`, `.superpowers/`, `.tool-decisions/`) no se versionan: están listados en [.gitignore](.gitignore). Los planes y especificaciones que sí interesan conservar viven en `docs/superpowers/`.
+## Estructura del proyecto
 
-## 🛡️ Calidad
+```
+Porfolio/
+├── index.html               # Entry point HTML
+├── public/                  # Assets estáticos (favicon, robots, sitemap)
+├── src/
+│   ├── main.tsx             # Bootstrap de React
+│   ├── App.tsx              # Router por hash + layout
+│   ├── components/
+│   │   ├── layout/          # Navbar, Footer, LighthouseScores
+│   │   ├── sections/        # Hero, About, Projects, Tech, Contact, Bulb
+│   │   └── ui/              # Componentes reutilizables (DialogBox, PixelIcon…)
+│   ├── data/                # Datos de perfil, tecnologías y bulbos
+│   ├── hooks/               # useProjects, useTypewriter, useActiveSection…
+│   ├── i18n/                # Traducciones ES/EN
+│   ├── pages/               # Página de detalle de proyecto
+│   ├── styles/              # Tokens y estilos base
+│   ├── types/               # Tipos de TypeScript
+│   └── utils/               # Utilidades (normalize, lighthouse)
+├── tests/                   # Tests e2e (Playwright)
+├── .github/workflows/       # CI (lint + build) y deploy a GitHub Pages
+└── docs/superpowers/        # Planes y specs de diseño
+```
 
-- **Pruebas:** Vitest + Testing Library (`pnpm test`)
-- **Análisis estático:** SonarCloud con quality gate sobre código nuevo (fiabilidad y seguridad ≥ A)
-- **Auditoría:** Lighthouse ejecutado en el sitio desplegado tras cada despliegue; las puntuaciones se publican en `public/lighthouse-scores.json` y se muestran en el footer
+## Despliegue
 
-## ☁️ Despliegue
+El sitio se publica con GitHub Pages mediante el workflow
+`.github/workflows/deploy.yml`:
 
-El sitio se publica en **GitHub Pages** mediante el workflow `deploy.yml` en cada push a `main`. Tras un despliegue exitoso, el workflow `lighthouse.yml` audita la URL publicada y commitea las puntuaciones resultantes (con `[skip ci]` para evitar bucles). El proyecto también puede ejecutarse dentro de Figma Make: `vite.config.ts` ajusta la base y los plugins según el entorno.
+1. El workflow corre en cada push a `main`.
+2. Instala dependencias, corre los tests, hace el build (`npm run build`)
+   y publica el contenido de `dist/` en Pages.
 
-El workflow `update-projects.yml` (disparación manual) reconstruye la API del repositorio `TapuLira-afk/info-github`, consulta los proyectos del usuario y actualiza `public/data/projects.json`.
+El build usa `VITE_BASE=/Porfolio/` porque el sitio vive en un subdirectorio
+de GitHub Pages. Para desplegar en otro dominio, ajusta `base` en
+`vite.config.ts` y la variable `VITE_BASE` del workflow.
 
----
+### Configuración requerida
 
-## 👾 Autora
+En **Settings → Pages** del repositorio, el *Source* debe estar en
+**GitHub Actions** (no en "Deploy from a branch") para que funcione el workflow.
 
-Desarrollado por [Lira Acedo Gijon](https://github.com/TapuLira-afk)
+## Licencia
 
-🌐 [Demo en vivo](https://tapulira-afk.github.io/Porfolio/) · 🐙 [Repositorio](https://github.com/TapuLira-afk/Porfolio)
+Copyright © 2025 Carlos Tapia Lira. Todos los derechos reservados.
+No se permite la copia, distribución o uso sin autorización.
