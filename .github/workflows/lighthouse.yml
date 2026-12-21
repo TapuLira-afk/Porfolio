@@ -25,15 +25,16 @@ jobs:
                   ref: main
 
             # info-github expone GET /api/lighthouse, que ejecuta la CLI de Lighthouse
-            # en local (sin API externas ni claves). Si el repositorio es privado,
-            # hace falta el secret INFO_GITHUB_TOKEN (PAT de solo lectura con acceso
-            # a info-github); si es público, no.
+            # en local (sin API externas ni claves). Como el repositorio es privado,
+            # el checkout necesita un PAT con acceso: primero INFO_GITHUB_TOKEN y,
+            # si no existe, GH_API_TOKEN (el mismo que ya usa update-projects.yml);
+            # github.token solo bastaría si el repo fuera público.
             - name: Checkout info-github
               uses: actions/checkout@v4
               with:
                   repository: TapuLira-afk/info-github
                   ref: main
-                  token: ${{ secrets.INFO_GITHUB_TOKEN || github.token }}
+                  token: ${{ secrets.INFO_GITHUB_TOKEN || secrets.GH_API_TOKEN || github.token }}
                   path: info-github
 
             # Lighthouse necesita Node.js, Chrome/Chromium y la CLI de npm.
