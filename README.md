@@ -1,6 +1,6 @@
 # Porfolio
 
-Portafolio personal de **Carlos Tapia Lira** — desarrollador web Full Stack.
+Portafolio personal de **Lira Acedo Gijon** — desarrollador web Full Stack.
 Sitio estático en producción: [tapulira-afk.github.io/Porfolio](https://tapulira-afk.github.io/Porfolio/)
 
 ## Tech stack
