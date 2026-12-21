@@ -6,6 +6,11 @@ dist
 .figma
 .superpowers
 .tool-decisions
+.claude
+.codex
+.gemini
+.cursor
+.aider*
 
 # Tests y cobertura
 coverage
