@@ -5,6 +5,11 @@ import { useLanguage } from "../../i18n/LanguageContext";
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const easeInOutCubic = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
 
+// Elementos que merecen recibir un toque «de atravesar»: la bombilla cuelga
+// por encima del contenido (z-index 5 sobre main) y sin esto un toque rápido
+// sobre ella se lo comía a controles como las pestañas de tecnologías.
+const TAP_THROUGH_SELECTOR = 'button, a[href], input, select, textarea, summary, [role="button"]';
+
 function spring(pos: number, vel: number, cfg: { stiffness: number; damping: number; mass: number }, dt: number) {
   const a = (-cfg.stiffness * pos - cfg.damping * vel) / cfg.mass;
   vel += a * dt;
@@ -206,10 +211,24 @@ export default function Bulb() {
       dragX = clamp(((e.clientX - startClientX) / scale) * fx.factor, -fx.max, fx.max);
     };
 
+    // Un toque rápido (sin arrastrar) sobre la bombilla no hace nada por sí
+    // solo; si debajo hay un control interactivo, se lo cede el toque.
+    const tapThrough = (e: PointerEvent) => {
+      const moved = Math.hypot(e.clientX - startClientX, e.clientY - startClientY);
+      if (moved > 10) return; // fue un arrastre, no un toque
+      for (const el of document.elementsFromPoint(e.clientX, e.clientY)) {
+        if (el.closest(".lb-layer")) continue; // ignora la propia bombilla
+        const target = el.matches(TAP_THROUGH_SELECTOR) ? el : el.closest(TAP_THROUGH_SELECTOR);
+        if (target instanceof HTMLElement && !target.hasAttribute("disabled")) target.click();
+        return; // solo cuenta el elemento de contenido más cercano a la vista
+      }
+    };
+
     const endDrag = (e: PointerEvent) => {
       if (!dragging || e.pointerId !== pointerId) return;
       dragging = false;
       dragX = 0;
+      tapThrough(e);
       if (y >= CONFIG.thresholds.night) setMode(mode === "day" ? "night" : "day");
       else if (y <= CONFIG.thresholds.day) setMode("day");
       const { flingFactor, maxFling } = CONFIG.release;
