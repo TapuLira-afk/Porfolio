@@ -72,3 +72,44 @@ describe("ProjectPage (botones de mando)", () => {
         expect(code?.querySelector(".pad-btn--code svg")).toBeTruthy();
     });
 });
+
+describe("ProjectPage (proyecto no desplegado)", () => {
+    it("con desplegado=false oculta el marco de la demo y el botón 'ver demo'", () => {
+        hook.mockReturnValue({
+            status: "success",
+            projects: [{ ...project, enlacePage: "p", desplegado: false }],
+            retry: vi.fn(),
+        });
+        render(<ProjectPage slug="armeria" />);
+        // Sin despliegue no se pinta ninguna pantalla de demo...
+        expect(document.querySelector(".project-frame")).toBeNull();
+        expect(document.querySelector("iframe")).toBeNull();
+        expect(screen.queryByText("ver demo")).toBeNull();
+        // ...pero la ficha sigue abierta: título, descripción y botón de código.
+        expect(screen.getByText("Armeria")).toBeTruthy();
+        expect(screen.getByText("A")).toBeTruthy();
+        expect(screen.getByText("ver código")).toBeTruthy();
+    });
+
+    it("con desplegado=true mantiene el iframe y el botón 'ver demo'", () => {
+        hook.mockReturnValue({
+            status: "success",
+            projects: [{ ...project, enlacePage: "p", desplegado: true }],
+            retry: vi.fn(),
+        });
+        render(<ProjectPage slug="armeria" />);
+        expect(document.querySelector("iframe")).toBeTruthy();
+        expect(screen.getByText("ver demo")).toBeTruthy();
+    });
+
+    it("sin el campo desplegado (datos antiguos) sigue mostrando la demo", () => {
+        hook.mockReturnValue({
+            status: "success",
+            projects: [{ ...project, enlacePage: "p" }],
+            retry: vi.fn(),
+        });
+        render(<ProjectPage slug="armeria" />);
+        expect(document.querySelector("iframe")).toBeTruthy();
+        expect(screen.getByText("ver demo")).toBeTruthy();
+    });
+});

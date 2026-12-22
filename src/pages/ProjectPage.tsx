@@ -43,6 +43,8 @@ export default function ProjectPage({ slug }: { slug: string }) {
   }
 
   const description = project.description ?? t.noDesc;
+  // Sin el campo (datos antiguos) se asume desplegado para no romper nada.
+  const desplegado = project.desplegado !== false;
 
   return (
     <section className="scene project-page">
@@ -52,18 +54,20 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <h1 className="project-title">{project.prettyName}</h1>
         <p className="project-desc">{description}</p>
 
-        <figure className="project-frame">
-          <div className="project-screen" role="region" aria-label={t.detail.demoAria(project.prettyName)}>
-            {project.enlacePage ? (
-              <iframe
-                src={project.enlacePage}
-                title={project.prettyName}
-              />
-            ) : (
-              <span>{t.detail.noDemo}</span>
-            )}
-          </div>
-        </figure>
+        {desplegado && (
+          <figure className="project-frame">
+            <div className="project-screen" role="region" aria-label={t.detail.demoAria(project.prettyName)}>
+              {project.enlacePage ? (
+                <iframe
+                  src={project.enlacePage}
+                  title={project.prettyName}
+                />
+              ) : (
+                <span>{t.detail.noDemo}</span>
+              )}
+            </div>
+          </figure>
+        )}
 
         <div className="project-tech">
           <h2>{`{ ${t.detail.tech} }`}</h2>
@@ -76,7 +80,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
                   <li key={tag}>{tag}</li>
                 ))}
           </ul>
-          {project.enlacePage && (
+          {desplegado && project.enlacePage && (
             <a className="project-code" href={project.enlacePage} target="_blank" rel="noreferrer">
               <span className="pad-btn pad-btn--demo"><PadSymbol kind="triangle" /></span>
               {t.detail.demo}

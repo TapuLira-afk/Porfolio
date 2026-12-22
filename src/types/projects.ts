@@ -10,6 +10,7 @@ export type ProjectJson = {
     lenguajes: string[];
     enlaceDemo: string;
     enlacePage: string;
+    desplegado?: boolean;
     imgUserUrl: string;
     nameUserUrl: string;
     tecnologias?: Tecnologia[];
