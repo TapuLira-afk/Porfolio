@@ -17,18 +17,19 @@ export default function CharacterCard({ project }: { project: Project }) {
         <span className="char-lvl-bar" />
       </div>
       <p className="char-desc">{description}</p>
-      <div className="char-tags">
-        {project.lenguajes.map((tag) => (
-          <span key={tag}>{`{ ${tag} }`}</span>
-        ))}
-      </div>
       {project.tecnologias?.length ? (
         <div className="char-tech">
           {project.tecnologias.map((tech) => (
             <span key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</span>
           ))}
         </div>
-      ) : null}
+      ) : (
+        <div className="char-tags">
+          {project.lenguajes.map((tag) => (
+            <span key={tag}>{`{ ${tag} }`}</span>
+          ))}
+        </div>
+      )}
       <div className="char-go">
         <PixelHand /> {t.projects.go}
       </div>
