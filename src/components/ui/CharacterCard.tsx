@@ -1,6 +1,6 @@
 import type { Project } from "../../types/projects";
 import ApiTechIcon from "./ApiTechIcon";
-import PixelHand from "./PixelHand";
+import PadSymbol from "./PadSymbol";
 import { useLanguage } from "../../i18n/LanguageContext";
 
 export default function CharacterCard({ project }: { project: Project }) {
@@ -31,7 +31,8 @@ export default function CharacterCard({ project }: { project: Project }) {
         </div>
       )}
       <div className="char-go">
-        <PixelHand /> {t.projects.go}
+        <span className="pad-btn pad-btn--go"><PadSymbol kind="x" /></span>
+        {t.projects.go}
       </div>
     </a>
   );

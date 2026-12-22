@@ -83,8 +83,7 @@
 
 .menu-list .pixel-hand,
 .topbar-links .pixel-hand,
-.pocket .pixel-hand,
-.char-go .pixel-hand {
+.pocket .pixel-hand {
   visibility: hidden;
 }
 

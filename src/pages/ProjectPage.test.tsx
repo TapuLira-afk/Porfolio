@@ -55,3 +55,20 @@ describe("ProjectPage (tecnologías detectadas)", () => {
         expect(screen.queryByText("React")).toBeNull();
     });
 });
+
+describe("ProjectPage (botones de mando)", () => {
+    it("cada enlace lleva su botón de mando con el símbolo correcto", () => {
+        hook.mockReturnValue({
+            status: "success",
+            projects: [{ ...project, enlaceDemo: "d", enlacePage: "p" }],
+            retry: vi.fn(),
+        });
+        render(<ProjectPage slug="armeria" />);
+        const links = [...document.querySelectorAll(".project-code")];
+        const demo = links.find((a) => a.textContent?.includes("ver demo"));
+        const code = links.find((a) => a.textContent?.includes("ver código"));
+        // △ para la demo y □ para el código: si se cruzan los símbolos, esto falla.
+        expect(demo?.querySelector(".pad-btn--demo svg")).toBeTruthy();
+        expect(code?.querySelector(".pad-btn--code svg")).toBeTruthy();
+    });
+});

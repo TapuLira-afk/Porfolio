@@ -31,3 +31,13 @@ describe("CharacterCard (tecnologías detectadas)", () => {
         expect(screen.queryByText("HTML")).toBeNull();
     });
 });
+
+describe("CharacterCard (botón de mando)", () => {
+    it("el acceso 'ver' lleva el botón de mando con símbolo y etiqueta legible", () => {
+        render(<CharacterCard project={base} />);
+        const go = document.querySelector(".char-go");
+        // El ✕ pixel-art va dentro del botón verde; la etiqueta conserva el nombre.
+        expect(go?.querySelector(".pad-btn--go svg")).toBeTruthy();
+        expect(go?.textContent).toContain("ver");
+    });
+});

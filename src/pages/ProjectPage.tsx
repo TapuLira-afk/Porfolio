@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
+import PadSymbol from "../components/ui/PadSymbol";
 import ApiTechIcon from "../components/ui/ApiTechIcon";
 
 export default function ProjectPage({ slug }: { slug: string }) {
@@ -77,12 +78,14 @@ export default function ProjectPage({ slug }: { slug: string }) {
           </ul>
           {project.enlacePage && (
             <a className="project-code" href={project.enlacePage} target="_blank" rel="noreferrer">
-              <PixelHand /> {t.detail.demo}
+              <span className="pad-btn pad-btn--demo"><PadSymbol kind="triangle" /></span>
+              {t.detail.demo}
             </a>
           )}
           {project.enlaceDemo && (
             <a className="project-code" href={project.enlaceDemo} target="_blank" rel="noreferrer">
-              <PixelHand /> {t.detail.code}
+              <span className="pad-btn pad-btn--code"><PadSymbol kind="square" /></span>
+              {t.detail.code}
             </a>
           )}
         </div>
