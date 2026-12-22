@@ -1,0 +1,28 @@
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import CharacterCard from "./CharacterCard";
+import type { Project } from "../../types/projects";
+
+const base: Project = {
+    name: "Armeria", description: "A", lenguajes: ["HTML"], enlaceDemo: "d", enlacePage: "p",
+    imgUserUrl: "i", nameUserUrl: "u", slug: "armeria", level: 2, prettyName: "Armeria",
+};
+
+describe("CharacterCard (tecnologías detectadas)", () => {
+    it("no pinta la fila de tecnologías cuando el proyecto no las trae", () => {
+        render(<CharacterCard project={base} />);
+        expect(screen.queryByText("React")).toBeNull();
+        expect(document.querySelector(".char-tech")).toBeNull();
+    });
+
+    it("no pinta la fila cuando tecnologias es un array vacío", () => {
+        render(<CharacterCard project={{ ...base, tecnologias: [] }} />);
+        expect(document.querySelector(".char-tech")).toBeNull();
+    });
+
+    it("pinta un chip con icono y nombre por tecnología detectada", () => {
+        render(<CharacterCard project={{ ...base, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }} />);
+        expect(screen.getByText("React")).toBeTruthy();
+        expect(document.querySelector(".char-tech svg path")?.getAttribute("d")).toBe("M6 0");
+    });
+});

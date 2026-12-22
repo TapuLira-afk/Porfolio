@@ -502,6 +502,28 @@ button.is-active .pixel-hand {
   font-size: 0.8rem;
 }
 
+.char-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.char-tech span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.1rem 0.5rem;
+  background: var(--void);
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+}
+
+.char-tech .tech-logo {
+  width: 1rem;
+  height: 1rem;
+}
+
 .char-go {
   display: flex;
   align-items: center;

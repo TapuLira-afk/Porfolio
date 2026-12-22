@@ -1,4 +1,5 @@
 import type { Project } from "../../types/projects";
+import ApiTechIcon from "./ApiTechIcon";
 import PixelHand from "./PixelHand";
 import { useLanguage } from "../../i18n/LanguageContext";
 
@@ -21,6 +22,13 @@ export default function CharacterCard({ project }: { project: Project }) {
           <span key={tag}>{`{ ${tag} }`}</span>
         ))}
       </div>
+      {project.tecnologias?.length ? (
+        <div className="char-tech">
+          {project.tecnologias.map((tech) => (
+            <span key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</span>
+          ))}
+        </div>
+      ) : null}
       <div className="char-go">
         <PixelHand /> {t.projects.go}
       </div>
