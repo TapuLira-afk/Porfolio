@@ -17,12 +17,86 @@ jobs:
         # solo auditar si el workflow_run proviene de este repositorio (nunca de forks)
         if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_repository.full_name == github.repository }}
         runs-on: ubuntu-latest
-        timeout-minutes: 25
+        timeout-minutes: 40
         steps:
-            - name: Checkout Porfolio
+            - name: Checkout deployed commit
               uses: actions/checkout@v4
               with:
-                  ref: main
+                  # el commit exacto que se desplegó, no la punta de main (que puede
+                  # haber avanzado mientras tanto)
+                  ref: ${{ github.event.workflow_run.head_sha }}
+                  fetch-depth: 2
+
+            # El commit de scores ya NO lleva [skip ci]: se redespliega para que el
+            # footer del sitio muestre los scores nuevos. Pero ese redespliegue vuelve
+            # a disparar este workflow; si el commit solo toca el JSON de scores,
+            # auditar otra vez produciría un bucle infinito (auditar -> commitear ->
+            # desplegar -> auditar...). En ese caso se omite la auditoría.
+            - name: Skip audit if the commit only changes scores
+              id: guard
+              run: |
+                  changed="$(git diff --name-only HEAD^ HEAD || true)"
+                  echo "Files changed in ${{ github.event.workflow_run.head_sha }}:"
+                  echo "$changed"
+                  non_score="$(printf '%s\n' "$changed" | grep -vc '^public/lighthouse-scores\.json$' || true)"
+                  if [ -n "$changed" ] && [ "$non_score" = "0" ]; then
+                      echo "Only public/lighthouse-scores.json changed; skipping audit to avoid a loop."
+                      echo "skip=true" >> "$GITHUB_OUTPUT"
+                  else
+                      echo "skip=false" >> "$GITHUB_OUTPUT"
+                  fi
+
+            - name: Set up pnpm
+              if: steps.guard.outputs.skip != 'true'
+              uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+              with:
+                  version: 9
+
+            - name: Set up Node.js
+              if: steps.guard.outputs.skip != 'true'
+              uses: actions/setup-node@v4
+              with:
+                  node-version: 20
+                  cache: "pnpm"
+
+            # Compila el mismo commit que se desplegó para saber qué asset de entrada
+            # referencia el index.html nuevo.
+            - name: Build deployed commit
+              if: steps.guard.outputs.skip != 'true'
+              run: |
+                  pnpm install --frozen-lockfile
+                  pnpm build
+
+            - name: Compute expected entry asset
+              if: steps.guard.outputs.skip != 'true'
+              run: |
+                  expected="$(sed -nE 's:.*<script[^>]+src="([^"]+)".*:\1:p' dist/index.html | head -n1 || true)"
+                  if [ -z "$expected" ]; then
+                      echo "Could not find the entry script in dist/index.html" >&2
+                      exit 1
+                  fi
+                  echo "EXPECTED_ASSET=$expected" >> "$GITHUB_ENV"
+                  echo "Expected entry asset: $expected"
+
+            # GitHub Pages cachea el HTML ~600 s: auditar inmediatamente después del
+            # deploy mide el build anterior (causa de los scores oscilantes). Esperamos
+            # a que el sitio en vivo sirva el asset del build nuevo antes de auditar.
+            # La URL es la misma que AUDITED_URL en info-github (LighthouseConstants.java).
+            - name: Wait until the live site serves the new build
+              if: steps.guard.outputs.skip != 'true'
+              run: |
+                  live_url="https://tapulira-afk.github.io/Porfolio/"
+                  echo "Waiting for $live_url to serve $EXPECTED_ASSET (Pages cache ~600s)..."
+                  for i in $(seq 1 28); do
+                      if curl -sf --max-time 30 "$live_url" | grep -q "$EXPECTED_ASSET"; then
+                          echo "Live site is serving the new build ($EXPECTED_ASSET)."
+                          exit 0
+                      fi
+                      echo "Attempt $i/28: live site still serves the old build; retrying in 30s..."
+                      sleep 30
+                  done
+                  echo "Timed out after ~14 min: $live_url is still not serving $EXPECTED_ASSET." >&2
+                  exit 1
 
             # info-github expone GET /api/lighthouse, que ejecuta la CLI de Lighthouse
             # en local (sin API externas ni claves). Como el repositorio es privado,
@@ -30,6 +104,7 @@ jobs:
             # si no existe, GH_API_TOKEN (el mismo que ya usa update-projects.yml);
             # github.token solo bastaría si el repo fuera público.
             - name: Checkout info-github
+              if: steps.guard.outputs.skip != 'true'
               uses: actions/checkout@v4
               with:
                   repository: TapuLira-afk/info-github
@@ -40,11 +115,13 @@ jobs:
             # Lighthouse necesita Node.js, Chrome/Chromium y la CLI de npm.
             # El runner de ubuntu ya trae Chrome y Node preinstalados.
             - name: Install Lighthouse CLI
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   npm install -g lighthouse || sudo npm install -g lighthouse
                   lighthouse --version
 
             - name: Locate Chrome
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   CHROME_BIN="$(command -v google-chrome || command -v google-chrome-stable || command -v chromium || command -v chromium-browser || true)"
                   if [ -z "$CHROME_BIN" ]; then
@@ -55,6 +132,7 @@ jobs:
                   "$CHROME_BIN" --version
 
             - name: Set up Java 25
+              if: steps.guard.outputs.skip != 'true'
               uses: actions/setup-java@v4
               with:
                   distribution: temurin
@@ -63,16 +141,19 @@ jobs:
                   cache-dependency-path: info-github/github/pom.xml
 
             - name: Build info-github
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   cd info-github/github
                   ./mvnw -B -DskipTests package
 
             - name: Start info-github
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   nohup java -jar info-github/github/target/app.jar > /tmp/info-github.log 2>&1 &
                   echo $! > /tmp/info-github.pid
 
             - name: Wait for info-github startup
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   for i in $(seq 1 60); do
                       if curl -sf http://localhost:8084/v3/api-docs > /dev/null; then
@@ -86,6 +167,7 @@ jobs:
                   exit 1
 
             - name: Query lighthouse scores
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   for i in 1 2 3 4 5; do
                       if curl -sf --max-time 150 http://localhost:8084/api/lighthouse -o /tmp/lighthouse.json; then
@@ -101,6 +183,7 @@ jobs:
                   exit 1
 
             - name: Extract scores into public/lighthouse-scores.json
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   node --input-type=module <<'EOF'
                   import { readFileSync, writeFileSync } from 'node:fs'
@@ -127,13 +210,19 @@ jobs:
                   EOF
 
             - name: Commit scores
+              if: steps.guard.outputs.skip != 'true'
               run: |
                   git config user.name "github-actions[bot]"
                   git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
                   git add public/lighthouse-scores.json
                   if git diff --staged --quiet; then
-                    echo "No score changes; nothing to commit"
-                  else
-                    git commit -m "chore: update lighthouse scores [skip ci]"
-                    git push
+                      echo "No score changes; nothing to commit"
+                      exit 0
                   fi
+                  # Sin [skip ci]: este commit debe redesplegarse para que el footer
+                  # del sitio muestre los scores nuevos. La siguiente auditoría lo
+                  # omite (el guard) porque solo toca el JSON de scores.
+                  git commit -m "chore: update lighthouse scores"
+                  git fetch origin main
+                  git rebase origin/main
+                  git push origin HEAD:main
