@@ -1,5 +1,6 @@
 import { siCss, siFigma, siGit, siGithub, siHtml5, siJavascript, siMysql, siPhp, siReact, siTypescript, } from "../../data/techGlyphs";
 import type { Glyph } from "../../data/techGlyphs";
+import { techColor } from "../../utils/techColor";
 
 const JAVA: Glyph = {
   hex: "F89820",
@@ -22,19 +23,12 @@ const LOGOS: Record<string, Glyph> = {
   Figma: siFigma,
 };
 
-const lightness = (hex: string) => {
-  const n = parseInt(hex, 16);
-  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
-};
-
 export default function TechLogo({ name, className = "" }: { name: string; className?: string }) {
   const g = LOGOS[name];
   if (!g) return null;
-  const color =
-    lightness(g.hex) < 0.3 ? "#ffffff" : lightness(g.hex) < 0.55 ? `color-mix(in srgb, #${g.hex} 55%, #fff)` : `#${g.hex}`;
   return (
     <svg className={`tech-logo ${className}`} viewBox="0 0 24 24" aria-hidden="true">
-      <path d={g.path} fill={color} />
+      <path d={g.path} fill={techColor(g.hex)} />
     </svg>
   );
 }

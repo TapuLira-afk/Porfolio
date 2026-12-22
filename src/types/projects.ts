@@ -1,3 +1,9 @@
+export type Tecnologia = {
+    nombre: string;
+    svgPath: string;
+    hex: string;
+};
+
 export type ProjectJson = {
     name: string;
     description: string | null;
@@ -6,6 +12,7 @@ export type ProjectJson = {
     enlacePage: string;
     imgUserUrl: string;
     nameUserUrl: string;
+    tecnologias?: Tecnologia[];
 };
 
 export type Project = ProjectJson & {
