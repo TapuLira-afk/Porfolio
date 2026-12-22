@@ -1,6 +1,7 @@
 # Dependencias y build
 node_modules
 dist
+*.tsbuildinfo
 
 # Herramientas locales (Figma Make, agentes) — no versionar
 .figma
