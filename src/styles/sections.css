@@ -553,7 +553,7 @@ button.is-active .pixel-hand {
   transition: transform 0.1s steps(2), box-shadow 0.1s steps(2);
 }
 
-.pad-btn--go { background: var(--juice); color: var(--void); }
+.pad-btn--go { background: var(--space-deep); color: var(--ink); }
 .pad-btn--demo { background: var(--gold); color: var(--void); }
 .pad-btn--code { background: var(--space); color: var(--ink); }
 
