@@ -1,16 +1,16 @@
 /* Fuentes autoalojadas (subset latin de Google Fonts: el contenido ES/EN
    solo usa glifos latinos). Evita la petición bloqueante a fonts.googleapis.com
    y las ~187 reglas @font-face de subsets no usados.
-   JetBrains Mono: peso único 400, cubre los acentos del español (Gaegu no los
+   Basic: peso único 400, cubre los acentos del español (Gaegu no los
    tenía y el navegador caía en una fuente de reserva). Pixelify Sans: fuente
    variable 400–700. */
 
 @font-face {
-  font-family: "JetBrains Mono";
+  font-family: "Basic";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/jetbrains-mono-400.woff2") format("woff2");
+  src: url("../assets/fonts/basic-400.woff2") format("woff2");
 }
 
 @font-face {
