@@ -31,6 +31,9 @@ describe("ProjectPage (tecnologías detectadas)", () => {
         expect(screen.getByText("HTML")).toBeTruthy();
         expect(screen.getByText("React")).toBeTruthy();
         expect(document.querySelector(".project-tech svg path")?.getAttribute("d")).toBeTruthy();
+        // El cableado ApiTechIcon → techColor → fill: hex claro de React se pinta tal cual.
+        const reactItem = [...document.querySelectorAll(".project-tech li")].find((li) => li.textContent?.includes("React"));
+        expect(reactItem?.querySelector("svg path")?.getAttribute("fill")).toBe("#61DAFB");
     });
 
     it("sin tecnologías detectadas solo lista los lenguajes", () => {
