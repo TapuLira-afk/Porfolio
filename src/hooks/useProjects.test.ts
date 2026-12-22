@@ -3,7 +3,7 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ProjectJson } from "../types/projects";
 
 const RAW: ProjectJson[] = [
-    { name: "armeria", description: "A", lenguajes: ["CSS", "JavaScript", "HTML"], enlaceDemo: "d1", enlacePage: "p1", imgUserUrl: "i", nameUserUrl: "u" },
+    { name: "armeria", description: "A", lenguajes: ["CSS", "JavaScript", "HTML"], enlaceDemo: "d1", enlacePage: "p1", imgUserUrl: "i", nameUserUrl: "u", tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] },
     { name: "Solo-Uno", description: null, lenguajes: ["Python"], enlaceDemo: "d2", enlacePage: "p2", imgUserUrl: "i", nameUserUrl: "u" },
 ];
 
@@ -35,6 +35,7 @@ describe("useProjects", () => {
         expect(projects[1].slug).toBe("solo-uno");
         expect(projects[1].prettyName).toBe("Solo Uno");
         expect(projects[1].level).toBe(2);
+        expect(projects[0].tecnologias).toEqual([{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }]);
     });
 
     it("cachea una petición por archivo de datos", async () => {

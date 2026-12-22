@@ -3,6 +3,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
 import TechLogo from "../components/ui/TechLogo";
+import ApiTechIcon from "../components/ui/ApiTechIcon";
 
 export default function ProjectPage({ slug }: { slug: string }) {
   const { t } = useLanguage();
@@ -69,6 +70,9 @@ export default function ProjectPage({ slug }: { slug: string }) {
           <ul>
             {project.lenguajes.map((tag) => (
               <li key={tag}><TechLogo name={tag} />{tag}</li>
+            ))}
+            {project.tecnologias?.map((tech) => (
+              <li key={`fw-${tech.nombre}`}><ApiTechIcon tech={tech} />{tech.nombre}</li>
             ))}
           </ul>
           {project.enlacePage && (
