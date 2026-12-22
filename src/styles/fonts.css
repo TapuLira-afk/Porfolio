@@ -1,16 +1,16 @@
 /* Fuentes autoalojadas (subset latin de Google Fonts: el contenido ES/EN
    solo usa glifos latinos). Evita la petición bloqueante a fonts.googleapis.com
    y las ~187 reglas @font-face de subsets no usados.
-   Comic Neue: peso único 400, cubre los acentos del español (Gaegu no los
+   JetBrains Mono: peso único 400, cubre los acentos del español (Gaegu no los
    tenía y el navegador caía en una fuente de reserva). Pixelify Sans: fuente
    variable 400–700. */
 
 @font-face {
-  font-family: "Comic Neue";
+  font-family: "JetBrains Mono";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/comic-neue-400.woff2") format("woff2");
+  src: url("../assets/fonts/jetbrains-mono-400.woff2") format("woff2");
 }
 
 @font-face {
