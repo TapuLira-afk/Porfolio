@@ -2,7 +2,6 @@ import { useEffect } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
-import TechLogo from "../components/ui/TechLogo";
 import ApiTechIcon from "../components/ui/ApiTechIcon";
 
 export default function ProjectPage({ slug }: { slug: string }) {
@@ -68,12 +67,13 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <div className="project-tech">
           <h2>{`{ ${t.detail.tech} }`}</h2>
           <ul>
-            {project.lenguajes.map((tag) => (
-              <li key={tag}><TechLogo name={tag} />{tag}</li>
-            ))}
-            {project.tecnologias?.map((tech) => (
-              <li key={`fw-${tech.nombre}`}><ApiTechIcon tech={tech} />{tech.nombre}</li>
-            ))}
+            {project.tecnologias?.length
+              ? project.tecnologias.map((tech) => (
+                  <li key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</li>
+                ))
+              : project.lenguajes.map((tag) => (
+                  <li key={tag}>{tag}</li>
+                ))}
           </ul>
           {project.enlacePage && (
             <a className="project-code" href={project.enlacePage} target="_blank" rel="noreferrer">
