@@ -12,11 +12,21 @@ function slugify(s: string): string {
     return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 }
 
-// Convierte "El-Reloj-del-Juicio-Final" a "El Reloj Del Juicio Final"
-function formatName(name: string): string {
+// Partículas españolas que van en minúscula en nombres legibles (salvo la primera).
+const PARTICLES = new Set(["a", "al", "con", "de", "del", "e", "el", "en", "la", "las", "los", "o", "por", "para", "y"]);
+
+// Convierte "El-Reloj-del-Juicio-Final" a "El Reloj del Juicio Final"
+export function formatName(name: string): string {
     return name
         .replace(/[-_]/g, " ") // Cambia guiones y guiones bajos por espacios
-        .replace(/\b\w/g, (char) => char.toUpperCase()); // Capitaliza
+        .split(" ")
+        .filter(Boolean)
+        .map((word, i) => {
+            const lower = word.toLowerCase();
+            if (i > 0 && PARTICLES.has(lower)) return lower; // partícula en minúscula
+            return word.charAt(0).toUpperCase() + word.slice(1);
+        })
+        .join(" ");
 }
 
 function deriveLevel(lenguajes: string[]): number {

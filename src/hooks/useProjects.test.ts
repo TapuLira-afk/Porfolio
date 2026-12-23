@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderHook, waitFor } from "@testing-library/react";
+import { formatName } from "./useProjects";
 import type { ProjectJson } from "../types/projects";
 
 const RAW: ProjectJson[] = [
@@ -23,6 +24,23 @@ beforeEach(() => {
 });
 
 afterEach(() => vi.unstubAllGlobals());
+
+describe("formatName", () => {
+    it("mantiene en minúscula las partículas españolas (del, de, la…)", () => {
+        expect(formatName("El-Reloj-del-Juicio-Final")).toBe("El Reloj del Juicio Final");
+        expect(formatName("buscador-gasolineras-del-principado")).toBe("Buscador Gasolineras del Principado");
+    });
+
+    it("capitaliza la primera palabra aunque sea partícula", () => {
+        expect(formatName("del-molino")).toBe("Del Molino");
+    });
+
+    it("conserva el comportamiento previo para nombres sin partículas", () => {
+        expect(formatName("Solo-Uno")).toBe("Solo Uno");
+        expect(formatName("Registro_Enunciado")).toBe("Registro Enunciado");
+        expect(formatName("armeria")).toBe("Armeria");
+    });
+});
 
 describe("useProjects", () => {
     it("deriva slug, nivel y nombre legible, y ordena por nivel", async () => {
