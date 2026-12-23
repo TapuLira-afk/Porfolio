@@ -1,16 +1,16 @@
 /* Fuentes autoalojadas (subset latin de Google Fonts: el contenido ES/EN
    solo usa glifos latinos). Evita la petición bloqueante a fonts.googleapis.com
    y las ~187 reglas @font-face de subsets no usados.
-   Basic: peso único 400, cubre los acentos del español (Gaegu no los
-   tenía y el navegador caía en una fuente de reserva). Pixelify Sans: fuente
-   variable 400–700. */
+   Gaeñu: obra derivada de Gaegu (OFL) que compone marcas de acento
+   españolas desde Basic; peso único 400, cubre los 16 acentos del
+   español. Pixelify Sans: fuente variable 400–700. */
 
 @font-face {
-  font-family: "Basic";
+  font-family: "Gaeñu";
   font-style: normal;
   font-weight: 400;
   font-display: swap;
-  src: url("../assets/fonts/basic-400.woff2") format("woff2");
+  src: url("../assets/fonts/gaenu-400.woff2") format("woff2");
 }
 
 @font-face {
