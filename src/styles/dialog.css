@@ -200,6 +200,14 @@
   color: var(--floor);
 }
 
+/* Pista de scroll: el borde derecho se desvanece mientras haya más
+   enlaces más allá del viewport (la clase la pone Navbar al detectar
+   desbordamiento y se quita al llegar al final del scroll). */
+.mobile-nav.has-overflow {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
+  mask-image: linear-gradient(to right, #000 calc(100% - 2.75rem), transparent);
+}
+
 @media (min-width: 960px) {
   .topbar-links {
     display: flex;

@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from "react";
 import { skipNextLoader } from "../../hooks/loaderSkip";
 import { navItems } from "../../data/nav";
 import { profile } from "../../data/profile";
@@ -10,6 +11,29 @@ const ids = navItems.map((n) => n.id);
 export default function Navbar() {
   const { t, lang, toggle } = useLanguage();
   const active = useActiveSection(ids);
+  const mobileNavRef = useRef<HTMLDivElement>(null);
+  const [navOverflow, setNavOverflow] = useState(false);
+
+  // Pista de scroll: avisa (vía máscara CSS) cuando hay más enlaces fuera de
+  // la vista; se desactiva al llegar al final del desplazamiento.
+  useEffect(() => {
+    const el = mobileNavRef.current;
+    if (!el) return;
+    const update = () => {
+      const max = el.scrollWidth - el.clientWidth;
+      setNavOverflow(max > 1 && el.scrollLeft < max - 1);
+    };
+    update();
+    const ro = new ResizeObserver(update);
+    ro.observe(el);
+    el.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      ro.disconnect();
+      el.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
 
   return (
     <header className="topbar">
@@ -46,7 +70,7 @@ export default function Navbar() {
         </div>
       </nav>
 
-      <div className="mobile-nav">
+      <div className={navOverflow ? "mobile-nav has-overflow" : "mobile-nav"} ref={mobileNavRef}>
         {navItems.map((item) => (
             <a key={item.id} href={`#${item.id}`} onClick={skipNextLoader} className={active === item.id ? "is-active" : ""} aria-current={active === item.id ? "location" : undefined}>
             {"{ "}
