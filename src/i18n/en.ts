@@ -61,7 +61,7 @@ const en: Dict = {
   detail: { back: "back", code: "view code", demo: "live demo", tech: "technologies", image: "Screenshot of", notFound: "Project not found", noDemo: "demo not available", demoAria: (name) => `Demo of ${name}`, titleOf: (name) => `${name} | My Portfolio` },
   playground: {
     send: "send",
-    sending: "sending...",
+    sending: "sending…",
     body: "body (JSON)",
     response: "response",
     status: "status",

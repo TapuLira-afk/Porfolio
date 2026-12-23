@@ -60,7 +60,7 @@ const es = {
   detail: { back: "volver", code: "ver código", demo: "ver demo", tech: "tecnologías", image: "Captura de", notFound: "Proyecto no encontrado", noDemo: "demo no disponible", demoAria: (name: string) => `Demo de ${name}`, titleOf: (name: string) => `${name} | Mi Portafolio` },
   playground: {
     send: "enviar",
-    sending: "enviando...",
+    sending: "enviando…",
     body: "cuerpo (JSON)",
     response: "respuesta",
     status: "estado",
