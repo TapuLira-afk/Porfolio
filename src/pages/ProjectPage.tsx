@@ -13,7 +13,8 @@ export default function ProjectPage({ slug }: { slug: string }) {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
 
-  const project = state.status === "success" ? state.projects.find((p) => p.slug === slug) : undefined;
+  const project =
+    state.status === "success" ? state.projects.find((p) => p.slug === slug) : undefined;
 
   useEffect(() => {
     if (project) document.title = t.detail.titleOf(project.prettyName);
@@ -21,21 +22,28 @@ export default function ProjectPage({ slug }: { slug: string }) {
 
   if (state.status === "loading") return <p>{t.loading}</p>;
 
-  if (state.status === "error") return (
-    <section className="scene project-page">
-      <div className="shell project-shell">
-        <a className="project-back" href="#proyectos"><PixelHand /> {t.detail.back}</a>
-        <h1 className="project-title">{t.loadError}</h1>
-        <button type="button" className="retry-btn" onClick={state.retry}>{t.retry}</button>
-      </div>
-    </section>
-  );
+  if (state.status === "error")
+    return (
+      <section className="scene project-page">
+        <div className="shell project-shell">
+          <a className="project-back" href="#proyectos">
+            <PixelHand /> {t.detail.back}
+          </a>
+          <h1 className="project-title">{t.loadError}</h1>
+          <button type="button" className="retry-btn" onClick={state.retry}>
+            {t.retry}
+          </button>
+        </div>
+      </section>
+    );
 
   if (!project) {
     return (
       <section className="scene project-page">
         <div className="shell project-shell">
-          <a className="project-back" href="#proyectos"><PixelHand /> {t.detail.back}</a>
+          <a className="project-back" href="#proyectos">
+            <PixelHand /> {t.detail.back}
+          </a>
           <h1 className="project-title">{t.detail.notFound}</h1>
         </div>
       </section>
@@ -49,19 +57,22 @@ export default function ProjectPage({ slug }: { slug: string }) {
   return (
     <section className="scene project-page">
       <div className="shell project-shell">
-        <a className="project-back" href="#proyectos"><PixelHand /> {t.detail.back}</a>
+        <a className="project-back" href="#proyectos">
+          <PixelHand /> {t.detail.back}
+        </a>
 
         <h1 className="project-title">{project.prettyName}</h1>
         <p className="project-desc">{description}</p>
 
         {desplegado && (
           <figure className="project-frame">
-            <div className="project-screen" role="region" aria-label={t.detail.demoAria(project.prettyName)}>
+            <div
+              className="project-screen"
+              role="region"
+              aria-label={t.detail.demoAria(project.prettyName)}
+            >
               {project.enlacePage ? (
-                <iframe
-                  src={project.enlacePage}
-                  title={project.prettyName}
-                />
+                <iframe src={project.enlacePage} title={project.prettyName} />
               ) : (
                 <span>{t.detail.noDemo}</span>
               )}
@@ -74,21 +85,26 @@ export default function ProjectPage({ slug }: { slug: string }) {
           <ul>
             {project.tecnologias?.length
               ? project.tecnologias.map((tech) => (
-                  <li key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</li>
+                  <li key={tech.nombre}>
+                    <ApiTechIcon tech={tech} />
+                    {tech.nombre}
+                  </li>
                 ))
-              : project.lenguajes.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
+              : project.lenguajes.map((tag) => <li key={tag}>{tag}</li>)}
           </ul>
           {desplegado && project.enlacePage && (
             <a className="project-code" href={project.enlacePage} target="_blank" rel="noreferrer">
-              <span className="pad-btn pad-btn--demo"><PadSymbol kind="triangle" /></span>
+              <span className="pad-btn pad-btn--demo">
+                <PadSymbol kind="triangle" />
+              </span>
               {t.detail.demo}
             </a>
           )}
           {project.enlaceDemo && (
             <a className="project-code" href={project.enlaceDemo} target="_blank" rel="noreferrer">
-              <span className="pad-btn pad-btn--code"><PadSymbol kind="square" /></span>
+              <span className="pad-btn pad-btn--code">
+                <PadSymbol kind="square" />
+              </span>
               {t.detail.code}
             </a>
           )}

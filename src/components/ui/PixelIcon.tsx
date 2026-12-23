@@ -77,7 +77,13 @@ export default function PixelIcon({ name }: { name: PixelIconName }) {
   return (
     <svg className="pixel-icon" viewBox="0 0 12 12" shapeRendering="crispEdges" aria-hidden="true">
       {MAPS[name].flatMap((row, y) =>
-        row.split("").map((c, x) => (c === "X" ? <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="currentColor" /> : null)),
+        row
+          .split("")
+          .map((c, x) =>
+            c === "X" ? (
+              <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="currentColor" />
+            ) : null,
+          ),
       )}
     </svg>
   );

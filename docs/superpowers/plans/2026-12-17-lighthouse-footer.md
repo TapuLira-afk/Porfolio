@@ -39,11 +39,13 @@ Fallos más probables que ningún test unitario cubre del todo:
 El repo no tiene tests. Se añade el mínimo harness (jsdom) verificado con un smoke test real sobre el `Footer` existente.
 
 **Files:**
+
 - Modify: `package.json` (script `test` + devDependencies)
 - Create: `vitest.config.ts`
 - Test: `src/components/layout/Footer.test.tsx`
 
 **Interfaces:**
+
 - Consumes: nada.
 - Produces: comando `pnpm test` y config Vitest (jsdom + plugin react) que usan Tasks 2–3.
 
@@ -57,9 +59,9 @@ Expected: instalación OK, `package.json` actualizado y `pnpm-lock.yaml` modific
 Config propia (no reutiliza `vite.config.ts` para no arrastrar los plugins de Figma/Tailwind):
 
 ```ts
-import path from "node:path"
-import react from "@vitejs/plugin-react"
-import { defineConfig } from "vitest/config"
+import path from "node:path";
+import react from "@vitejs/plugin-react";
+import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [react()],
@@ -71,7 +73,7 @@ export default defineConfig({
   test: {
     environment: "jsdom",
   },
-})
+});
 ```
 
 - [ ] **Step 3: Añadir script `test` en `package.json`**
@@ -83,16 +85,16 @@ En `scripts`, junto a `preview`: `"test": "vitest run"`.
 `src/components/layout/Footer.test.tsx`:
 
 ```tsx
-import { describe, expect, it } from "vitest"
-import { render, screen } from "@testing-library/react"
-import Footer from "./Footer"
+import { describe, expect, it } from "vitest";
+import { render, screen } from "@testing-library/react";
+import Footer from "./Footer";
 
 describe("Footer", () => {
   it("renders the copyright line", () => {
-    render(<Footer />)
-    expect(screen.getByText(/©/)).toBeTruthy()
-  })
-})
+    render(<Footer />);
+    expect(screen.getByText(/©/)).toBeTruthy();
+  });
+});
 ```
 
 - [ ] **Step 5: Ejecutar `pnpm test`**
@@ -112,11 +114,13 @@ git commit -m "chore: add vitest testing setup"
 ### Task 2: Lógica de bandas + datos semilla
 
 **Files:**
+
 - Create: `src/utils/lighthouse.ts`
 - Test: `src/utils/lighthouse.test.ts`
 - Create: `public/lighthouse-scores.json`
 
 **Interfaces:**
+
 - Consumes: nada.
 - Produces (Task 3 los consume EXACTAMENTE con estos nombres):
   - `export type LighthouseBand = "good" | "warn" | "bad"`
@@ -129,25 +133,25 @@ git commit -m "chore: add vitest testing setup"
 `src/utils/lighthouse.test.ts`:
 
 ```ts
-import { describe, expect, it } from "vitest"
-import { scoreBand } from "./lighthouse"
+import { describe, expect, it } from "vitest";
+import { scoreBand } from "./lighthouse";
 
 describe("scoreBand", () => {
   it("maps scores >= 0.9 to good", () => {
-    expect(scoreBand(1)).toBe("good")
-    expect(scoreBand(0.9)).toBe("good")
-  })
+    expect(scoreBand(1)).toBe("good");
+    expect(scoreBand(0.9)).toBe("good");
+  });
 
   it("maps scores 0.5–0.89 to warn", () => {
-    expect(scoreBand(0.89)).toBe("warn")
-    expect(scoreBand(0.5)).toBe("warn")
-  })
+    expect(scoreBand(0.89)).toBe("warn");
+    expect(scoreBand(0.5)).toBe("warn");
+  });
 
   it("maps scores < 0.5 to bad", () => {
-    expect(scoreBand(0.49)).toBe("bad")
-    expect(scoreBand(0)).toBe("bad")
-  })
-})
+    expect(scoreBand(0.49)).toBe("bad");
+    expect(scoreBand(0)).toBe("bad");
+  });
+});
 ```
 
 - [ ] **Step 2: Ejecutar y verificar que falla**
@@ -197,6 +201,7 @@ git commit -m "feat: add lighthouse score band util and seed scores"
 ### Task 3: Componente de anillos + i18n + estilos + montaje en el Footer
 
 **Files:**
+
 - Modify: `src/i18n/es.ts` (insertar bloque `lighthouse` entre `contact` y `footer`)
 - Modify: `src/i18n/en.ts` (misma posición)
 - Create: `src/components/layout/LighthouseScores.tsx`
@@ -205,6 +210,7 @@ git commit -m "feat: add lighthouse score band util and seed scores"
 - Modify: `src/components/layout/Footer.tsx` (montar el componente)
 
 **Interfaces:**
+
 - Consumes: Task 2 — `LighthouseScoresData`, `LighthouseScoreKey`, `scoreBand` de `../../utils/lighthouse`.
 - Produces: default export `LighthouseScores()` (sin props), usado por `Footer.tsx`.
 
@@ -239,77 +245,82 @@ En `src/i18n/en.ts`, misma posición:
 `src/components/layout/LighthouseScores.test.tsx`:
 
 ```tsx
-import { afterEach, describe, expect, it, vi } from "vitest"
-import { cleanup, render, screen, waitFor } from "@testing-library/react"
-import LighthouseScores from "./LighthouseScores"
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import LighthouseScores from "./LighthouseScores";
 
 afterEach(() => {
-  cleanup()
-  vi.unstubAllGlobals()
-})
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const sample = {
   url: "https://example.com/",
   generatedAt: "2026-12-17T12:00:00.000Z",
   reportUrl: "https://example.com/report.html",
   scores: { performance: 0.99, accessibility: 1, bestPractices: 0.78, seo: 1 },
-}
+};
 
 function mockFetch(response: { ok: boolean; json: () => Promise<unknown> }) {
-  const fetchMock = vi.fn(async () => response)
-  vi.stubGlobal("fetch", fetchMock)
-  return fetchMock
+  const fetchMock = vi.fn(async () => response);
+  vi.stubGlobal("fetch", fetchMock);
+  return fetchMock;
 }
 
 describe("<LighthouseScores />", () => {
   it("renders the 4 rings with rounded scores and labels", async () => {
-    mockFetch({ ok: true, json: async () => sample })
-    const { container } = render(<LighthouseScores />)
-    await screen.findByText("99")
-    expect(screen.getAllByText("100")).toHaveLength(2)
-    expect(screen.getByText("78")).toBeTruthy()
-    expect(screen.getByText("rendimiento")).toBeTruthy()
-    expect(screen.getByText("buenas prácticas")).toBeTruthy()
-    expect(container.querySelectorAll(".lh-ring--good")).toHaveLength(3)
-    expect(container.querySelectorAll(".lh-ring--warn")).toHaveLength(1)
-  })
+    mockFetch({ ok: true, json: async () => sample });
+    const { container } = render(<LighthouseScores />);
+    await screen.findByText("99");
+    expect(screen.getAllByText("100")).toHaveLength(2);
+    expect(screen.getByText("78")).toBeTruthy();
+    expect(screen.getByText("rendimiento")).toBeTruthy();
+    expect(screen.getByText("buenas prácticas")).toBeTruthy();
+    expect(container.querySelectorAll(".lh-ring--good")).toHaveLength(3);
+    expect(container.querySelectorAll(".lh-ring--warn")).toHaveLength(1);
+  });
 
   it("requests the JSON next to the app base", async () => {
-    const fetchMock = mockFetch({ ok: true, json: async () => sample })
-    render(<LighthouseScores />)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(fetchMock.mock.calls[0][0]).toContain("lighthouse-scores.json")
-  })
+    const fetchMock = mockFetch({ ok: true, json: async () => sample });
+    render(<LighthouseScores />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(fetchMock.mock.calls[0][0]).toContain("lighthouse-scores.json");
+  });
 
   it("links the rings to the report when reportUrl exists", async () => {
-    mockFetch({ ok: true, json: async () => sample })
-    render(<LighthouseScores />)
-    const links = await screen.findAllByRole("link")
-    expect(links).toHaveLength(4)
-    expect(links[0].getAttribute("href")).toBe(sample.reportUrl)
-  })
+    mockFetch({ ok: true, json: async () => sample });
+    render(<LighthouseScores />);
+    const links = await screen.findAllByRole("link");
+    expect(links).toHaveLength(4);
+    expect(links[0].getAttribute("href")).toBe(sample.reportUrl);
+  });
 
   it("renders rings without links when reportUrl is null", async () => {
-    mockFetch({ ok: true, json: async () => ({ ...sample, reportUrl: null }) })
-    render(<LighthouseScores />)
-    await screen.findByText("99")
-    expect(screen.queryAllByRole("link")).toHaveLength(0)
-  })
+    mockFetch({ ok: true, json: async () => ({ ...sample, reportUrl: null }) });
+    render(<LighthouseScores />);
+    await screen.findByText("99");
+    expect(screen.queryAllByRole("link")).toHaveLength(0);
+  });
 
   it("renders nothing when the fetch fails", async () => {
-    const fetchMock = mockFetch({ ok: false, json: async () => ({}) })
-    const { container } = render(<LighthouseScores />)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(container.firstChild).toBeNull()
-  })
+    const fetchMock = mockFetch({ ok: false, json: async () => ({}) });
+    const { container } = render(<LighthouseScores />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(container.firstChild).toBeNull();
+  });
 
   it("renders nothing when the JSON is corrupt", async () => {
-    const fetchMock = mockFetch({ ok: true, json: async () => { throw new Error("bad json") } })
-    const { container } = render(<LighthouseScores />)
-    await waitFor(() => expect(fetchMock).toHaveBeenCalled())
-    expect(container.firstChild).toBeNull()
-  })
-})
+    const fetchMock = mockFetch({
+      ok: true,
+      json: async () => {
+        throw new Error("bad json");
+      },
+    });
+    const { container } = render(<LighthouseScores />);
+    await waitFor(() => expect(fetchMock).toHaveBeenCalled());
+    expect(container.firstChild).toBeNull();
+  });
+});
 ```
 
 - [ ] **Step 3: Ejecutar y verificar que falla**
@@ -322,48 +333,52 @@ Expected: FAIL — no puede resolver `./LighthouseScores`.
 Estructura (técnica fijada: SVG con `pathLength={100}` para normalizar el arco; sin librerías):
 
 ```tsx
-import { useEffect, useState } from "react"
-import { useLanguage } from "../../i18n/LanguageContext"
-import { scoreBand, type LighthouseScoreKey, type LighthouseScoresData } from "../../utils/lighthouse"
+import { useEffect, useState } from "react";
+import { useLanguage } from "../../i18n/LanguageContext";
+import {
+  scoreBand,
+  type LighthouseScoreKey,
+  type LighthouseScoresData,
+} from "../../utils/lighthouse";
 
 export default function LighthouseScores() {
-  const { t } = useLanguage()
-  const [data, setData] = useState<LighthouseScoresData | null>(null)
+  const { t } = useLanguage();
+  const [data, setData] = useState<LighthouseScoresData | null>(null);
 
   useEffect(() => {
-    let cancelled = false
-    ;(async () => {
+    let cancelled = false;
+    (async () => {
       try {
-        const res = await fetch(`${import.meta.env.BASE_URL}lighthouse-scores.json`)
-        if (!res.ok) return
-        const json = (await res.json()) as LighthouseScoresData
-        if (!cancelled) setData(json)
+        const res = await fetch(`${import.meta.env.BASE_URL}lighthouse-scores.json`);
+        if (!res.ok) return;
+        const json = (await res.json()) as LighthouseScoresData;
+        if (!cancelled) setData(json);
       } catch {
         // sin puntuaciones: el footer queda intacto
       }
-    })()
+    })();
     return () => {
-      cancelled = true
-    }
-  }, [])
+      cancelled = true;
+    };
+  }, []);
 
-  if (!data) return null
+  if (!data) return null;
 
   const categories: { key: LighthouseScoreKey; label: string }[] = [
     { key: "performance", label: t.lighthouse.performance },
     { key: "accessibility", label: t.lighthouse.accessibility },
     { key: "bestPractices", label: t.lighthouse.bestPractices },
     { key: "seo", label: t.lighthouse.seo },
-  ]
+  ];
 
   return (
     <section className="lighthouse" aria-label={t.lighthouse.title}>
       <p className="lighthouse-title">{t.lighthouse.title}</p>
       <ul className="lighthouse-rings">
         {categories.map(({ key, label }) => {
-          const score = data.scores[key]
-          const value = Math.round(score * 100)
-          const band = scoreBand(score)
+          const score = data.scores[key];
+          const value = Math.round(score * 100);
+          const band = scoreBand(score);
           const ring = (
             <>
               <svg className="lh-ring-svg" viewBox="0 0 40 40" aria-hidden="true">
@@ -379,8 +394,8 @@ export default function LighthouseScores() {
               </svg>
               <span className="lh-ring-number">{value}</span>
             </>
-          )
-          const ariaLabel = `${label}: ${value}/100`
+          );
+          const ariaLabel = `${label}: ${value}/100`;
           return (
             <li key={key} className={`lighthouse-item lh-ring--${band}`}>
               {data.reportUrl ? (
@@ -400,11 +415,11 @@ export default function LighthouseScores() {
               )}
               <span className="lh-ring-label">{label}</span>
             </li>
-          )
+          );
         })}
       </ul>
     </section>
-  )
+  );
 }
 ```
 
@@ -561,9 +576,11 @@ git commit -m "feat: show lighthouse scores in footer"
 ### Task 4: Workflow de GitHub Actions
 
 **Files:**
+
 - Create: `.github/workflows/lighthouse.yml`
 
 **Interfaces:**
+
 - Consumes: la estructura REAL de `treosh/lighthouse-ci-action@v13` (verificada en su código fuente):
   - El output `manifest` NO está declarado en `action.yml` → no usar `outputs.manifest` (vendría vacío).
   - El output `resultsPath` SÍ está declarado y apunta a `.lighthouseci/`, donde el action (vía `lhci upload --target=filesystem`) escribe `manifest.json` (array de `{ url, isRepresentativeRun, summary: { performance, accessibility, "best-practices", seo, pwa } }` — ojo: kebab-case) y `links.json` (mapa `url → informe`, presente con `temporaryPublicStorage: true`).
@@ -577,78 +594,79 @@ Contenido exacto (indentación 4 espacios como los workflows existentes):
 name: Lighthouse Scores
 
 on:
-    workflow_run:
-        workflows: ["Deploy to GitHub Pages"]
-        types: [completed]
+  workflow_run:
+    workflows: ["Deploy to GitHub Pages"]
+    types: [completed]
 
 permissions:
-    contents: write
+  contents: write
 
 concurrency:
-    group: lighthouse-scores
-    cancel-in-progress: false
+  group: lighthouse-scores
+  cancel-in-progress: false
 
 jobs:
-    audit:
-        if: ${{ github.event.workflow_run.conclusion == 'success' }}
-        runs-on: ubuntu-latest
-        steps:
-            - uses: actions/checkout@v4
-              with:
-                  ref: main
+  audit:
+    if: ${{ github.event.workflow_run.conclusion == 'success' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
 
-            - name: Run Lighthouse
-              id: lighthouse
-              uses: treosh/lighthouse-ci-action@v13
-              with:
-                  urls: |
-                      https://tapulira-afk.github.io/Porfolio/
-                  runs: 1
-                  temporaryPublicStorage: true
+      - name: Run Lighthouse
+        id: lighthouse
+        uses: treosh/lighthouse-ci-action@v13
+        with:
+          urls: |
+            https://tapulira-afk.github.io/Porfolio/
+          runs: 1
+          temporaryPublicStorage: true
 
-            - name: Extract scores into public/lighthouse-scores.json
-              env:
-                  RESULTS_PATH: ${{ steps.lighthouse.outputs.resultsPath }}
-              run: |
-                  node --input-type=module <<'EOF'
-                  import { readFileSync, writeFileSync, existsSync } from 'node:fs'
-                  import { join } from 'node:path'
-                  const resultsPath = process.env.RESULTS_PATH
-                  const manifest = JSON.parse(readFileSync(join(resultsPath, 'manifest.json'), 'utf8'))
-                  const links = existsSync(join(resultsPath, 'links.json'))
-                    ? JSON.parse(readFileSync(join(resultsPath, 'links.json'), 'utf8'))
-                    : {}
-                  const entry = manifest.find((m) => m.isRepresentativeRun) ?? manifest[0]
-                  const s = entry.summary
-                  const out = {
-                    url: entry.url,
-                    generatedAt: new Date().toISOString(),
-                    reportUrl: links[entry.url] ?? null,
-                    scores: {
-                      performance: s.performance,
-                      accessibility: s.accessibility,
-                      bestPractices: s['best-practices'],
-                      seo: s.seo,
-                    },
-                  }
-                  writeFileSync('public/lighthouse-scores.json', JSON.stringify(out, null, 2) + '\n')
-                  console.log('scores written:', JSON.stringify(out.scores))
-                  EOF
+      - name: Extract scores into public/lighthouse-scores.json
+        env:
+          RESULTS_PATH: ${{ steps.lighthouse.outputs.resultsPath }}
+        run: |
+          node --input-type=module <<'EOF'
+          import { readFileSync, writeFileSync, existsSync } from 'node:fs'
+          import { join } from 'node:path'
+          const resultsPath = process.env.RESULTS_PATH
+          const manifest = JSON.parse(readFileSync(join(resultsPath, 'manifest.json'), 'utf8'))
+          const links = existsSync(join(resultsPath, 'links.json'))
+            ? JSON.parse(readFileSync(join(resultsPath, 'links.json'), 'utf8'))
+            : {}
+          const entry = manifest.find((m) => m.isRepresentativeRun) ?? manifest[0]
+          const s = entry.summary
+          const out = {
+            url: entry.url,
+            generatedAt: new Date().toISOString(),
+            reportUrl: links[entry.url] ?? null,
+            scores: {
+              performance: s.performance,
+              accessibility: s.accessibility,
+              bestPractices: s['best-practices'],
+              seo: s.seo,
+            },
+          }
+          writeFileSync('public/lighthouse-scores.json', JSON.stringify(out, null, 2) + '\n')
+          console.log('scores written:', JSON.stringify(out.scores))
+          EOF
 
-            - name: Commit scores
-              run: |
-                  git config user.name "github-actions[bot]"
-                  git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-                  git add public/lighthouse-scores.json
-                  if git diff --staged --quiet; then
-                    echo "No score changes; nothing to commit"
-                  else
-                    git commit -m "chore: update lighthouse scores [skip ci]"
-                    git push
-                  fi
+      - name: Commit scores
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add public/lighthouse-scores.json
+          if git diff --staged --quiet; then
+            echo "No score changes; nothing to commit"
+          else
+            git commit -m "chore: update lighthouse scores [skip ci]"
+            git push
+          fi
 ```
 
 Notas de diseño fijadas (no improvisar alternativas):
+
 - `workflow_run` + `conclusion == 'success'`: audita la versión YA publicada.
 - `checkout` con `ref: main`: `workflow_run` puede hacer checkout de un SHA viejo si no se fija.
 - `runs: 1`: scores estáticos (la propia action lo recomienda para puntuaciones).
@@ -674,6 +692,7 @@ git commit -m "ci: add lighthouse scores workflow"
 **Files:** ninguno nuevo (salvo correcciones que surjan).
 
 **Interfaces:**
+
 - Consumes: todo lo anterior.
 
 - [ ] **Step 1: Suite + build + formato**
@@ -685,6 +704,7 @@ Expected: tests OK, build OK, `git status` limpio (oxfmt no dejó cambios sin co
 
 Run: `pnpm preview` (servir en otro puerto si el de Figma ocupa el suyo) y abrir el sitio.
 Checklist:
+
 - El footer muestra el título `lighthouse` y 4 anillos: 99 (teal `--juice`), 100 (teal), 78 (dorado `--gold`), 100 (teal).
 - Sin `reportUrl` los anillos NO son enlaces (siembra).
 - Con la consola abierta: cero errores de fetch (el JSON se sirve desde la base de Vite).
@@ -694,6 +714,7 @@ Checklist:
 
 Run: `git push` (dispara `deploy.yml`; al terminar, el workflow "Lighthouse Scores" debe arrancar solo).
 Verificar en GitHub Actions:
+
 - El run de Lighthouse termina en verde y commitea `chore: update lighthouse scores [skip ci]`.
 - NO se dispara un segundo deploy (sin bucle).
 - El JSON commiteado tiene `reportUrl` no nulo y `generatedAt` fresco.

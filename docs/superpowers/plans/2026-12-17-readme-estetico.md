@@ -31,15 +31,17 @@
 ### Task 1: Reescribir `README.md` con el tema retro-pixel
 
 **Files:**
+
 - Modify: `README.md` (reescritura completa)
 
 **Interfaces:**
+
 - Consumes: URLs de badges y enlaces tal como están en `README.md` actual (no se inventan nuevas URLs salvo el badge de demo).
 - Produces: `README.md` reestilizado; los pasos siguientes solo lo verifican, no hay interfaces entre tareas.
 
 - [ ] **Step 1: Reescribir `README.md`** siguiendo este esqueleto fijo (decisiones ya tomadas; la prosa se mantiene fiel a la actual):
 
-  ````markdown
+  ```markdown
   <div align="center">
 
   # Portafolio Personal
@@ -51,7 +53,7 @@
   [![Ver demo en vivo](https://img.shields.io/badge/VER_DEMO_EN_VIVO-5a2bff?style=for-the-badge)](https://tapulira-afk.github.io/Porfolio/)
 
   </div>
-  ````
+  ```
 
   - Intro en blockquote estilo diálogo RPG, conservando la información del párrafo original:
     `> 🎮 **Modo retro activado.**` + texto original reformateado (React 19, Vite, Tailwind v4, retro-pixel responsive, Lighthouse en el footer actualizado en cada despliegue).
@@ -75,8 +77,8 @@
 
 - [ ] **Step 4: Revisión estructural del Markdown**
 
-  Run: inspección del archivo final (o `grep -c '^\`\`\`' README.md` para cercos pares)
-  Expected: número par de cercos de código; todas las tablas con mismo número de columnas por fila; `<div align="center">` y su `</div>` balanceados; badges del header en un solo párrafo unidos por `<br>`; sin líneas huérfanas de HTML.
+  Run: inspección del archivo final (o `grep -c '^\`\`\`' README.md`para cercos pares)
+  Expected: número par de cercos de código; todas las tablas con mismo número de columnas por fila;`<div align="center">`y su`</div>`balanceados; badges del header en un solo párrafo unidos por`<br>`; sin líneas huérfanas de HTML.
 
 - [ ] **Step 5: Commit**
 

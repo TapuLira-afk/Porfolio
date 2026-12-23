@@ -105,7 +105,11 @@ main {
 }
 
 .star:nth-child(3n + 1) {
-  box-shadow: -4px 0 white, 4px 0 white, 0 -4px white, 0 4px white;
+  box-shadow:
+    -4px 0 white,
+    4px 0 white,
+    0 -4px white,
+    0 4px white;
 }
 
 @media (max-width: 1200px) {

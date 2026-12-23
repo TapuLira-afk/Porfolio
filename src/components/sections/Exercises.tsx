@@ -7,15 +7,32 @@ export default function Exercises() {
   const all = useProjects();
   const real = useProjects("proyectos.json");
 
-  if (all.status === "loading" || real.status === "loading") return <section id="ejercicios" className="scene"><div className="shell"><p>{t.loading}</p></div></section>;
-  if (all.status === "error" || real.status === "error") return (
-    <section id="ejercicios" className="scene">
-      <div className="shell">
-        <p>{t.loadError}</p>
-        <button type="button" className="retry-btn" onClick={() => { all.retry(); real.retry(); }}>{t.retry}</button>
-      </div>
-    </section>
-  );
+  if (all.status === "loading" || real.status === "loading")
+    return (
+      <section id="ejercicios" className="scene">
+        <div className="shell">
+          <p>{t.loading}</p>
+        </div>
+      </section>
+    );
+  if (all.status === "error" || real.status === "error")
+    return (
+      <section id="ejercicios" className="scene">
+        <div className="shell">
+          <p>{t.loadError}</p>
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={() => {
+              all.retry();
+              real.retry();
+            }}
+          >
+            {t.retry}
+          </button>
+        </div>
+      </section>
+    );
 
   // Excluimos los repos que ya salen en la sección de proyectos (mismo nombre de repo).
   const enProyectos = new Set(real.projects.map((p) => p.name));

@@ -11,9 +11,13 @@ export default function PadSymbol({ kind }: { kind: PadSymbolKind }) {
   return (
     <svg className="pad-symbol" viewBox="0 0 7 7" aria-hidden="true" shapeRendering="crispEdges">
       {MAP.flatMap((row, y) =>
-        row.split("").map((c, x) =>
-          c === "." ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="currentColor" />,
-        ),
+        row
+          .split("")
+          .map((c, x) =>
+            c === "." ? null : (
+              <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill="currentColor" />
+            ),
+          ),
       )}
     </svg>
   );

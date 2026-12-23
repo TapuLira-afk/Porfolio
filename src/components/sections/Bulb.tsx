@@ -10,7 +10,12 @@ const easeInOutCubic = (u: number) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2
 // sobre ella se lo comía a controles como las pestañas de tecnologías.
 const TAP_THROUGH_SELECTOR = 'button, a[href], input, select, textarea, summary, [role="button"]';
 
-function spring(pos: number, vel: number, cfg: { stiffness: number; damping: number; mass: number }, dt: number) {
+function spring(
+  pos: number,
+  vel: number,
+  cfg: { stiffness: number; damping: number; mass: number },
+  dt: number,
+) {
   const a = (-cfg.stiffness * pos - cfg.damping * vel) / cfg.mass;
   vel += a * dt;
   pos += vel * dt;
@@ -51,17 +56,29 @@ export default function Bulb() {
     const { min: Y_MIN, max: Y_MAX } = CONFIG.limits;
 
     let mode: "day" | "night" = "day";
-    let lit = 1, litFrom = 1, litTo = 1, litStart = 0;
-    let y = 0, v = 0, x = 0, xv = 0, dragX = 0;
+    let lit = 1,
+      litFrom = 1,
+      litTo = 1,
+      litStart = 0;
+    let y = 0,
+      v = 0,
+      x = 0,
+      xv = 0,
+      dragX = 0;
     let dragging = false;
     let pointerId = -1;
-    let startClientX = 0, startClientY = 0, startY = 0;
-    let atLimit = false, prevY = 0, velSmooth = 0;
-    let shake = 0, scale = 1;
+    let startClientX = 0,
+      startClientY = 0,
+      startY = 0;
+    let atLimit = false,
+      prevY = 0,
+      velSmooth = 0;
+    let shake = 0,
+      scale = 1;
     let last = performance.now();
     let raf = 0;
     let running = false;
-    let wake = () => { };
+    let wake = () => {};
 
     const N = 22;
     const SUB = 1 / 120;
@@ -74,9 +91,16 @@ export default function Bulb() {
       px[i] = qx[i] = 0;
     }
     let ropeLen = CONFIG.cordLength;
-    let phi = 0, wb = 0, ex = 0, ev = 0;
-    let heat = 0, heatTarget = 1, speedSm = 0;
-    let acc = 0, theta = 0, prevGhost = "";
+    let phi = 0,
+      wb = 0,
+      ex = 0,
+      ev = 0;
+    let heat = 0,
+      heatTarget = 1,
+      speedSm = 0;
+    let acc = 0,
+      theta = 0,
+      prevGhost = "";
 
     const ropePath = () => {
       let d = `M${px[0].toFixed(2)} ${py[0].toFixed(2)}`;
@@ -99,7 +123,7 @@ export default function Bulb() {
         const vy = (py[i] - qy[i]) * damp;
         qx[i] = px[i];
         qy[i] = py[i];
-        px[i] += vx + gx * dt * dt + (ex * i / N - px[i]) * 0.04;
+        px[i] += vx + gx * dt * dt + ((ex * i) / N - px[i]) * 0.04;
         py[i] += vy + gy * dt * dt;
       }
       px[0] = 0;
@@ -349,7 +373,7 @@ export default function Bulb() {
       rShadow.style.transform = `translate(${(4 - bx * 0.08).toFixed(2)}px, 5px)`;
       let speed = 0;
       for (let i = 1; i < N; i++) speed += Math.hypot(px[i] - qx[i], py[i] - qy[i]);
-      speed = (speed / N) / SUB;
+      speed = speed / N / SUB;
       const d = ropePath();
       rShadow.setAttribute("d", d);
       rRim.setAttribute("d", d);
@@ -357,13 +381,24 @@ export default function Bulb() {
       rHl.setAttribute("d", d);
       rGhost.setAttribute("d", prevGhost || d);
       speedSm += (speed - speedSm) * 0.3;
-      bulbEl.style.filter = reduceMotion ? "" : `blur(${Math.min(1.1, speedSm / 900).toFixed(2)}px)`;
+      bulbEl.style.filter = reduceMotion
+        ? ""
+        : `blur(${Math.min(1.1, speedSm / 900).toFixed(2)}px)`;
       rGhost.style.opacity = reduceMotion ? "0" : Math.min(0.55, speed / 500).toFixed(3);
       prevGhost = d;
 
       const settled =
-        !dragging && Math.abs(y) < 0.15 && Math.abs(v) < 2 && Math.abs(x) < 0.15 && Math.abs(xv) < 2 &&
-        Math.abs(phi) < 0.04 && Math.abs(wb) < 0.05 && Math.abs(ex) < 0.4 && Math.abs(ev) < 2 && speed < 6 && shake < 0.01;
+        !dragging &&
+        Math.abs(y) < 0.15 &&
+        Math.abs(v) < 2 &&
+        Math.abs(x) < 0.15 &&
+        Math.abs(xv) < 2 &&
+        Math.abs(phi) < 0.04 &&
+        Math.abs(wb) < 0.05 &&
+        Math.abs(ex) < 0.4 &&
+        Math.abs(ev) < 2 &&
+        speed < 6 &&
+        shake < 0.01;
       if (settled) {
         y = v = x = xv = phi = wb = ex = ev = shake = 0;
         prevY = 0;
@@ -424,17 +459,50 @@ export default function Bulb() {
           </g>
         </svg>
 
-        <div className="lb-pull" ref={pullRef} role="button" tabIndex={0} aria-pressed="false" aria-label={t.bulb.day}>
-          <svg className="lb-bulb" viewBox="0 0 32 46" shapeRendering="crispEdges" aria-hidden="true">
+        <div
+          className="lb-pull"
+          ref={pullRef}
+          role="button"
+          tabIndex={0}
+          aria-pressed="false"
+          aria-label={t.bulb.day}
+        >
+          <svg
+            className="lb-bulb"
+            viewBox="0 0 32 46"
+            shapeRendering="crispEdges"
+            aria-hidden="true"
+          >
             <g className="b-shell" strokeLinejoin="miter">
-              <path fill="#100d19" stroke="currentColor" d="M15 1h2v3h2v2h3v10h2v2h1v2h1v2h1v3v7h-1v3h-2v2h-2v1h-3v1h-6v-1h-3v-1H8v-2H6v-3H5v-7h1v-3h1v-2h1v-2h2v-2v-10h3v-2h2V1Z" />
-              <path fill="#443959" d="M18 16h1v1h1v3h1v2h2v2h1v2h1v6h-1v2h-2v2h-3v1h-6v-1h5v-1h2v-2h2v-2h1v-5h-1v-2h-1v-2h-1v-2h-1v-2Z" />
-              <path fill="currentColor" d="M9 7h14v1H9zM9 9h14v1H9zM9 11h14v1H9zM9 13h14v1H9zM9 15h14v1H9z" />
+              <path
+                fill="#100d19"
+                stroke="currentColor"
+                d="M15 1h2v3h2v2h3v10h2v2h1v2h1v2h1v3v7h-1v3h-2v2h-2v1h-3v1h-6v-1h-3v-1H8v-2H6v-3H5v-7h1v-3h1v-2h1v-2h2v-2v-10h3v-2h2V1Z"
+              />
+              <path
+                fill="#443959"
+                d="M18 16h1v1h1v3h1v2h2v2h1v2h1v6h-1v2h-2v2h-3v1h-6v-1h5v-1h2v-2h2v-2h1v-5h-1v-2h-1v-2h-1v-2h-1v-2Z"
+              />
+              <path
+                fill="currentColor"
+                d="M9 7h14v1H9zM9 9h14v1H9zM9 11h14v1H9zM9 13h14v1H9zM9 15h14v1H9z"
+              />
               <path fill="#a69ab9" d="M14 16h1v7h-1zM17 16h1v7h-1z" />
-              <path className="b-reflection" fill="currentColor" d="M11 20h1v2h-1v2h-1v3H8v-3h1v-2h2zM8 29h2v2H8zM11 33h1v1h2v1h-3z" />
-              <path className="b-filament" d="M15 16h2v6h-2zM11 22h2v2h-2zM15 22h2v2h-2zM19 22h2v2h-2zM10 24h2v2h-2zM13 24h2v2h-2zM17 24h2v2h-2zM20 24h2v2h-2zM11 26h2v2h-2zM15 26h2v2h-2zM19 26h2v2h-2z" />
+              <path
+                className="b-reflection"
+                fill="currentColor"
+                d="M11 20h1v2h-1v2h-1v3H8v-3h1v-2h2zM8 29h2v2H8zM11 33h1v1h2v1h-3z"
+              />
+              <path
+                className="b-filament"
+                d="M15 16h2v6h-2zM11 22h2v2h-2zM15 22h2v2h-2zM19 22h2v2h-2zM10 24h2v2h-2zM13 24h2v2h-2zM17 24h2v2h-2zM20 24h2v2h-2zM11 26h2v2h-2zM15 26h2v2h-2zM19 26h2v2h-2z"
+              />
             </g>
-            <path className="b-rays" fill="currentColor" d="M4 15h2v2h2v2H6v-2H4zM25 17h2v-2h2v2h-2v2h-2zM-1 26h4v2h-4zM29 26h5v2h-5zM2 36h2v-1h1v2H4v1H2zM27 35h2v1h2v2h-2v-1h-2zM9 40h2v2h-1v2H8v-2h1zM21 40h2v2h1v2h-2v-2h-1zM15 42h2v4h-2z" />
+            <path
+              className="b-rays"
+              fill="currentColor"
+              d="M4 15h2v2h2v2H6v-2H4zM25 17h2v-2h2v2h-2v2h-2zM-1 26h4v2h-4zM29 26h5v2h-5zM2 36h2v-1h1v2H4v1H2zM27 35h2v1h2v2h-2v-1h-2zM9 40h2v2h-1v2H8v-2h1zM21 40h2v2h1v2h-2v-2h-1zM15 42h2v4h-2z"
+            />
           </svg>
         </div>
       </div>

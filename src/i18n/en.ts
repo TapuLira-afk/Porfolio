@@ -2,8 +2,20 @@ import type { Dict } from "./es";
 
 const en: Dict = {
   lang: "en",
-  nav: { aria: "Main navigation", home: "lira, go to top", github: "Visit GitHub profile", switch: "switch language to Spanish", skip: "skip to content" },
-  navItems: { "sobre-mi": ["about me", "me"], tecnologias: ["technologies", "tech"], proyectos: ["projects", "projects"], ejercicios: ["exercises", "exercises"], contacto: ["contact", "contact"] },
+  nav: {
+    aria: "Main navigation",
+    home: "lira, go to top",
+    github: "Visit GitHub profile",
+    switch: "switch language to Spanish",
+    skip: "skip to content",
+  },
+  navItems: {
+    "sobre-mi": ["about me", "me"],
+    tecnologias: ["technologies", "tech"],
+    proyectos: ["projects", "projects"],
+    ejercicios: ["exercises", "exercises"],
+    contacto: ["contact", "contact"],
+  },
   role: "DAW2 student",
   intro: "Hi! Welcome to my little world of code.",
   seeProjects: "See projects",
@@ -48,17 +60,30 @@ const en: Dict = {
     desc: {
       // TASKQUEST: "Gamified task manager with levels and daily streaks.",
       // "TIENDA PIXEL": "Sticker e-commerce with cart, orders and an admin panel.",
-      "EL RELOJ DEL JUICIO FINAL": "Your age in weird numbers, a countdown and the time in other cities, built with Day.js.",
-      "Login": "Login logic in JavaScript with validation, accessible errors and show/hide password.",
-      "Statement Registration": "Exercise of a registration form in HTML/CSS/JS that validates the username (format and availability), email, date of birth and password with confirmation on the client, showing accessible errors.",
-      "The Armeria RPG": "Practice ES6 JavaScript to create an RPG armory with classes, catalog, player, filters, search, non-cumulative offers and purchases with notifications."
+      "EL RELOJ DEL JUICIO FINAL":
+        "Your age in weird numbers, a countdown and the time in other cities, built with Day.js.",
+      Login: "Login logic in JavaScript with validation, accessible errors and show/hide password.",
+      "Statement Registration":
+        "Exercise of a registration form in HTML/CSS/JS that validates the username (format and availability), email, date of birth and password with confirmation on the client, showing accessible errors.",
+      "The Armeria RPG":
+        "Practice ES6 JavaScript to create an RPG armory with classes, catalog, player, filters, search, non-cumulative offers and purchases with notifications.",
       // "API BIBLIOTECA": "REST API to manage loans for a school library.",
     },
   },
   exercises: {
     title: "practice exercises",
   },
-  detail: { back: "back", code: "view code", demo: "live demo", tech: "technologies", image: "Screenshot of", notFound: "Project not found", noDemo: "demo not available", demoAria: (name) => `Demo of ${name}`, titleOf: (name) => `${name} | My Portfolio` },
+  detail: {
+    back: "back",
+    code: "view code",
+    demo: "live demo",
+    tech: "technologies",
+    image: "Screenshot of",
+    notFound: "Project not found",
+    noDemo: "demo not available",
+    demoAria: (name) => `Demo of ${name}`,
+    titleOf: (name) => `${name} | My Portfolio`,
+  },
   playground: {
     send: "send",
     sending: "sending…",

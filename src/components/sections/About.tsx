@@ -20,7 +20,9 @@ export default function About() {
           </span>
         </p>
         {t.about.lines.map((line) => (
-          <p className="dialog-text" key={line}>{line}</p>
+          <p className="dialog-text" key={line}>
+            {line}
+          </p>
         ))}
       </DialogBox>
 

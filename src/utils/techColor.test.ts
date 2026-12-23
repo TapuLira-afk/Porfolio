@@ -1,14 +1,14 @@
-import { describe, expect, it } from "vitest"
-import { techColor } from "./techColor"
+import { describe, expect, it } from "vitest";
+import { techColor } from "./techColor";
 
 describe("techColor", () => {
   it("usa blanco para hex oscuros", () => {
-    expect(techColor("181717")).toBe("#ffffff") // GitHub
-  })
+    expect(techColor("181717")).toBe("#ffffff"); // GitHub
+  });
   it("mezcla con blanco para hex medios", () => {
-    expect(techColor("8B8B8B")).toBe("color-mix(in srgb, #8B8B8B 55%, #fff)")
-  })
+    expect(techColor("8B8B8B")).toBe("color-mix(in srgb, #8B8B8B 55%, #fff)");
+  });
   it("usa el hex tal cual para hex claros", () => {
-    expect(techColor("61DAFB")).toBe("#61DAFB") // React
-  })
-})
+    expect(techColor("61DAFB")).toBe("#61DAFB"); // React
+  });
+});

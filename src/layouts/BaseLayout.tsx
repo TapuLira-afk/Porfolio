@@ -9,12 +9,16 @@ export default function BaseLayout({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
   return (
     <div className="world">
-      <a className="skip-link" href="#contenido">{t.nav.skip}</a>
+      <a className="skip-link" href="#contenido">
+        {t.nav.skip}
+      </a>
       <div className="night-veil" aria-hidden="true" />
       <Doodles />
       <Bulb />
       <Navbar />
-      <main id="contenido" tabIndex={-1}>{children}</main>
+      <main id="contenido" tabIndex={-1}>
+        {children}
+      </main>
       <Footer />
     </div>
   );

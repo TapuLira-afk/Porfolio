@@ -8,7 +8,7 @@
 
 **Tech Stack:** Portfolio: React 19, Vite, TypeScript, Vitest + Testing Library (jsdom), pnpm. API: Spring Boot (Java 25), kohsuke github-api, Mockito/JUnit 5, Jackson 3, Maven wrapper.
 
-**Spec:** Decisión textual del usuario (2026-12-22): *"Se deben devolver juntas de manera unificadas tecnologias, junto con su imagen como se hacia en el frontend, quitando el renderizado de los logos en el frontend"*. Fallback elegido por el usuario: si `tecnologias` viene vacío, mostrar lo de hoy (sin regresión visual hasta regenerar datos).
+**Spec:** Decisión textual del usuario (2026-12-22): _"Se deben devolver juntas de manera unificadas tecnologias, junto con su imagen como se hacia en el frontend, quitando el renderizado de los logos en el frontend"_. Fallback elegido por el usuario: si `tecnologias` viene vacío, mostrar lo de hoy (sin regresión visual hasta regenerar datos).
 
 ## Diseño aprobado
 
@@ -65,9 +65,11 @@ Expected: todo PASS (29/29 portfolio; 25/25 API). Anotar en el ledger.
 ### Task 1: Ampliar el catálogo `tecnologias.json` con lenguajes (backend)
 
 **Files:**
+
 - Modify: `/home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github/github/src/main/resources/tecnologias.json` (14 → 29 entradas)
 
 **Interfaces:**
+
 - Consumes: datos de simple-icons `16.41.0` (hex) + SVGs del repo develop (paths); glifo Java de `Porfolio/src/components/ui/TechLogo.tsx`.
 - Produces: catálogo con 15 entradas nuevas de lenguaje, formato idéntico al actual (claves `nombre`, `hex`, `svgPath`; indent 2; `ensure_ascii=False`).
 
@@ -87,22 +89,22 @@ Expected: 14 SVGs + si.json. (Verificado: `java` y `csharp` NO existen en simple
 
 Tabla de entradas (nombre linguist → slug simple-icons → hex, verificados contra `simple-icons@16.41.0`):
 
-| nombre | slug | hex |
-|---|---|---|
-| HTML | html5 | E34F26 |
-| CSS | css | 663399 |
+| nombre     | slug       | hex    |
+| ---------- | ---------- | ------ |
+| HTML       | html5      | E34F26 |
+| CSS        | css        | 663399 |
 | JavaScript | javascript | F7DF1E |
 | TypeScript | typescript | 3178C6 |
-| PHP | php | 777BB4 |
-| Python | python | 3776AB |
-| C | c | A8B9CC |
-| C++ | cplusplus | 00599C |
-| Go | go | 00ADD8 |
-| Rust | rust | 000000 |
-| Kotlin | kotlin | 7F52FF |
-| Swift | swift | F05138 |
-| Ruby | ruby | CC342D |
-| Dart | dart | 0175C2 |
+| PHP        | php        | 777BB4 |
+| Python     | python     | 3776AB |
+| C          | c          | A8B9CC |
+| C++        | cplusplus  | 00599C |
+| Go         | go         | 00ADD8 |
+| Rust       | rust       | 000000 |
+| Kotlin     | kotlin     | 7F52FF |
+| Swift      | swift      | F05138 |
+| Ruby       | ruby       | CC342D |
+| Dart       | dart       | 0175C2 |
 
 Java (glifo propio de `TechLogo.tsx`): `hex F89820`, `svgPath` = la constante `JAVA.path` de `Porfolio/src/components/ui/TechLogo.tsx` (copiar literal).
 
@@ -153,10 +155,12 @@ cd /home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github && git add gith
 ### Task 2: Mezclar los lenguajes de GitHub en el detector (backend, TDD)
 
 **Files:**
+
 - Modify: `github/src/test/java/com/info/github/Application/utils/TecnologiaDetectorImplTest.java`
 - Modify: `github/src/main/java/com/info/github/Application/utils/TecnologiaDetectorImpl.java`
 
 **Interfaces:**
+
 - Consumes: catálogo ampliado (Task 1); `GHRepository.listLanguages()` (devuelve `Map<String, Double>`, lanza `IOException`; ya se usa en `GitHubInfoMapper.languagesToList`).
 - Produces: `detectar(repo)` incluye los lenguajes catalogueados del repo, deduplicados contra frameworks, ordenados alfabéticamente (el `resolver` existente ya ordena).
 
@@ -243,10 +247,12 @@ cd /home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github && git add gith
 ### Task 3: `ProjectPage` pinta solo tecnologías unificadas, con fallback (portfolio, TDD)
 
 **Files:**
+
 - Modify: `Porfolio/src/pages/ProjectPage.test.tsx`
 - Modify: `Porfolio/src/pages/ProjectPage.tsx`
 
 **Interfaces:**
+
 - Consumes: `project.tecnologias?: Tecnologia[]` (payload unificado), `project.lenguajes: string[]`.
 - Produces: bloque `.project-tech` con una sola lista: `tecnologias` con `ApiTechIcon` si hay; si no, `<li>{tag}</li>` de texto (UI de hoy sin icono). `TechLogo` deja de importarse.
 
@@ -255,31 +261,33 @@ cd /home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github && git add gith
 Sustituir el test `"lista lenguajes y tecnologías detectadas en el mismo bloque"` por estos dos (el segundo test existente `"sin tecnologías detectadas solo lista los lenguajes"` se queda, sigue describiendo el fallback):
 
 ```tsx
-    it("pinta solo las tecnologías unificadas cuando vienen en el payload", () => {
-        hook.mockReturnValue({
-            status: "success",
-            projects: [{ ...project, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }],
-            retry: vi.fn(),
-        });
-        render(<ProjectPage slug="armeria" />);
-        expect(screen.getByText("React")).toBeTruthy();
-        // El lenguaje ya NO se pinta aparte: la lista viene unificada desde la API.
-        expect(screen.queryByText("HTML")).toBeNull();
-        // Cableado ApiTechIcon → techColor → fill: hex claro de React se pinta tal cual.
-        const reactItem = [...document.querySelectorAll(".project-tech li")].find((li) => li.textContent?.includes("React"));
-        expect(reactItem?.querySelector("svg path")?.getAttribute("fill")).toBe("#61DAFB");
-    });
+it("pinta solo las tecnologías unificadas cuando vienen en el payload", () => {
+  hook.mockReturnValue({
+    status: "success",
+    projects: [{ ...project, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }],
+    retry: vi.fn(),
+  });
+  render(<ProjectPage slug="armeria" />);
+  expect(screen.getByText("React")).toBeTruthy();
+  // El lenguaje ya NO se pinta aparte: la lista viene unificada desde la API.
+  expect(screen.queryByText("HTML")).toBeNull();
+  // Cableado ApiTechIcon → techColor → fill: hex claro de React se pinta tal cual.
+  const reactItem = [...document.querySelectorAll(".project-tech li")].find((li) =>
+    li.textContent?.includes("React"),
+  );
+  expect(reactItem?.querySelector("svg path")?.getAttribute("fill")).toBe("#61DAFB");
+});
 
-    it("con tecnologias vacío cae al fallback de lenguajes en texto (sin iconos)", () => {
-        hook.mockReturnValue({
-            status: "success",
-            projects: [{ ...project, tecnologias: [] }],
-            retry: vi.fn(),
-        });
-        render(<ProjectPage slug="armeria" />);
-        expect(screen.getByText("HTML")).toBeTruthy();
-        expect(document.querySelector(".project-tech svg")).toBeNull();
-    });
+it("con tecnologias vacío cae al fallback de lenguajes en texto (sin iconos)", () => {
+  hook.mockReturnValue({
+    status: "success",
+    projects: [{ ...project, tecnologias: [] }],
+    retry: vi.fn(),
+  });
+  render(<ProjectPage slug="armeria" />);
+  expect(screen.getByText("HTML")).toBeTruthy();
+  expect(document.querySelector(".project-tech svg")).toBeNull();
+});
 ```
 
 - [ ] **Step 2: Ejecutar y ver fallar**
@@ -290,19 +298,21 @@ Expected: el test "pinta solo las tecnologías unificadas" FAIL (hoy se pintan t
 - [ ] **Step 3: Implementar**
 
 En `ProjectPage.tsx`:
+
 1. Eliminar `import TechLogo from "../components/ui/TechLogo";`.
 2. Sustituir el `<ul>` de `.project-tech` por:
 
 ```tsx
-          <ul>
-            {project.tecnologias?.length
-              ? project.tecnologias.map((tech) => (
-                  <li key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</li>
-                ))
-              : project.lenguajes.map((tag) => (
-                  <li key={tag}>{tag}</li>
-                ))}
-          </ul>
+<ul>
+  {project.tecnologias?.length
+    ? project.tecnologias.map((tech) => (
+        <li key={tech.nombre}>
+          <ApiTechIcon tech={tech} />
+          {tech.nombre}
+        </li>
+      ))
+    : project.lenguajes.map((tag) => <li key={tag}>{tag}</li>)}
+</ul>
 ```
 
 (La clave `fw-` anterior ya no hace falta: hay una sola lista y los nombres son únicos porque el backend deduplica.)
@@ -323,27 +333,34 @@ cd /home/lira/Documentos/GitHub/Porfolio && git add src/pages/ProjectPage.tsx sr
 ### Task 4: `CharacterCard` hace mutuamente excluyentes tags e iconos (portfolio, TDD)
 
 **Files:**
+
 - Modify: `Porfolio/src/components/ui/CharacterCard.test.tsx`
 - Modify: `Porfolio/src/components/ui/CharacterCard.tsx`
 
 **Interfaces:**
+
 - Consumes: mismos campos que Task 3.
 - Produces: con `tecnologias` no vacío → solo `.char-tech` (icono + nombre); con vacío/ausente → solo `.char-tags` (texto actual). Nunca ambos.
 
 - [ ] **Step 1: Tests**
 
 En `CharacterCard.test.tsx`:
+
 1. Extender el primer test (`no pinta la fila de tecnologías cuando el proyecto no las trae`) con: `expect(document.querySelector(".char-tags")?.textContent).toContain("HTML");` (el fallback sigue visible).
 2. Sustituir el test `"pinta un chip con icono y nombre por tecnología detectada"` por:
 
 ```tsx
-    it("con tecnologias pinta iconos y oculta los tags de texto", () => {
-        render(<CharacterCard project={{ ...base, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }} />);
-        expect(screen.getByText("React")).toBeTruthy();
-        expect(document.querySelector(".char-tech svg path")?.getAttribute("d")).toBe("M6 0");
-        expect(document.querySelector(".char-tags")).toBeNull();
-        expect(screen.queryByText("HTML")).toBeNull();
-    });
+it("con tecnologias pinta iconos y oculta los tags de texto", () => {
+  render(
+    <CharacterCard
+      project={{ ...base, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }}
+    />,
+  );
+  expect(screen.getByText("React")).toBeTruthy();
+  expect(document.querySelector(".char-tech svg path")?.getAttribute("d")).toBe("M6 0");
+  expect(document.querySelector(".char-tags")).toBeNull();
+  expect(screen.queryByText("HTML")).toBeNull();
+});
 ```
 
 (El test de `tecnologias: []` se queda: `.char-tech` ausente; ahora además implícitamente muestra `.char-tags` vía el test 1 extendido.)
@@ -358,19 +375,24 @@ Expected: FAIL (hoy `.char-tags` se pinta siempre).
 En `CharacterCard.tsx`, sustituir los bloques `.char-tags` + `.char-tech` por una única condición:
 
 ```tsx
-      {project.tecnologias?.length ? (
-        <div className="char-tech">
-          {project.tecnologias.map((tech) => (
-            <span key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</span>
-          ))}
-        </div>
-      ) : (
-        <div className="char-tags">
-          {project.lenguajes.map((tag) => (
-            <span key={tag}>{`{ ${tag} }`}</span>
-          ))}
-        </div>
-      )}
+{
+  project.tecnologias?.length ? (
+    <div className="char-tech">
+      {project.tecnologias.map((tech) => (
+        <span key={tech.nombre}>
+          <ApiTechIcon tech={tech} />
+          {tech.nombre}
+        </span>
+      ))}
+    </div>
+  ) : (
+    <div className="char-tags">
+      {project.lenguajes.map((tag) => (
+        <span key={tag}>{`{ ${tag} }`}</span>
+      ))}
+    </div>
+  );
+}
 ```
 
 - [ ] **Step 4: Verificar**

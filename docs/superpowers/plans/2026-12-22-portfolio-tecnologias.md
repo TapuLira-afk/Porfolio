@@ -43,9 +43,11 @@
 ### Task 1: Baseline de Lighthouse y tests (sin tocar código)
 
 **Files:**
+
 - No modifica nada del repo. Genera `/tmp/opencode/lh-before.json`.
 
 **Interfaces:**
+
 - Consumes: nada.
 - Produces: scores baseline de Lighthouse del build actual de `main` (referencia para la tarea 6) y confirmación de que la suite de portfolio pasa verde antes de empezar.
 
@@ -83,11 +85,13 @@ Matar el proceso de `vite preview` en background (Ctrl-C / kill del PID).
 ### Task 2: info-github — el endpoint por topic también devuelve `tecnologias`
 
 **Files:**
+
 - Modify: `/home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github/github/src/main/java/com/info/github/Infraestructure/controller/GitHubController.java`
 - Modify: `/home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github/github/src/test/java/com/info/github/Infraestructure/controller/GitHubControllerTest.java`
 - Modify: `/home/lira/Documentos/GitHub/17_Armeria_Enunciado/info-github/README.md` (línea ~87)
 
 **Interfaces:**
+
 - Consumes: `GithubInfoFactory.buildInfoList(List<GHRepository>) -> List<Info>` (ya existe y rellena `tecnologias`); `Info.setTecnologias(List<Tecnologia>)`; records `Tecnologia(String nombre, String svgPath, String hex)` y `TecnologiaDto(String nombre, String svgPath, String hex)`; `GithubInfoResponseDto` de 8 campos con `List<TecnologiaDto> tecnologias` en 4ª posición.
 - Produces: `GET /api/projects/{user}/topic/{topic}` devuelve `tecnologias` por repo (mismo contrato que `/api/projects/{user}`). `update-projects.yml` no cambia: ya descarga este endpoint a `proyectos.json`.
 
@@ -180,6 +184,7 @@ git commit -m "feat: el endpoint por topic también devuelve tecnologias"
 ### Task 3: Portfolio — tipos, helper de contraste compartido e `ApiTechIcon`
 
 **Files:**
+
 - Modify: `/home/lira/Documentos/GitHub/Porfolio/src/types/projects.ts`
 - Create: `/home/lira/Documentos/GitHub/Porfolio/src/utils/techColor.ts`
 - Test: `/home/lira/Documentos/GitHub/Porfolio/src/utils/techColor.test.ts`
@@ -187,6 +192,7 @@ git commit -m "feat: el endpoint por topic también devuelve tecnologias"
 - Create: `/home/lira/Documentos/GitHub/Porfolio/src/components/ui/ApiTechIcon.tsx`
 
 **Interfaces:**
+
 - Consumes: nada de otras tareas.
 - Produces:
   - `type Tecnologia = { nombre: string; svgPath: string; hex: string }` y `ProjectJson.tecnologias?: Tecnologia[]` (tasks 4 y 5 los usan).
@@ -207,15 +213,15 @@ import { describe, expect, it } from "vitest";
 import { techColor } from "./techColor";
 
 describe("techColor", () => {
-    it("usa blanco para hex oscuros", () => {
-        expect(techColor("181717")).toBe("#ffffff"); // GitHub
-    });
-    it("mezcla con blanco para hex medios", () => {
-        expect(techColor("8B8B8B")).toBe("color-mix(in srgb, #8B8B8B 55%, #fff)");
-    });
-    it("usa el hex tal cual para hex claros", () => {
-        expect(techColor("61DAFB")).toBe("#61DAFB"); // React
-    });
+  it("usa blanco para hex oscuros", () => {
+    expect(techColor("181717")).toBe("#ffffff"); // GitHub
+  });
+  it("mezcla con blanco para hex medios", () => {
+    expect(techColor("8B8B8B")).toBe("color-mix(in srgb, #8B8B8B 55%, #fff)");
+  });
+  it("usa el hex tal cual para hex claros", () => {
+    expect(techColor("61DAFB")).toBe("#61DAFB"); // React
+  });
 });
 ```
 
@@ -250,9 +256,9 @@ En `src/types/projects.ts`: añadir antes de `ProjectJson`
 
 ```ts
 export type Tecnologia = {
-    nombre: string;
-    svgPath: string;
-    hex: string;
+  nombre: string;
+  svgPath: string;
+  hex: string;
 };
 ```
 
@@ -271,7 +277,13 @@ import type { Tecnologia } from "../../types/projects";
 import { techColor } from "../../utils/techColor";
 
 // Icono de una tecnología devuelta por la API (svgPath + hex ya resueltos).
-export default function ApiTechIcon({ tech, className = "" }: { tech: Tecnologia; className?: string }) {
+export default function ApiTechIcon({
+  tech,
+  className = "",
+}: {
+  tech: Tecnologia;
+  className?: string;
+}) {
   return (
     <svg className={`tech-logo ${className}`} viewBox="0 0 24 24" aria-hidden="true">
       <path d={tech.svgPath} fill={techColor(tech.hex)} />
@@ -295,11 +307,13 @@ git commit -m "feat: tipos de tecnologías del payload e icono ApiTechIcon"
 ### Task 4: Portfolio — las tarjetas muestran las tecnologías detectadas
 
 **Files:**
+
 - Modify: `/home/lira/Documentos/GitHub/Porfolio/src/components/ui/CharacterCard.tsx`
 - Modify: `/home/lira/Documentos/GitHub/Porfolio/src/styles/sections.css` (bloque nuevo tras `.char-tags span`, ~línea 505)
 - Test: `/home/lira/Documentos/GitHub/Porfolio/src/components/ui/CharacterCard.test.tsx` (create)
 
 **Interfaces:**
+
 - Consumes: `Project.tecnologias?: Tecnologia[]` (task 3), `ApiTechIcon` (task 3).
 - Produces: fila `.char-tech` en la tarjeta. Nada posterior la consume (entrega final visible).
 
@@ -314,27 +328,39 @@ import CharacterCard from "./CharacterCard";
 import type { Project } from "../../types/projects";
 
 const base: Project = {
-    name: "Armeria", description: "A", lenguajes: ["HTML"], enlaceDemo: "d", enlacePage: "p",
-    imgUserUrl: "i", nameUserUrl: "u", slug: "armeria", level: 2, prettyName: "Armeria",
+  name: "Armeria",
+  description: "A",
+  lenguajes: ["HTML"],
+  enlaceDemo: "d",
+  enlacePage: "p",
+  imgUserUrl: "i",
+  nameUserUrl: "u",
+  slug: "armeria",
+  level: 2,
+  prettyName: "Armeria",
 };
 
 describe("CharacterCard (tecnologías detectadas)", () => {
-    it("no pinta la fila de tecnologías cuando el proyecto no las trae", () => {
-        render(<CharacterCard project={base} />);
-        expect(screen.queryByText("React")).toBeNull();
-        expect(document.querySelector(".char-tech")).toBeNull();
-    });
+  it("no pinta la fila de tecnologías cuando el proyecto no las trae", () => {
+    render(<CharacterCard project={base} />);
+    expect(screen.queryByText("React")).toBeNull();
+    expect(document.querySelector(".char-tech")).toBeNull();
+  });
 
-    it("no pinta la fila cuando tecnologias es un array vacío", () => {
-        render(<CharacterCard project={{ ...base, tecnologias: [] }} />);
-        expect(document.querySelector(".char-tech")).toBeNull();
-    });
+  it("no pinta la fila cuando tecnologias es un array vacío", () => {
+    render(<CharacterCard project={{ ...base, tecnologias: [] }} />);
+    expect(document.querySelector(".char-tech")).toBeNull();
+  });
 
-    it("pinta un chip con icono y nombre por tecnología detectada", () => {
-        render(<CharacterCard project={{ ...base, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }} />);
-        expect(screen.getByText("React")).toBeTruthy();
-        expect(document.querySelector(".char-tech svg path")?.getAttribute("d")).toBe("M6 0");
-    });
+  it("pinta un chip con icono y nombre por tecnología detectada", () => {
+    render(
+      <CharacterCard
+        project={{ ...base, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }}
+      />,
+    );
+    expect(screen.getByText("React")).toBeTruthy();
+    expect(document.querySelector(".char-tech svg path")?.getAttribute("d")).toBe("M6 0");
+  });
 });
 ```
 
@@ -346,13 +372,18 @@ Expected: FAIL (el tercer test falla: no existe `.char-tech`; los dos primeros p
 Añadir el import `import ApiTechIcon from "./ApiTechIcon";` y, justo después del bloque `</div>` de `.char-tags`, insertar:
 
 ```tsx
-      {project.tecnologias?.length ? (
-        <div className="char-tech">
-          {project.tecnologias.map((tech) => (
-            <span key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</span>
-          ))}
-        </div>
-      ) : null}
+{
+  project.tecnologias?.length ? (
+    <div className="char-tech">
+      {project.tecnologias.map((tech) => (
+        <span key={tech.nombre}>
+          <ApiTechIcon tech={tech} />
+          {tech.nombre}
+        </span>
+      ))}
+    </div>
+  ) : null;
+}
 ```
 
 - [ ] **Step 3: CSS**
@@ -397,11 +428,13 @@ git commit -m "feat: las tarjetas muestran las tecnologías detectadas con su ic
 ### Task 5: Portfolio — la página de detalle lista las tecnologías detectadas
 
 **Files:**
+
 - Modify: `/home/lira/Documentos/GitHub/Porfolio/src/pages/ProjectPage.tsx`
 - Modify: `/home/lira/Documentos/GitHub/Porfolio/src/hooks/useProjects.test.ts`
 - Test: `/home/lira/Documentos/GitHub/Porfolio/src/pages/ProjectPage.test.tsx` (create)
 
 **Interfaces:**
+
 - Consumes: `Project.tecnologias` (task 3), `ApiTechIcon` (task 3), patrón de mock de `useProjects` de `Projects.test.tsx`.
 - Produces: entrega final visible. `useProjects` NO se modifica (el spread `...p` ya propaga `tecnologias`).
 
@@ -410,7 +443,7 @@ git commit -m "feat: las tarjetas muestran las tecnologías detectadas con su ic
 En la fixture `RAW`, añadir al primer proyecto (`armeria`) el campo `tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }]`. En el test "deriva slug, nivel y nombre legible…", añadir tras las aserciones existentes:
 
 ```ts
-        expect(projects[0].tecnologias).toEqual([{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }]);
+expect(projects[0].tecnologias).toEqual([{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }]);
 ```
 
 Run: `npx vitest run src/hooks/useProjects.test.ts`
@@ -433,35 +466,45 @@ import type { Project } from "../types/projects";
 const hook = vi.mocked(useProjects);
 
 const project: Project = {
-    name: "Armeria", description: "A", lenguajes: ["HTML"], enlaceDemo: "d", enlacePage: "",
-    imgUserUrl: "i", nameUserUrl: "u", slug: "armeria", level: 2, prettyName: "Armeria",
+  name: "Armeria",
+  description: "A",
+  lenguajes: ["HTML"],
+  enlaceDemo: "d",
+  enlacePage: "",
+  imgUserUrl: "i",
+  nameUserUrl: "u",
+  slug: "armeria",
+  level: 2,
+  prettyName: "Armeria",
 };
 
 beforeEach(() => {
-    hook.mockReset();
-    window.scrollTo = vi.fn(); // jsdom no implementa scrollTo
+  hook.mockReset();
+  window.scrollTo = vi.fn(); // jsdom no implementa scrollTo
 });
 afterEach(() => cleanup());
 
 describe("ProjectPage (tecnologías detectadas)", () => {
-    it("lista lenguajes y tecnologías detectadas en el mismo bloque", () => {
-        hook.mockReturnValue({
-            status: "success",
-            projects: [{ ...project, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] }],
-            retry: vi.fn(),
-        });
-        render(<ProjectPage slug="armeria" />);
-        expect(screen.getByText("HTML")).toBeTruthy();
-        expect(screen.getByText("React")).toBeTruthy();
-        expect(document.querySelector(".project-tech svg path")?.getAttribute("d")).toBeTruthy();
+  it("lista lenguajes y tecnologías detectadas en el mismo bloque", () => {
+    hook.mockReturnValue({
+      status: "success",
+      projects: [
+        { ...project, tecnologias: [{ nombre: "React", svgPath: "M6 0", hex: "61DAFB" }] },
+      ],
+      retry: vi.fn(),
     });
+    render(<ProjectPage slug="armeria" />);
+    expect(screen.getByText("HTML")).toBeTruthy();
+    expect(screen.getByText("React")).toBeTruthy();
+    expect(document.querySelector(".project-tech svg path")?.getAttribute("d")).toBeTruthy();
+  });
 
-    it("sin tecnologías detectadas solo lista los lenguajes", () => {
-        hook.mockReturnValue({ status: "success", projects: [project], retry: vi.fn() });
-        render(<ProjectPage slug="armeria" />);
-        expect(screen.getByText("HTML")).toBeTruthy();
-        expect(screen.queryByText("React")).toBeNull();
-    });
+  it("sin tecnologías detectadas solo lista los lenguajes", () => {
+    hook.mockReturnValue({ status: "success", projects: [project], retry: vi.fn() });
+    render(<ProjectPage slug="armeria" />);
+    expect(screen.getByText("HTML")).toBeTruthy();
+    expect(screen.queryByText("React")).toBeNull();
+  });
 });
 ```
 
@@ -473,9 +516,14 @@ Expected: FAIL en el primer test ("React" no se renderiza todavía).
 Añadir el import `import ApiTechIcon from "../components/ui/ApiTechIcon";` y, dentro del `<ul>` de `.project-tech`, después del `map` de `lenguajes`, añadir:
 
 ```tsx
-            {project.tecnologias?.map((tech) => (
-              <li key={`fw-${tech.nombre}`}><ApiTechIcon tech={tech} />{tech.nombre}</li>
-            ))}
+{
+  project.tecnologias?.map((tech) => (
+    <li key={`fw-${tech.nombre}`}>
+      <ApiTechIcon tech={tech} />
+      {tech.nombre}
+    </li>
+  ));
+}
 ```
 
 El prefijo `fw-` evita colisión de keys si algún día un nombre coincidiera con un lenguaje.
@@ -494,9 +542,11 @@ git commit -m "feat: la página de detalle lista las tecnologías detectadas"
 ### Task 6: Verificación final y Lighthouse antes/después
 
 **Files:**
+
 - No modifica código (salvo arreglos si algo regresa; en ese caso, commit adicional correcto).
 
 **Interfaces:**
+
 - Consumes: baseline de la tarea 1 (`/tmp/opencode/lh-before.json`), tasks 2–5 completas.
 - Produces: verificación completa + ramas mergeadas a `main` local (el push es del usuario).
 

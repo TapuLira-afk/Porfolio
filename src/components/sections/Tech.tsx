@@ -46,7 +46,9 @@ export default function Tech() {
                     <TechLogo name={current.name} className="tech-logo-lg" />
                     {current.name}
                   </h3>
-                  <span className={`level level-${current.level}`}>{t.tech.levels[current.level]}</span>
+                  <span className={`level level-${current.level}`}>
+                    {t.tech.levels[current.level]}
+                  </span>
                   <p>{t.tech.desc[current.name]}</p>
                 </>
               ) : (

@@ -29,13 +29,13 @@ pnpm dev   # abre http://localhost:8443
 
 ## Scripts
 
-| Comando        | Descripción                               |
-| -------------- | ----------------------------------------- |
+| Comando        | Descripción                                  |
+| -------------- | -------------------------------------------- |
 | `pnpm dev`     | Servidor de desarrollo con HMR (puerto 8443) |
-| `pnpm build`   | Build de producción en `dist/`            |
-| `pnpm preview` | Sirve el build de producción localmente   |
-| `pnpm test`    | Tests unitarios (Vitest, una corrida)     |
-| `pnpm format`  | Formatea el código con oxfmt              |
+| `pnpm build`   | Build de producción en `dist/`               |
+| `pnpm preview` | Sirve el build de producción localmente      |
+| `pnpm test`    | Tests unitarios (Vitest, una corrida)        |
+| `pnpm format`  | Formatea el código con oxfmt                 |
 
 ## Estructura del proyecto
 
@@ -90,7 +90,7 @@ Otros workflows:
 
 ### Configuración requerida
 
-En **Settings → Pages** del repositorio, el *Source* debe estar en
+En **Settings → Pages** del repositorio, el _Source_ debe estar en
 **GitHub Actions** (no en "Deploy from a branch") para que funcione el workflow.
 
 ## Licencia

@@ -7,11 +7,13 @@ import proyectos from "../../public/data/proyectos.json";
 // fuente de verdad de los slugs de detalle. Sin esa entrada, el enlace
 // #/proyecto/<slug> apunta a "Proyecto no encontrado".
 describe("projects.json (fuente de verdad de los slugs de detalle)", () => {
-    it("incluye una entrada por cada proyecto de proyectos.json", () => {
-        expect(proyectos.length).toBeGreaterThan(0);
-        for (const t of proyectos) {
-            const found = projects.some((p) => p.name === t.name);
-            expect(found, `projects.json no tiene ${t.name} → el enlace de detalle se rompería`).toBe(true);
-        }
-    });
+  it("incluye una entrada por cada proyecto de proyectos.json", () => {
+    expect(proyectos.length).toBeGreaterThan(0);
+    for (const t of proyectos) {
+      const found = projects.some((p) => p.name === t.name);
+      expect(found, `projects.json no tiene ${t.name} → el enlace de detalle se rompería`).toBe(
+        true,
+      );
+    }
+  });
 });

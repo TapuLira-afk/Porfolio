@@ -16,7 +16,10 @@ export default function StatBar({ kind, value, max, label }: Props) {
         <PixelIcon name={kind === "hp" ? "heart" : "coffee"} />
       </span>
       <span className="stat-track">
-        <span className={`stat-fill stat-fill-${kind}`} style={{ width: `${(value / max) * 100}%` }} />
+        <span
+          className={`stat-fill stat-fill-${kind}`}
+          style={{ width: `${(value / max) * 100}%` }}
+        />
         <span className="stat-text">
           {value}/{max}
         </span>

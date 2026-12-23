@@ -17,11 +17,20 @@ export default function PixelHand({ className = "" }: { className?: string }) {
       shapeRendering="crispEdges"
     >
       {MAP.flatMap((row, y) =>
-        row.split("").map((c, x) =>
-          c === "." ? null : (
-            <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={c === "W" ? "#fff" : "#ff2d3d"} />
+        row
+          .split("")
+          .map((c, x) =>
+            c === "." ? null : (
+              <rect
+                key={`${x}-${y}`}
+                x={x}
+                y={y}
+                width="1"
+                height="1"
+                fill={c === "W" ? "#fff" : "#ff2d3d"}
+              />
+            ),
           ),
-        ),
       )}
     </svg>
   );

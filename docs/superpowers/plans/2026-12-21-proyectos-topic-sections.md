@@ -35,10 +35,12 @@
 ### Task 1: Parametrizar `useProjects` por archivo de datos
 
 **Files:**
+
 - Modify: `src/hooks/useProjects.ts`
 - Test: `src/hooks/useProjects.test.ts` (create)
 
 **Interfaces:**
+
 - Consumes: tipos `Project` / `ProjectJson` de `src/types/projects.ts` (sin cambios).
 - Produces: `useProjects(file?: string): StateWithRetry` — argumento opcional con default `"projects.json"` (los consumidores actuales `ProjectPage` y la sección siguen llamando `useProjects()` sin cambios). Caché a nivel de módulo como `Map<file, Promise<Project[]>>`.
 
@@ -50,8 +52,24 @@ import { renderHook, waitFor } from "@testing-library/react";
 import type { ProjectJson } from "../types/projects";
 
 const RAW: ProjectJson[] = [
-    { name: "armeria", description: "A", lenguajes: ["CSS", "JavaScript", "HTML"], enlaceDemo: "d1", enlacePage: "p1", imgUserUrl: "i", nameUserUrl: "u" },
-    { name: "Solo-Uno", description: null, lenguajes: ["Python"], enlaceDemo: "d2", enlacePage: "p2", imgUserUrl: "i", nameUserUrl: "u" },
+  {
+    name: "armeria",
+    description: "A",
+    lenguajes: ["CSS", "JavaScript", "HTML"],
+    enlaceDemo: "d1",
+    enlacePage: "p1",
+    imgUserUrl: "i",
+    nameUserUrl: "u",
+  },
+  {
+    name: "Solo-Uno",
+    description: null,
+    lenguajes: ["Python"],
+    enlaceDemo: "d2",
+    enlacePage: "p2",
+    imgUserUrl: "i",
+    nameUserUrl: "u",
+  },
 ];
 
 const json = (body: unknown) => Promise.resolve({ ok: true, json: () => Promise.resolve(body) });
@@ -60,57 +78,57 @@ let fetchMock: ReturnType<typeof vi.fn>;
 
 // Módulo fresco por test: la caché vive a nivel de módulo.
 async function loadUseProjects() {
-    vi.resetModules();
-    return (await import("../useProjects")).useProjects;
+  vi.resetModules();
+  return (await import("../useProjects")).useProjects;
 }
 
 beforeEach(() => {
-    fetchMock = vi.fn();
-    vi.stubGlobal("fetch", fetchMock);
+  fetchMock = vi.fn();
+  vi.stubGlobal("fetch", fetchMock);
 });
 
 afterEach(() => vi.unstubAllGlobals());
 
 describe("useProjects", () => {
-    it("deriva slug, nivel y nombre legible, y ordena por nivel", async () => {
-        fetchMock.mockResolvedValue(json(RAW));
-        const useProjects = await loadUseProjects();
-        const { result } = renderHook(() => useProjects());
-        await waitFor(() => expect(result.current.status).toBe("success"));
-        const projects = result.current.status === "success" ? result.current.projects : [];
-        expect(projects.map((p) => p.name)).toEqual(["armeria", "Solo-Uno"]); // nivel 4 antes que 2
-        expect(projects[1].slug).toBe("solo-uno");
-        expect(projects[1].prettyName).toBe("Solo Uno");
-        expect(projects[1].level).toBe(2);
-    });
+  it("deriva slug, nivel y nombre legible, y ordena por nivel", async () => {
+    fetchMock.mockResolvedValue(json(RAW));
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    const projects = result.current.status === "success" ? result.current.projects : [];
+    expect(projects.map((p) => p.name)).toEqual(["armeria", "Solo-Uno"]); // nivel 4 antes que 2
+    expect(projects[1].slug).toBe("solo-uno");
+    expect(projects[1].prettyName).toBe("Solo Uno");
+    expect(projects[1].level).toBe(2);
+  });
 
-    it("cachea una petición por archivo de datos", async () => {
-        fetchMock.mockResolvedValue(json(RAW));
-        const useProjects = await loadUseProjects();
-        const a = renderHook(() => useProjects());
-        const b = renderHook(() => useProjects("proyectos.json"));
-        await waitFor(() => expect(a.result.current.status).toBe("success"));
-        await waitFor(() => expect(b.result.current.status).toBe("success"));
-        expect(fetchMock).toHaveBeenCalledTimes(2);
-        const urls = fetchMock.mock.calls.map(([url]) => url as string);
-        expect(urls.some((u) => u.endsWith("data/projects.json"))).toBe(true);
-        expect(urls.some((u) => u.endsWith("data/proyectos.json"))).toBe(true);
-        // Un tercer consumidor del primer archivo no añade peticiones.
-        const c = renderHook(() => useProjects());
-        await waitFor(() => expect(c.result.current.status).toBe("success"));
-        expect(fetchMock).toHaveBeenCalledTimes(2);
-    });
+  it("cachea una petición por archivo de datos", async () => {
+    fetchMock.mockResolvedValue(json(RAW));
+    const useProjects = await loadUseProjects();
+    const a = renderHook(() => useProjects());
+    const b = renderHook(() => useProjects("proyectos.json"));
+    await waitFor(() => expect(a.result.current.status).toBe("success"));
+    await waitFor(() => expect(b.result.current.status).toBe("success"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const urls = fetchMock.mock.calls.map(([url]) => url as string);
+    expect(urls.some((u) => u.endsWith("data/projects.json"))).toBe(true);
+    expect(urls.some((u) => u.endsWith("data/proyectos.json"))).toBe(true);
+    // Un tercer consumidor del primer archivo no añade peticiones.
+    const c = renderHook(() => useProjects());
+    await waitFor(() => expect(c.result.current.status).toBe("success"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 
-    it("un fallo deja el estado en error y retry vuelve a pedir", async () => {
-        fetchMock.mockRejectedValueOnce(new Error("network"));
-        const useProjects = await loadUseProjects();
-        const { result } = renderHook(() => useProjects());
-        await waitFor(() => expect(result.current.status).toBe("error"));
-        fetchMock.mockResolvedValue(json(RAW));
-        result.current.retry();
-        await waitFor(() => expect(result.current.status).toBe("success"));
-        expect(fetchMock).toHaveBeenCalledTimes(2);
-    });
+  it("un fallo deja el estado en error y retry vuelve a pedir", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("network"));
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("error"));
+    fetchMock.mockResolvedValue(json(RAW));
+    result.current.retry();
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
 });
 ```
 
@@ -126,37 +144,37 @@ Expected: FAIL — el test "cachea una petición por archivo" falla (la implemen
 const cache = new Map<string, Promise<Project[]>>();
 
 function fetchProjects(file: string): Promise<Project[]> {
-    let promise = cache.get(file);
-    if (!promise) {
-        const jsonUrl = `${import.meta.env.BASE_URL}data/${file}`.replace(/\/\//g, "/");
-        promise = fetch(jsonUrl)
-            .then((res) => {
-                if (!res.ok) throw new Error(`HTTP ${res.status}`);
-                return res.json() as Promise<ProjectJson[]>;
-            })
-            .then((raw) =>
-                raw
-                    .map((p) => ({
-                        ...p,
-                        slug: slugify(p.name),
-                        level: deriveLevel(p.lenguajes),
-                        prettyName: formatName(p.name),
-                    }))
-                    .sort((a, b) => b.level - a.level),
-            );
-        cache.set(file, promise);
-        // Si falla, limpiamos la entrada para que un reintento vuelva a pedir los datos.
-        promise.catch(() => {
-            cache.delete(file);
-        });
-    }
-    return promise;
+  let promise = cache.get(file);
+  if (!promise) {
+    const jsonUrl = `${import.meta.env.BASE_URL}data/${file}`.replace(/\/\//g, "/");
+    promise = fetch(jsonUrl)
+      .then((res) => {
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return res.json() as Promise<ProjectJson[]>;
+      })
+      .then((raw) =>
+        raw
+          .map((p) => ({
+            ...p,
+            slug: slugify(p.name),
+            level: deriveLevel(p.lenguajes),
+            prettyName: formatName(p.name),
+          }))
+          .sort((a, b) => b.level - a.level),
+      );
+    cache.set(file, promise);
+    // Si falla, limpiamos la entrada para que un reintento vuelva a pedir los datos.
+    promise.catch(() => {
+      cache.delete(file);
+    });
+  }
+  return promise;
 }
 
 export function useProjects(file = "projects.json"): StateWithRetry {
-    // ... igual que antes, pero:
-    // useEffect llama a fetchProjects(file) y la dependencia del efecto es [file, attempt]
-    // retry() hace cache.delete(file) en vez de cache = null
+  // ... igual que antes, pero:
+  // useEffect llama a fetchProjects(file) y la dependencia del efecto es [file, attempt]
+  // retry() hace cache.delete(file) en vez de cache = null
 }
 ```
 
@@ -186,9 +204,11 @@ git commit -m "feat: useProjects parametrizable por archivo de datos"
 Datos iniciales reproduciendo el mapper de `info-github` (`GitHubInfoMapper` + `GitHubConstants`) con la API pública de GitHub, sin token. El workflow (Task 4) sigue siendo el generador canónico.
 
 **Files:**
+
 - Create: `public/data/proyectos.json`
 
 **Interfaces:**
+
 - Consumes: nada de código; formato `ProjectJson` de `src/types/projects.ts`.
 - Produces: `public/data/proyectos.json` — array JSON (misma forma que `projects.json`) que leen la sección nueva y el filtrado de Ejercicios.
 
@@ -227,6 +247,7 @@ console.log('escritos', out.length, 'proyectos:', out.map(p => p.name).join(', '
 - [ ] **Step 2: Verificar la forma y el contenido**
 
 Run:
+
 ```bash
 node --input-type=module -e "
 import fs from 'node:fs';
@@ -257,12 +278,14 @@ git commit -m "chore: siembra proyectos.json con los repos del topic proyecto"
 Un único commit atómico: renombrar, crear, i18n, nav y montaje. Entre pasos el repo puede estar inestable; el estado final es el primero que compila y pasa tests.
 
 **Files:**
+
 - Rename: `src/components/sections/Projects.tsx` → `src/components/sections/Exercises.tsx` (con `git mv` para preservar historia) y reescribir su contenido.
 - Create: `src/components/sections/Projects.tsx` (nueva, sección de topic).
 - Modify: `src/i18n/es.ts`, `src/i18n/en.ts`, `src/data/nav.ts`, `src/App.tsx`
 - Test: `src/components/sections/Exercises.test.tsx` (create), `src/components/sections/Projects.test.tsx` (create)
 
 **Interfaces:**
+
 - Consumes: `useProjects(file?: string)` de Task 1; tipo `Project` de `src/types/projects.ts`; `CharacterCard` (sin cambios, sigue enlazando a `#/proyecto/<slug>`).
 - Produces:
   - `Exercises` (default export): `<section id="ejercicios">`, título `{ ${t.exercises.title} }`, tarjetas de todos los repos MENOS los cuyo `name` aparece en `proyectos.json`.
@@ -294,16 +317,16 @@ import type { Project } from "../../types/projects";
 const hook = vi.mocked(useProjects);
 
 const project = (name: string): Project => ({
-    name,
-    description: `Descripción de ${name}`,
-    lenguajes: ["HTML"],
-    enlaceDemo: `https://github.com/TapuLira-afk/${name}`,
-    enlacePage: `https://tapulira-afk.github.io/${name}/`,
-    imgUserUrl: "https://avatars.githubusercontent.com/u/1?v=4",
-    nameUserUrl: "tapulira-afk",
-    slug: name.toLowerCase(),
-    level: 2,
-    prettyName: name,
+  name,
+  description: `Descripción de ${name}`,
+  lenguajes: ["HTML"],
+  enlaceDemo: `https://github.com/TapuLira-afk/${name}`,
+  enlacePage: `https://tapulira-afk.github.io/${name}/`,
+  imgUserUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+  nameUserUrl: "tapulira-afk",
+  slug: name.toLowerCase(),
+  level: 2,
+  prettyName: name,
 });
 
 const success = (projects: Project[]) => ({ status: "success" as const, projects, retry: vi.fn() });
@@ -311,34 +334,32 @@ const success = (projects: Project[]) => ({ status: "success" as const, projects
 beforeEach(() => hook.mockReset());
 
 describe("Exercises", () => {
-    it("excluye los repos que ya aparecen como proyectos", () => {
-        hook.mockImplementation((file) =>
-            file === "proyectos.json"
-                ? success([project("Project-2026")])
-                : success([project("armeria"), project("Project-2026")]),
-        );
-        render(<Exercises />);
-        expect(screen.getByText("armeria")).toBeTruthy();
-        expect(screen.queryByText("Project-2026")).toBeNull();
-        expect(document.querySelector("#ejercicios")).toBeTruthy();
-        expect(screen.getByText("{ ejercicios prácticos }")).toBeTruthy(); // idioma por defecto: ES
-    });
+  it("excluye los repos que ya aparecen como proyectos", () => {
+    hook.mockImplementation((file) =>
+      file === "proyectos.json"
+        ? success([project("Project-2026")])
+        : success([project("armeria"), project("Project-2026")]),
+    );
+    render(<Exercises />);
+    expect(screen.getByText("armeria")).toBeTruthy();
+    expect(screen.queryByText("Project-2026")).toBeNull();
+    expect(document.querySelector("#ejercicios")).toBeTruthy();
+    expect(screen.getByText("{ ejercicios prácticos }")).toBeTruthy(); // idioma por defecto: ES
+  });
 
-    it("si una carga falla muestra error y retry reintenta ambas peticiones", () => {
-        const retryAll = vi.fn();
-        const retryTopic = vi.fn();
-        const error = { status: "error" as const, error: new Error("x"), retry: undefined };
-        hook.mockImplementation((file) =>
-            file === "proyectos.json"
-                ? { ...error, retry: retryTopic }
-                : { ...error, retry: retryAll },
-        );
-        render(<Exercises />);
-        expect(screen.getByText("No se pudieron cargar los proyectos.")).toBeTruthy();
-        fireEvent.click(screen.getByRole("button"));
-        expect(retryAll).toHaveBeenCalledTimes(1);
-        expect(retryTopic).toHaveBeenCalledTimes(1);
-    });
+  it("si una carga falla muestra error y retry reintenta ambas peticiones", () => {
+    const retryAll = vi.fn();
+    const retryTopic = vi.fn();
+    const error = { status: "error" as const, error: new Error("x"), retry: undefined };
+    hook.mockImplementation((file) =>
+      file === "proyectos.json" ? { ...error, retry: retryTopic } : { ...error, retry: retryAll },
+    );
+    render(<Exercises />);
+    expect(screen.getByText("No se pudieron cargar los proyectos.")).toBeTruthy();
+    fireEvent.click(screen.getByRole("button"));
+    expect(retryAll).toHaveBeenCalledTimes(1);
+    expect(retryTopic).toHaveBeenCalledTimes(1);
+  });
 });
 ```
 
@@ -357,34 +378,38 @@ import type { Project } from "../../types/projects";
 const hook = vi.mocked(useProjects);
 
 const project = (name: string): Project => ({
-    name,
-    description: `Descripción de ${name}`,
-    lenguajes: ["HTML"],
-    enlaceDemo: `https://github.com/TapuLira-afk/${name}`,
-    enlacePage: `https://tapulira-afk.github.io/${name}/`,
-    imgUserUrl: "https://avatars.githubusercontent.com/u/1?v=4",
-    nameUserUrl: "tapulira-afk",
-    slug: name.toLowerCase(),
-    level: 2,
-    prettyName: name,
+  name,
+  description: `Descripción de ${name}`,
+  lenguajes: ["HTML"],
+  enlaceDemo: `https://github.com/TapuLira-afk/${name}`,
+  enlacePage: `https://tapulira-afk.github.io/${name}/`,
+  imgUserUrl: "https://avatars.githubusercontent.com/u/1?v=4",
+  nameUserUrl: "tapulira-afk",
+  slug: name.toLowerCase(),
+  level: 2,
+  prettyName: name,
 });
 
 beforeEach(() => hook.mockReset());
 
 describe("Projects (topic)", () => {
-    it("muestra los proyectos del topic", () => {
-        hook.mockReturnValue({ status: "success", projects: [project("Project-2026")], retry: vi.fn() });
-        render(<Projects />);
-        expect(screen.getByText("{ proyectos }")).toBeTruthy();
-        expect(screen.getByText("Project-2026")).toBeTruthy();
+  it("muestra los proyectos del topic", () => {
+    hook.mockReturnValue({
+      status: "success",
+      projects: [project("Project-2026")],
+      retry: vi.fn(),
     });
+    render(<Projects />);
+    expect(screen.getByText("{ proyectos }")).toBeTruthy();
+    expect(screen.getByText("Project-2026")).toBeTruthy();
+  });
 
-    it("con lista vacía muestra el título sin tarjetas y no rompe", () => {
-        hook.mockReturnValue({ status: "success", projects: [], retry: vi.fn() });
-        render(<Projects />);
-        expect(screen.getByText("{ proyectos }")).toBeTruthy();
-        expect(document.querySelector("#proyectos .char-card")).toBeNull();
-    });
+  it("con lista vacía muestra el título sin tarjetas y no rompe", () => {
+    hook.mockReturnValue({ status: "success", projects: [], retry: vi.fn() });
+    render(<Projects />);
+    expect(screen.getByText("{ proyectos }")).toBeTruthy();
+    expect(document.querySelector("#proyectos .char-card")).toBeNull();
+  });
 });
 ```
 
@@ -405,15 +430,32 @@ export default function Exercises() {
   const all = useProjects();
   const real = useProjects("proyectos.json");
 
-  if (all.status === "loading" || real.status === "loading") return <section id="ejercicios" className="scene"><div className="shell"><p>{t.loading}</p></div></section>;
-  if (all.status === "error" || real.status === "error") return (
-    <section id="ejercicios" className="scene">
-      <div className="shell">
-        <p>{t.loadError}</p>
-        <button type="button" className="retry-btn" onClick={() => { all.retry(); real.retry(); }}>{t.retry}</button>
-      </div>
-    </section>
-  );
+  if (all.status === "loading" || real.status === "loading")
+    return (
+      <section id="ejercicios" className="scene">
+        <div className="shell">
+          <p>{t.loading}</p>
+        </div>
+      </section>
+    );
+  if (all.status === "error" || real.status === "error")
+    return (
+      <section id="ejercicios" className="scene">
+        <div className="shell">
+          <p>{t.loadError}</p>
+          <button
+            type="button"
+            className="retry-btn"
+            onClick={() => {
+              all.retry();
+              real.retry();
+            }}
+          >
+            {t.retry}
+          </button>
+        </div>
+      </section>
+    );
 
   // Excluimos los repos que ya salen en la sección de proyectos (mismo nombre de repo).
   const enProyectos = new Set(real.projects.map((p) => p.name));
@@ -451,7 +493,13 @@ En `src/i18n/en.ts` lo mismo: `ejercicios: ["exercises", "exercises"],` en `navI
 - [ ] **Step 7: Nav y montaje** — `src/data/nav.ts` queda:
 
 ```ts
-export const navItems = [{ id: "sobre-mi" }, { id: "tecnologias" }, { id: "proyectos" }, { id: "ejercicios" }, { id: "contacto" }];
+export const navItems = [
+  { id: "sobre-mi" },
+  { id: "tecnologias" },
+  { id: "proyectos" },
+  { id: "ejercicios" },
+  { id: "contacto" },
+];
 ```
 
 En `src/App.tsx`: `import Exercises from "./components/sections/Exercises";` junto a los imports de secciones, y en el render `<Exercises />` justo después de `<Projects />` (antes de `<Contact />`).
@@ -478,9 +526,11 @@ git commit -m "feat: sección Proyectos por topic y Ejercicios prácticos"
 ### Task 4: Workflow — generar también `proyectos.json`
 
 **Files:**
+
 - Modify: `.github/workflows/update-projects.yml`
 
 **Interfaces:**
+
 - Consumes: endpoint existente `GET http://localhost:8080/api/projects/TapuLira-afk/topic/proyecto` de la API compilada en el propio job.
 - Produces: `public/data/projects.json` (sin cambios) y `public/data/proyectos.json` generados por CI en cada `workflow_dispatch`.
 
@@ -557,6 +607,7 @@ Expected: el JSON sembrado (1 proyecto: `Project-2026`). Ojo: GitHub Pages cache
 - [ ] **Step 6: Comprobación manual en el sitio desplegado**
 
 Abrir `https://tapulira-afk.github.io/Porfolio/` y comprobar:
+
 - Sección `{ proyectos }` con la(s) tarjeta(s) del topic y sección `{ ejercicios prácticos }` con el resto, sin duplicados.
 - Nav con 5 entradas y "ejercicios" activa al hacer scroll.
 - Entrar al detalle de un proyecto (`#/proyecto/<slug>`, p. ej. `#/proyecto/project-2026`) y que el botón "volver" (`#proyectos`) lleve a la sección de Proyectos.

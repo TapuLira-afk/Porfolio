@@ -20,7 +20,10 @@ export default function CharacterCard({ project }: { project: Project }) {
       {project.tecnologias?.length ? (
         <div className="char-tech">
           {project.tecnologias.map((tech) => (
-            <span key={tech.nombre}><ApiTechIcon tech={tech} />{tech.nombre}</span>
+            <span key={tech.nombre}>
+              <ApiTechIcon tech={tech} />
+              {tech.nombre}
+            </span>
           ))}
         </div>
       ) : (
@@ -31,7 +34,9 @@ export default function CharacterCard({ project }: { project: Project }) {
         </div>
       )}
       <div className="char-go">
-        <span className="pad-btn pad-btn--go"><PadSymbol kind="x" /></span>
+        <span className="pad-btn pad-btn--go">
+          <PadSymbol kind="x" />
+        </span>
         {t.projects.go}
       </div>
     </a>

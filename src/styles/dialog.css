@@ -21,7 +21,10 @@
   padding: 1.6rem 1.8rem 2.2rem;
   background: var(--void);
   border: 4px solid #fff;
-  box-shadow: inset 0 0 0 4px var(--void), inset 0 0 0 6px #fff, 7px 7px var(--space-deep);
+  box-shadow:
+    inset 0 0 0 4px var(--void),
+    inset 0 0 0 6px #fff,
+    7px 7px var(--space-deep);
 }
 
 .dialog-text {

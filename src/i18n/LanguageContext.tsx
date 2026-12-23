@@ -24,7 +24,11 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
   }, [lang]);
 
   const toggle = () => setLang((l) => (l === "es" ? "en" : "es"));
-  return <LanguageContext.Provider value={{ lang, t: dicts[lang], toggle }}>{children}</LanguageContext.Provider>;
+  return (
+    <LanguageContext.Provider value={{ lang, t: dicts[lang], toggle }}>
+      {children}
+    </LanguageContext.Provider>
+  );
 }
 
 export const useLanguage = () => useContext(LanguageContext);

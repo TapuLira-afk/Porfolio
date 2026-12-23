@@ -19,7 +19,9 @@ export default function Footer() {
           <PixelIcon name="heart" />
           <div>
             <strong>{profile.name}</strong>
-            <p>© {new Date().getFullYear()} · {t.footer}</p>
+            <p>
+              © {new Date().getFullYear()} · {t.footer}
+            </p>
           </div>
         </div>
         <ul className="footer-links">

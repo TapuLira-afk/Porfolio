@@ -32,7 +32,7 @@ sitio ante empleadores, clientes y colaboradores.
 - El deploy usa `actions/deploy-pages` (no existe rama `gh-pages`), así que el JSON
   debe vivir en `public/` y publicarse con el sitio.
 - Lighthouse necesita la URL pública ya desplegada: el score commiteado refleja el
-  deploy *anterior* al commit del JSON (desfase inherente de un ciclo, aceptado).
+  deploy _anterior_ al commit del JSON (desfase inherente de un ciclo, aceptado).
 - Evitar bucles de CI: el commit del JSON lleva `[skip ci]` y el workflow tiene
   `concurrency` propia.
 - Debe funcionar también en el preview de Figma (fetch tolerante a fallos, `base`
