@@ -24,6 +24,7 @@ const es = {
   },
   tech: {
     title: "tecnologías",
+    hint: "Elige una tecnología para ver sus detalles.",
     groups: { frontend: "Frontend", backend: "Backend", tools: "Herramientas" } as Record<string, string>,
     levels: { novice: "Novato", advanced: "Avanzado", expert: "Experto" } as Record<string, string>,
     desc: {

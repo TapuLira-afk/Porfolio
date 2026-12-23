@@ -7,14 +7,14 @@ import { useLanguage } from "../../i18n/LanguageContext";
 export default function Tech() {
   const { t } = useLanguage();
   const [groupId, setGroupId] = useState(techGroups[0].id);
-  const [index, setIndex] = useState(0);
+  const [index, setIndex] = useState<number | null>(null);
 
   const group = techGroups.find((g) => g.id === groupId) ?? techGroups[0];
-  const current = group.items[index] ?? group.items[0];
+  const current = index === null ? undefined : group.items[index];
 
   const pickGroup = (id: string) => {
     setGroupId(id);
-    setIndex(0);
+    setIndex(null);
   };
 
   return (
@@ -40,12 +40,18 @@ export default function Tech() {
 
           <div className="pocket-body">
             <div className="pocket-box pocket-desc">
-              <h3>
-                <TechLogo name={current.name} className="tech-logo-lg" />
-                {current.name}
-              </h3>
-              <span className={`level level-${current.level}`}>{t.tech.levels[current.level]}</span>
-              <p>{t.tech.desc[current.name]}</p>
+              {current ? (
+                <>
+                  <h3>
+                    <TechLogo name={current.name} className="tech-logo-lg" />
+                    {current.name}
+                  </h3>
+                  <span className={`level level-${current.level}`}>{t.tech.levels[current.level]}</span>
+                  <p>{t.tech.desc[current.name]}</p>
+                </>
+              ) : (
+                <p>{t.tech.hint}</p>
+              )}
             </div>
 
             <ul className="pocket-box pocket-list">

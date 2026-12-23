@@ -25,6 +25,7 @@ const en: Dict = {
   },
   tech: {
     title: "technologies",
+    hint: "Pick a technology to see its details.",
     groups: { frontend: "Frontend", backend: "Backend", tools: "Tools" },
     levels: { novice: "Novice", advanced: "Advanced", expert: "Expert" },
     desc: {
