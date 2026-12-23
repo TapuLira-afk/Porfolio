@@ -266,6 +266,11 @@
 
   .hero-title {
     font-size: min(10.5vw, 4rem);
+    /* Reserva la zona de la bombilla: el título pasa a dos líneas y no
+       acaba debajo del adorno fijo (colisión medida de 390 a 720px con
+       el título a una línea). */
+    padding-right: 6.25rem;
+    line-height: 1.15;
   }
 
   .party-card {
