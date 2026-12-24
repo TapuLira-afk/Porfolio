@@ -1,6 +1,8 @@
 .scene {
   scroll-margin-top: 4rem;
-  padding: 5rem 0 2rem;
+  /* Mismo ritmo vertical que deja "Sobre mí": 4rem de colchón abajo
+     + 5rem del siguiente = 144px de hueco entre secciones. */
+  padding: 5rem 0 4rem;
 }
 
 .shell {
@@ -1195,6 +1197,9 @@ a.lh-ring:focus-visible .lh-ring-number {
 @media (max-width: 520px) {
   .scene:not(.project-page, .hero) {
     padding-top: 4rem;
+    /* El ritmo de móvil ya era uniforme (96px): se fija el padding
+       inferior para que la subida a 4rem de escritorio no lo rompa. */
+    padding-bottom: 2rem;
   }
 
   .hero {
