@@ -1,80 +1,77 @@
 import { useState } from "react";
-import { techGroups } from "../../data/technologies";
-import TechLogo from "../ui/TechLogo";
-import PixelHand from "../ui/PixelHand";
 import { useLanguage } from "../../i18n/LanguageContext";
+import { useTechUsage } from "../../hooks/useTechUsage";
+import ApiTechIcon from "../ui/ApiTechIcon";
+import PixelHand from "../ui/PixelHand";
 
 export default function Tech() {
   const { t } = useLanguage();
-  const [groupId, setGroupId] = useState(techGroups[0].id);
-  const [index, setIndex] = useState<number | null>(null);
+  const { status, groups, retry } = useTechUsage();
+  const [groupId, setGroupId] = useState<string | null>(null);
 
-  const group = techGroups.find((g) => g.id === groupId) ?? techGroups[0];
-  const current = index === null ? undefined : group.items[index];
+  if (status === "loading")
+    return (
+      <section id="tecnologias" className="scene">
+        <div className="shell">
+          <h2 className="scene-title">{`{ ${t.tech.title} }`}</h2>
+          <p>{t.loading}</p>
+        </div>
+      </section>
+    );
 
-  const pickGroup = (id: string) => {
-    setGroupId(id);
-    setIndex(null);
-  };
+  if (status === "error")
+    return (
+      <section id="tecnologias" className="scene">
+        <div className="shell">
+          <h2 className="scene-title">{`{ ${t.tech.title} }`}</h2>
+          <p>{t.loadError}</p>
+          <button type="button" className="retry-btn" onClick={retry}>
+            {t.retry}
+          </button>
+        </div>
+      </section>
+    );
+
+  // Grupo activo: el elegido por pestaña o, por defecto, el primero disponible.
+  const group = groups.find((g) => g.id === groupId) ?? groups[0];
 
   return (
     <section id="tecnologias" className="scene">
       <div className="shell">
         <h2 className="scene-title">{`{ ${t.tech.title} }`}</h2>
 
-        <div className="pocket">
-          <div className="pocket-box pocket-tabs">
-            {techGroups.map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                aria-pressed={g.id === groupId}
-                className={g.id === groupId ? "is-active" : ""}
-                onClick={() => pickGroup(g.id)}
-              >
-                <PixelHand />
-                {t.tech.groups[g.id]}
-              </button>
-            ))}
-          </div>
-
-          <div className="pocket-body">
-            <div className="pocket-box pocket-desc">
-              {current ? (
-                <>
-                  <h3>
-                    <TechLogo name={current.name} className="tech-logo-lg" />
-                    {current.name}
-                  </h3>
-                  <span className={`level level-${current.level}`}>
-                    {t.tech.levels[current.level]}
-                  </span>
-                  <p>{t.tech.desc[current.name]}</p>
-                </>
-              ) : (
-                <p>{t.tech.hint}</p>
-              )}
+        {group && (
+          <div className="pocket">
+            <div className="pocket-box pocket-tabs">
+              {groups.map((g) => (
+                <button
+                  key={g.id}
+                  type="button"
+                  aria-pressed={g.id === group.id}
+                  className={g.id === group.id ? "is-active" : ""}
+                  onClick={() => setGroupId(g.id)}
+                >
+                  <PixelHand />
+                  {t.tech.groups[g.id]}
+                </button>
+              ))}
             </div>
 
-            <ul className="pocket-box pocket-list">
-              {group.items.map((item, i) => (
-                <li key={item.name}>
-                  <button
-                    type="button"
-                    aria-pressed={i === index}
-                    className={i === index ? "is-active" : ""}
-                    onClick={() => setIndex(i)}
-                  >
-                    <PixelHand />
-                    <TechLogo name={item.name} />
-                    <span>{item.name}</span>
-                    <span className={`level level-${item.level}`}>{t.tech.levels[item.level]}</span>
-                  </button>
+            <ul className="tech-box">
+              {group.items.map((item) => (
+                <li className="tech-row" key={item.name}>
+                  <span className="tech-item">
+                    <ApiTechIcon
+                      tech={{ nombre: item.name, svgPath: item.svgPath, hex: item.hex }}
+                    />
+                    <span className="tech-name">{item.name}</span>
+                  </span>
+                  <span className="tech-count">x{item.count}</span>
                 </li>
               ))}
             </ul>
           </div>
-        </div>
+        )}
       </div>
     </section>
   );

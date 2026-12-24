@@ -36,25 +36,10 @@ const es = {
   },
   tech: {
     title: "tecnologías",
-    hint: "Elige una tecnología para ver sus detalles.",
     groups: { frontend: "Frontend", backend: "Backend", tools: "Herramientas" } as Record<
       string,
       string
     >,
-    levels: { novice: "Novato", advanced: "Avanzado", expert: "Experto" } as Record<string, string>,
-    desc: {
-      HTML: "El esqueleto de toda página. Semántico y accesible.",
-      CSS: "Layouts, animaciones y mucho pixel-art con box-shadow.",
-      JavaScript: "La lógica del navegador. Mi primer gran hechizo.",
-      TypeScript: "JavaScript con red de seguridad. Menos bugs, más calma.",
-      React: "Componentes, estado y hooks. Lo que mueve este portfolio.",
-      Java: "Orientación a objetos y aplicaciones robustas.",
-      PHP: "Servidores y formularios clásicos de la web.",
-      "SQL / MySQL": "Modelar datos y consultarlos sin perderse.",
-      Git: "Viajar en el tiempo con commits. Imprescindible.",
-      GitHub: "Donde viven mis proyectos y mis experimentos.",
-      Figma: "Para dibujar la interfaz antes de picar código.",
-    } as Record<string, string>,
   },
   projects: {
     title: "proyectos",

@@ -1,30 +1,37 @@
-export type Level = "novice" | "advanced" | "expert";
-export type Tech = { name: string; level: Level };
-export type TechGroup = { id: string; items: Tech[] };
+export type TechCategoryId = "frontend" | "backend" | "tools";
 
-export const techGroups: TechGroup[] = [
-  {
-    id: "frontend",
-    items: [
-      { name: "HTML", level: "novice" },
-      { name: "CSS", level: "novice" },
-      { name: "JavaScript", level: "novice" },
-      { name: "TypeScript", level: "novice" },
-    ],
-  },
-  {
-    id: "backend",
-    items: [
-      { name: "Java", level: "novice" },
-      { name: "SQL / MySQL", level: "novice" },
-    ],
-  },
-  {
-    id: "tools",
-    items: [
-      { name: "Git", level: "novice" },
-      { name: "GitHub", level: "novice" },
-      { name: "Figma", level: "novice" },
-    ],
-  },
-];
+// Orden de renderizado de las categorías.
+export const TECH_GROUP_IDS: TechCategoryId[] = ["frontend", "backend", "tools"];
+
+// Nombre de tecnología (tal cual aparece en `tecnologias[].nombre` de los JSON) → categoría.
+export const techCategories: Record<string, TechCategoryId> = {
+  // frontend
+  HTML: "frontend",
+  CSS: "frontend",
+  JavaScript: "frontend",
+  TypeScript: "frontend",
+  React: "frontend",
+  Angular: "frontend",
+  Vite: "frontend",
+  "Tailwind CSS": "frontend",
+  // backend
+  Java: "backend",
+  "Spring Boot": "backend",
+  Express: "backend",
+  PostgreSQL: "backend",
+  MariaDB: "backend",
+  MongoDB: "backend",
+  "Apache Kafka": "backend",
+  // tools
+  Docker: "tools",
+  "Docker Compose": "tools",
+};
+
+// Una tecnología desconocida cae en tools para no perderla.
+// hasOwnProperty evita leer propiedades heredadas de Object.prototype
+// (p. ej. "constructor" o "toString"), que se colarían sin el fallback.
+export function techCategoryOf(name: string): TechCategoryId {
+  return Object.prototype.hasOwnProperty.call(techCategories, name)
+    ? techCategories[name]
+    : "tools";
+}

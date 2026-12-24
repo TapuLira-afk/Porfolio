@@ -37,22 +37,7 @@ const en: Dict = {
   },
   tech: {
     title: "technologies",
-    hint: "Pick a technology to see its details.",
     groups: { frontend: "Frontend", backend: "Backend", tools: "Tools" },
-    levels: { novice: "Novice", advanced: "Advanced", expert: "Expert" },
-    desc: {
-      HTML: "The skeleton of every page. Semantic and accessible.",
-      CSS: "Layouts, animations and lots of box-shadow pixel art.",
-      JavaScript: "The browser's logic. My first big spell.",
-      TypeScript: "JavaScript with a safety net. Fewer bugs, more calm.",
-      React: "Components, state and hooks. What powers this portfolio.",
-      Java: "Object orientation and robust applications.",
-      PHP: "Servers and the web's classic forms.",
-      "SQL / MySQL": "Model data and query it without getting lost.",
-      Git: "Time travel with commits. Essential.",
-      GitHub: "Where my projects and experiments live.",
-      Figma: "To draw the interface before writing code.",
-    },
   },
   projects: {
     title: "projects",
