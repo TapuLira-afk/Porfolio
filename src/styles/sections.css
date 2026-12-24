@@ -5,7 +5,24 @@
   padding: 5rem 0 4rem;
 }
 
+/* Cada sección ocupa la pantalla entera, igual que "Sobre mí": al
+   navegar a una sección solo se ve esa. El contenido se centra en
+   vertical y, si la sección es más alta que la pantalla (Ejercicios),
+   crece y se scrollea dentro de ella. La barra fija opaca tapa la
+   sección anterior: el margen de scroll (4rem) queda bajo la barra. */
+.scene:not(.hero, .project-page) {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
 .shell {
+  /* width: 100% explícito: cuando la .scene es flex (secciones a pantalla
+     completa), un .shell con márgenes auto dejaría de estirarse y se
+     quedaría con el ancho de su contenido. Con width definido conserva
+     el ancho completo hasta max-width y sigue centrado. */
+  width: 100%;
   max-width: 1100px;
   margin: 0 auto;
   padding: 0 1.25rem;
