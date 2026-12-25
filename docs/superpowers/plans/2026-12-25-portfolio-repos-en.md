@@ -11,8 +11,8 @@ Pages. Los datos de repos los genera `.github/workflows/update-projects.yml`, qu
 levanta la API `info-github` (otro repo, ya terminado y con soporte `?lang=en`) y
 descarga dos JSON a `public/data/`:
 
-- `projects.json` ← `/api/projects/TapuLira-afk` (todos los repos → sección *Ejercicios*)
-- `proyectos.json` ← `/api/projects/TapuLira-afk/topic/proyecto` (→ sección *Proyectos*)
+- `projects.json` ← `/api/projects/TapuLira-afk` (todos los repos → sección _Ejercicios_)
+- `proyectos.json` ← `/api/projects/TapuLira-afk/topic/proyecto` (→ sección _Proyectos_)
 
 Ya existe un toggle ES/EN (`src/i18n/LanguageContext.tsx`, botón en la Navbar) que solo
 cambia textos de UI. El hook `useProjects(file)` (en `src/hooks/useProjects.ts`) trae
@@ -96,9 +96,7 @@ describe("useProjects con idioma", () => {
 
   it("si el .en no existe (404), cae al archivo base", async () => {
     mockLang.current = "en";
-    fetchMock
-      .mockResolvedValueOnce({ ok: false, status: 404 })
-      .mockResolvedValueOnce(json(RAW));
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 }).mockResolvedValueOnce(json(RAW));
     const useProjects = await loadUseProjects();
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("success"));
@@ -157,8 +155,8 @@ Añadir import:
 import { useLanguage } from "../i18n/LanguageContext";
 ```
 
-Extraer la lógica de `fetchProjects` en un `loadFile(file)` que haga solo *fetch de un
-archivo* (URL, parseo, mapeo y sort — el cuerpo actual de `fetchProjects` a partir de
+Extraer la lógica de `fetchProjects` en un `loadFile(file)` que haga solo _fetch de un
+archivo_ (URL, parseo, mapeo y sort — el cuerpo actual de `fetchProjects` a partir de
 `const jsonUrl`), y reescribir `fetchProjects` para aceptar un `fallback` opcional:
 
 ```ts
@@ -240,7 +238,7 @@ export function useProjects(file = "projects.json"): StateWithRetry {
 Detalles a respetar:
 
 - `slugify`, `formatName`, `deriveLevel`, `PARTICLES` y el tipo `State` no cambian.
-- La caché `cache` sigue claveada por archivo; ahora se clavea por el archivo *resuelto*
+- La caché `cache` sigue claveada por archivo; ahora se clavea por el archivo _resuelto_
   (`projects.json` y `projects.en.json` son entradas distintas).
 - Si el fallback se usa, la entrada `.en` queda cacheada con una promesa que ya se
   resolvió con datos del base; `retry` la borra, así que volver a pedir pasa por `.en`
@@ -267,15 +265,15 @@ Commit: `feat(projects): descripciones EN en el portafolio con fallback al espa�
 
 **Archivo:** `.github/workflows/update-projects.yml`
 
-### Paso 3.1 — Env del paso *Build API and fetch JSON*
+### Paso 3.1 — Env del paso _Build API and fetch JSON_
 
 Añadir la clave de traducción (la lee el proceso java de la API; sin clave, la API
 devuelve el original y los `.en` quedarían en español, sin error):
 
 ```yaml
-              env:
-                  GH_API_TOKEN: ${{ secrets.GH_API_TOKEN }}
-                  TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
+env:
+  GH_API_TOKEN: ${{ secrets.GH_API_TOKEN }}
+  TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
 ```
 
 ### Paso 3.2 — Fetch de las variantes inglesas
@@ -311,10 +309,10 @@ En el bloque `mkdir -p ../../public/data`, añadir junto a los `cp` existentes:
 
 ### Paso 3.4 — `git add` de los cuatro
 
-En el paso *Commit and push if changed*, cambiar el `git add` por:
+En el paso _Commit and push if changed_, cambiar el `git add` por:
 
 ```yaml
-                  git add public/data/projects.json public/data/projects.en.json public/data/proyectos.json public/data/proyectos.en.json
+git add public/data/projects.json public/data/projects.en.json public/data/proyectos.json public/data/proyectos.en.json
 ```
 
 El paso ya hace `git diff --cached --quiet`: si el contenido no cambió, no commitea.
@@ -374,7 +372,7 @@ Con el script puppeteer (`/tmp/opencode/shot/shot.js`) sobre
 1. Cargar la home, esperar a que terminen las secciones (el loader CARGANDO se salta con
    el script existente).
 2. Hacer click en el botón `.lang-btn` (Navbar) para pasar a EN.
-3. Screenshot de la sección *Proyectos*: las descripciones deben empezar por `[EN]`.
+3. Screenshot de la sección _Proyectos_: las descripciones deben empezar por `[EN]`.
 4. Volver a ES y confirmar que se ven las originales (sin `[EN]`).
 5. Comprobar en consola que no hay errores de red 404 **tras** el primer render EN
    (con los temporales puestos, no debe haber ninguno).

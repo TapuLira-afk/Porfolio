@@ -55,7 +55,7 @@ inglés, reutilizando los datos estáticos que ya genera el workflow.
 ### 1. Workflow `.github/workflows/update-projects.yml`
 
 - Añadir `TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}` al `env` del
-  paso *Build API and fetch JSON*.
+  paso _Build API and fetch JSON_.
 - Tras descargar los dos JSON en español, descargar también las variantes
   inglesas y guardarlas junto a las originales en `public/data/`:
   - `/api/projects/TapuLira-afk?lang=en` → `projects.en.json`

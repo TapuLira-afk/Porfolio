@@ -137,9 +137,7 @@ describe("useProjects con idioma", () => {
 
   it("si el .en no existe (404), cae al archivo base", async () => {
     mockLang.current = "en";
-    fetchMock
-      .mockResolvedValueOnce({ ok: false, status: 404 })
-      .mockResolvedValueOnce(json(RAW));
+    fetchMock.mockResolvedValueOnce({ ok: false, status: 404 }).mockResolvedValueOnce(json(RAW));
     const useProjects = await loadUseProjects();
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("success"));
