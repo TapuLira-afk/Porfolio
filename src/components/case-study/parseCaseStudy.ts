@@ -176,7 +176,7 @@ export function parseEndpointSection(md: string): {
       const entries = table ? (parseEndpointEntries(table) ?? []) : [];
       if (pendingBold !== null) {
         const backticked = /`([^`]+)`/.exec(pendingBold);
-        const name = (backticked ? backticked[1] : pendingBold.split(/\s+/)[0] ?? "").trim();
+        const name = (backticked ? backticked[1] : (pendingBold.split(/\s+/)[0] ?? "")).trim();
         groups.push({ name, intro: introLines.join(" ").trim(), entries });
       } else if (entries.length) {
         plain.push(...entries);
@@ -261,10 +261,17 @@ export function buildApiSections(
 
   if (orphan.length) {
     const uniqueGroups: string[] = [];
-    for (const e of orphan) if (e.group && !uniqueGroups.includes(e.group)) uniqueGroups.push(e.group);
+    for (const e of orphan)
+      if (e.group && !uniqueGroups.includes(e.group)) uniqueGroups.push(e.group);
     if (rows.length) {
       if (!cards.length) {
-        cards.push({ name: rows[0].name, badges: rows[0].badges, rol: rows[0].rol, entries: [], groups: [] });
+        cards.push({
+          name: rows[0].name,
+          badges: rows[0].badges,
+          rol: rows[0].rol,
+          entries: [],
+          groups: [],
+        });
         used.add(0);
       }
       cards[0].entries = cards[0].entries.concat(orphan);

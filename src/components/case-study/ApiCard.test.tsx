@@ -35,9 +35,7 @@ describe("ApiCard", () => {
 
   it("pinta el rol como markdown en .api-card__rol", () => {
     const { container } = render(<ApiCard card={card} index={0} />);
-    expect(container.querySelector(".api-card__rol")?.textContent).toContain(
-      "CRUD de tickets",
-    );
+    expect(container.querySelector(".api-card__rol")?.textContent).toContain("CRUD de tickets");
   });
 
   it("sin rol no se pinta .api-card__rol", () => {
@@ -64,18 +62,12 @@ describe("ApiCard", () => {
 
   it("el color de la tarjeta llega como --api-color y cicla por índice", () => {
     const { container: c0 } = render(<ApiCard card={card} index={0} />);
-    expect(c0.querySelector("article.api-card")?.getAttribute("style")).toContain(
-      API_COLORS[0],
-    );
+    expect(c0.querySelector("article.api-card")?.getAttribute("style")).toContain(API_COLORS[0]);
     const { container: c4 } = render(<ApiCard card={card} index={4} />);
-    expect(c4.querySelector("article.api-card")?.getAttribute("style")).toContain(
-      API_COLORS[4],
-    );
+    expect(c4.querySelector("article.api-card")?.getAttribute("style")).toContain(API_COLORS[4]);
     // El ciclo envuelve: el índice 5 repite el primero.
     const { container: c5 } = render(<ApiCard card={card} index={5} />);
-    expect(c5.querySelector("article.api-card")?.getAttribute("style")).toContain(
-      API_COLORS[0],
-    );
+    expect(c5.querySelector("article.api-card")?.getAttribute("style")).toContain(API_COLORS[0]);
   });
 
   it("shape B: un h4 por grupo de recurso y sus entradas debajo", () => {
@@ -90,9 +82,7 @@ describe("ApiCard", () => {
       groups: ["Tareas", "Historial"],
     };
     const { container } = render(<ApiCard card={grouped} index={0} />);
-    const heads = [...container.querySelectorAll(".api-card__resource")].map(
-      (h) => h.textContent,
-    );
+    const heads = [...container.querySelectorAll(".api-card__resource")].map((h) => h.textContent);
     expect(heads).toEqual(["Tareas", "Historial"]);
     // Cada encabezado precede a sus propias entradas.
     const first = container.querySelector(".api-card__resource")!.nextElementSibling;

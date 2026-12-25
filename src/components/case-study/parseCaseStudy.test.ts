@@ -169,7 +169,13 @@ describe("splitSections", () => {
 describe("parseTable", () => {
   it("extrae la primera tabla GFM con headers y filas", () => {
     const md = ["| A | B |", "| --- | --- |", "| 1 | 2 |", "| 3 | 4 |"].join("\n");
-    expect(parseTable(md)).toEqual({ headers: ["A", "B"], rows: [["1", "2"], ["3", "4"]] });
+    expect(parseTable(md)).toEqual({
+      headers: ["A", "B"],
+      rows: [
+        ["1", "2"],
+        ["3", "4"],
+      ],
+    });
   });
 
   it("acepta separadores con dos puntos de alineación", () => {

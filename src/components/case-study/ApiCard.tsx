@@ -15,9 +15,7 @@ const METHOD_CLASS: Record<string, string> = {
 
 function MethodChip({ method }: { method: string }) {
   return (
-    <span className={`api-method ${METHOD_CLASS[method] ?? "api-method--other"}`}>
-      {method}
-    </span>
+    <span className={`api-method ${METHOD_CLASS[method] ?? "api-method--other"}`}>{method}</span>
   );
 }
 
