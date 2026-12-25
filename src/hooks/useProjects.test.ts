@@ -3,6 +3,14 @@ import { renderHook, waitFor } from "@testing-library/react";
 import { formatName } from "./useProjects";
 import type { ProjectJson } from "../types/projects";
 
+// Control del idioma activo: vi.mock se hoistea, por eso la variable lleva prefijo "mock".
+const mockLang = { current: "es" as "es" | "en" };
+
+vi.mock("../i18n/LanguageContext", () => ({
+  useLanguage: () => ({ lang: mockLang.current, t: {}, toggle: () => {} }),
+  LanguageProvider: () => null,
+}));
+
 const RAW: ProjectJson[] = [
   {
     name: "armeria",
@@ -36,6 +44,7 @@ async function loadUseProjects() {
 }
 
 beforeEach(() => {
+  mockLang.current = "es";
   fetchMock = vi.fn();
   vi.stubGlobal("fetch", fetchMock);
 });
@@ -101,5 +110,60 @@ describe("useProjects", () => {
     result.current.retry();
     await waitFor(() => expect(result.current.status).toBe("success"));
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("useProjects con idioma", () => {
+  const urls = () => fetchMock.mock.calls.map(([url]) => url as string);
+
+  it("con lang=en pide la variante .en.json", async () => {
+    mockLang.current = "en";
+    fetchMock.mockResolvedValue(json(RAW));
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(urls().some((u) => u.endsWith("data/projects.en.json"))).toBe(true);
+  });
+
+  it("con lang=es pide el archivo base", async () => {
+    mockLang.current = "es";
+    fetchMock.mockResolvedValue(json(RAW));
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(urls().some((u) => u.endsWith("data/projects.json"))).toBe(true);
+    expect(urls().every((u) => !u.endsWith(".en.json"))).toBe(true);
+  });
+
+  it("si el .en no existe (404), cae al archivo base", async () => {
+    mockLang.current = "en";
+    fetchMock
+      .mockResolvedValueOnce({ ok: false, status: 404 })
+      .mockResolvedValueOnce(json(RAW));
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    expect(urls()[0].endsWith("data/projects.en.json")).toBe(true);
+    expect(urls()[1].endsWith("data/projects.json")).toBe(true);
+  });
+
+  it("si .en y base fallan, el estado es error", async () => {
+    mockLang.current = "en";
+    fetchMock.mockResolvedValue({ ok: false, status: 500 });
+    const useProjects = await loadUseProjects();
+    const { result } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("error"));
+  });
+
+  it("cambiar de idioma dispara la petición de la otra variante", async () => {
+    fetchMock.mockResolvedValue(json(RAW));
+    const useProjects = await loadUseProjects();
+    const { result, rerender } = renderHook(() => useProjects());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+    mockLang.current = "en";
+    rerender();
+    await waitFor(() => {
+      expect(urls().some((u) => u.endsWith("data/projects.en.json"))).toBe(true);
+    });
   });
 });
