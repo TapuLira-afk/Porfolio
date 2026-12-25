@@ -1,17 +1,25 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect, useState } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
 import PadSymbol from "../components/ui/PadSymbol";
 import ApiTechIcon from "../components/ui/ApiTechIcon";
 
+// La ficha solo se descarga (chunk diferido) si el proyecto trae caseStudy.
+const CaseStudy = lazy(() => import("../components/case-study/CaseStudy"));
+
 export default function ProjectPage({ slug }: { slug: string }) {
   const { t } = useLanguage();
   const state = useProjects();
+  // La demo se carga bajo demanda: placeholder + botón hasta el primer click.
+  const [demoCarga, setDemoCarga] = useState(false);
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [slug]);
+
+  // Cada ficha arranca con su demo sin cargar.
+  useEffect(() => setDemoCarga(false), [slug]);
 
   const project =
     state.status === "success" ? state.projects.find((p) => p.slug === slug) : undefined;
@@ -64,6 +72,12 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <h1 className="project-title">{project.prettyName}</h1>
         <p className="project-desc">{description}</p>
 
+        {project.caseStudy && (
+          <Suspense fallback={null}>
+            <CaseStudy markdown={project.caseStudy} />
+          </Suspense>
+        )}
+
         {desplegado && (
           <figure className="project-frame">
             <div
@@ -72,7 +86,17 @@ export default function ProjectPage({ slug }: { slug: string }) {
               aria-label={t.detail.demoAria(project.prettyName)}
             >
               {project.enlacePage ? (
-                <iframe src={project.enlacePage} title={project.prettyName} />
+                demoCarga ? (
+                  <iframe src={project.enlacePage} title={project.prettyName} />
+                ) : (
+                  <button
+                    type="button"
+                    className="project-demo-load"
+                    onClick={() => setDemoCarga(true)}
+                  >
+                    {t.detail.loadDemo}
+                  </button>
+                )
               ) : (
                 <span>{t.detail.noDemo}</span>
               )}
