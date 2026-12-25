@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { useLanguage } from "../i18n/LanguageContext";
 import type { Project, ProjectJson } from "../types/projects";
 
 type State =
@@ -57,25 +58,33 @@ function deriveLevel(lenguajes: string[]): number {
 // Caché a nivel de módulo por archivo: todos los consumidores comparten la petición.
 const cache = new Map<string, Promise<Project[]>>();
 
-function fetchProjects(file: string): Promise<Project[]> {
+function loadFile(file: string): Promise<Project[]> {
+  const jsonUrl = `${import.meta.env.BASE_URL}data/${file}`.replace(/\/\//g, "/");
+  return fetch(jsonUrl)
+    .then((res) => {
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json() as Promise<ProjectJson[]>;
+    })
+    .then((raw) =>
+      raw
+        .map((p) => ({
+          ...p,
+          slug: slugify(p.name),
+          level: deriveLevel(p.lenguajes),
+          prettyName: formatName(p.name),
+        }))
+        .sort((a, b) => b.level - a.level),
+    );
+}
+
+function fetchProjects(file: string, fallback?: string): Promise<Project[]> {
   let promise = cache.get(file);
   if (!promise) {
-    const jsonUrl = `${import.meta.env.BASE_URL}data/${file}`.replace(/\/\//g, "/");
-    promise = fetch(jsonUrl)
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json() as Promise<ProjectJson[]>;
-      })
-      .then((raw) =>
-        raw
-          .map((p) => ({
-            ...p,
-            slug: slugify(p.name),
-            level: deriveLevel(p.lenguajes),
-            prettyName: formatName(p.name),
-          }))
-          .sort((a, b) => b.level - a.level),
-      );
+    promise = loadFile(file).catch((error: Error) => {
+      // El .en aún no existe (p. ej. workflow sin ejecutar): cae al archivo base.
+      if (!fallback) throw error;
+      return fetchProjects(fallback);
+    });
     cache.set(file, promise);
     // Si falla, limpiamos la entrada para que un reintento vuelva a pedir los datos.
     promise.catch(() => {
@@ -86,13 +95,18 @@ function fetchProjects(file: string): Promise<Project[]> {
 }
 
 export function useProjects(file = "projects.json"): StateWithRetry {
+  const { lang } = useLanguage();
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
+
+  // En inglés se pide la variante .en.json; si no existe, se cae al base.
+  const resolved = lang === "en" ? file.replace(/\.json$/, ".en.json") : file;
+  const fallback = lang === "en" ? file : undefined;
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchProjects(file)
+    fetchProjects(resolved, fallback)
       .then((projects) => {
         if (!cancelled) setState({ status: "success", projects });
       })
@@ -103,10 +117,11 @@ export function useProjects(file = "projects.json"): StateWithRetry {
     return () => {
       cancelled = true;
     };
-  }, [file, attempt]);
+  }, [resolved, fallback, attempt]);
 
   const retry = () => {
-    cache.delete(file);
+    cache.delete(resolved);
+    if (fallback) cache.delete(fallback);
     setAttempt((n) => n + 1);
   };
 
