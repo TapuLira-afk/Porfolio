@@ -36,6 +36,14 @@ describe("splitAvisos", () => {
     expect(splitAvisos("# T\n\n## Warnings\n\n- b").avisos).toBe("- b");
   });
 
+  it("acepta '## Notes' (lo que DeepL traduce de '## Avisos')", () => {
+    const md = "# T\n\nintro\n\n## Notes\n\n- There is no public demo.";
+    const { avisos, body } = splitAvisos(md);
+    expect(avisos).toBe("- There is no public demo.");
+    expect(body).toContain("intro");
+    expect(body).not.toContain("## Notes");
+  });
+
   it("sin encabezado de avisos devuelve { avisos: null, body: md }", () => {
     const md = "# Título\n\n## Detalles\n\ntexto";
     const { avisos, body } = splitAvisos(md);
