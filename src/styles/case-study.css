@@ -1,13 +1,17 @@
 /* Ficha de caso de estudio: markdown renderizado con react-markdown + mermaid.
-   Mismo lenguaje visual que los paneles de la ficha de proyecto (--void,
-   borde blanco, sombra --space-deep). */
+   El rediseño parte el monolito: el wrapper pasa a ser solo layout (grid con
+   ritmo vertical) y cada bloque —hero, avisos, tech, tarjetas de API— es su
+   propio panel con el lenguaje de la ficha (--void, borde, sombra). */
 
 .case-study {
-  padding: 1.2rem 1.4rem;
+  display: grid;
+  gap: 1.6rem;
   overflow-wrap: anywhere;
-  background: var(--void);
-  border: 4px solid #fff;
-  box-shadow: 8px 8px 0 var(--space-deep);
+}
+
+/* La demo dentro de la ficha arranca pegada al ritmo del grid. */
+.case-study > .project-frame {
+  margin-top: 0;
 }
 
 /* Tipografía del markdown */
@@ -143,22 +147,27 @@
   text-transform: uppercase;
 }
 
-/* Callout de avisos: borde de acento + fondo sutil sobre el panel */
+/* Callout de avisos: ámbar/dorado para resaltar sobre el resto de la ficha.
+   Borde grueso + fondo tintado + sombra dorada translúcida. */
 
 .case-study__avisos {
-  margin: 0 0 1.4rem;
   padding: 1rem 1.2rem;
-  background: var(--void);
-  border: 3px solid var(--space);
-  box-shadow: 5px 5px 0 var(--space-deep);
+  background: rgb(244 196 106 / 7%);
+  border: 4px solid var(--gold);
+  box-shadow: 6px 6px 0 rgb(244 196 106 / 25%);
 }
 
 .case-study__avisos h2 {
   margin: 0 0 0.6rem;
-  color: var(--lilac);
+  color: var(--gold);
   font-family: var(--font-pixel);
   font-size: 1.2rem;
   text-transform: uppercase;
+}
+
+.case-study__avisos h2::before {
+  content: "▲!";
+  margin-right: 0.5rem;
 }
 
 .case-study__avisos > :last-child {
@@ -218,4 +227,245 @@
 .project-demo-load:active {
   transform: translate(4px, 4px);
   box-shadow: none;
+}
+
+/* Hero: el primer visual de la ficha (demo o diagrama de arquitectura) es un
+   panel con el lenguaje de .project-frame: --void, borde blanco, sombra. */
+
+.case-study__hero {
+  margin: 0;
+  padding: 1rem;
+  background: var(--void);
+  border: 4px solid #fff;
+  box-shadow: 8px 8px 0 var(--space-deep);
+}
+
+.case-study__hero .case-study__diagram {
+  margin: 0;
+}
+
+.case-study__hero .case-study__diagram-loading {
+  margin: 0;
+}
+
+/* Sección de APIs: ritmo propio entre el h2 y las tarjetas. */
+
+.case-study__apis {
+  display: grid;
+  gap: 1.4rem;
+}
+
+.case-study__apis > h2,
+.case-study__section > h2 {
+  margin-top: 0;
+}
+
+/* Tarjeta de una API: borde y sombra del color de la API (--api-color lo
+   inyecta ApiCard.tsx ciclando por la paleta del sitio). */
+
+.api-card {
+  padding: 1.1rem 1.3rem 1.3rem;
+  background: var(--void);
+  border: 3px solid var(--api-color);
+  box-shadow: 6px 6px 0 color-mix(in srgb, var(--api-color) 28%, transparent);
+}
+
+.api-card__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.6rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.api-card h3 {
+  margin: 0;
+  color: var(--api-color);
+}
+
+.api-card__badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.api-card__badges li {
+  padding: 0.1rem 0.5rem;
+  border: 2px solid rgb(255 255 255 / 35%);
+  color: var(--grey);
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+}
+
+/* Dos columnas: rol a la izquierda, endpoints a la derecha. En pantallas
+   estrechas colapsan a una. */
+
+.api-card__cols {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 1.2rem;
+}
+
+@media (max-width: 719px) {
+  .api-card__cols {
+    grid-template-columns: 1fr;
+  }
+}
+
+.api-card__rol {
+  font-size: 1.05rem;
+}
+
+.api-card__rol > :last-child {
+  margin-bottom: 0;
+}
+
+.api-card__endpoints {
+  display: grid;
+  align-content: start;
+  gap: 0.35rem;
+}
+
+.api-card__resource {
+  margin: 0.7rem 0 0.25rem;
+  color: var(--api-color);
+  font-size: 0.95rem;
+}
+
+.api-card__resource:first-child {
+  margin-top: 0;
+}
+
+/* Endpoint: chips de verbo + ruta + descripción breve. */
+
+.api-endpoint {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.3rem 0.5rem;
+}
+
+.api-endpoint code {
+  border-color: color-mix(in srgb, var(--api-color) 45%, transparent);
+}
+
+.api-endpoint__desc {
+  color: var(--grey);
+  font-size: 0.95rem;
+}
+
+/* Chips de método HTTP, coloreados por verbo sobre el lenguaje del sitio. */
+
+.api-method {
+  padding: 0.05rem 0.45rem;
+  border: 2px solid currentColor;
+  font-family: var(--font-pixel);
+  font-size: 0.75rem;
+  line-height: 1.4;
+}
+
+.api-method--get {
+  color: var(--juice);
+}
+
+.api-method--post {
+  color: var(--gold);
+}
+
+.api-method--put {
+  color: var(--floor);
+}
+
+.api-method--delete {
+  color: var(--hp);
+}
+
+.api-method--other {
+  color: var(--grey);
+}
+
+/* Servicios de apoyo: chips compactos con punto de color cíclico. */
+
+.api-support {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem 1.2rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.api-support li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 1.05rem;
+}
+
+.api-dot {
+  width: 0.8rem;
+  height: 0.8rem;
+  flex: none;
+  background: var(--api-dot);
+  border: 2px solid rgb(0 0 0 / 45%);
+}
+
+.api-support__meta {
+  color: var(--grey);
+  font-size: 0.9rem;
+}
+
+/* prosa final de la sección de APIs (p. ej. enlaces a la documentación). */
+
+.case-study__apis-tail {
+  font-size: 1.05rem;
+}
+
+.case-study__apis-tail > :last-child {
+  margin-bottom: 0;
+}
+
+/* Bloques del resto, numerados 01/02…: el número es grande y sutil junto al
+   h2, sin competir con el texto. */
+
+.case-study__section h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 0.7rem;
+}
+
+.case-study__num {
+  color: rgb(255 255 255 / 32%);
+  font-size: 2.2rem;
+  line-height: 1;
+  text-shadow: none;
+}
+
+/* Reveal sutil al scroll, solo CSS: timeline view() donde el navegador la
+   soporta y nunca si el usuario pide movimiento reducido. Sin JS. */
+
+@keyframes cs-reveal {
+  from {
+    opacity: 0;
+    translate: 0 1.4rem;
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .case-study__apis,
+    .case-study__section {
+      animation: cs-reveal linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 55%;
+    }
+  }
 }
