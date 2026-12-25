@@ -72,6 +72,8 @@ const es = {
     demoAria: (name: string) => `Demo de ${name}`,
     titleOf: (name: string) => `${name} | Mi Portafolio`,
     avisos: "avisos",
+    apis: "apis",
+    heroDiagram: "diagrama de arquitectura",
     loadDemo: "cargar vista previa",
     diagramLoading: "cargando diagrama…",
   },

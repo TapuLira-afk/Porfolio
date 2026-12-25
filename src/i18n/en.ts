@@ -69,6 +69,8 @@ const en: Dict = {
     demoAria: (name) => `Demo of ${name}`,
     titleOf: (name) => `${name} | My Portfolio`,
     avisos: "notices",
+    apis: "apis",
+    heroDiagram: "architecture diagram",
     loadDemo: "load preview",
     diagramLoading: "loading diagram…",
   },

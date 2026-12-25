@@ -69,7 +69,7 @@ export default function ProjectPage({ slug }: { slug: string }) {
 
         {project.caseStudy && (
           <Suspense fallback={null}>
-            <CaseStudy markdown={project.caseStudy} />
+            <CaseStudy markdown={project.caseStudy} project={project} />
           </Suspense>
         )}
 
