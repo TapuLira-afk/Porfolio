@@ -94,20 +94,30 @@ function fetchProjects(file: string, fallback?: string): Promise<Project[]> {
   return promise;
 }
 
-export function useProjects(file = "projects.json"): StateWithRetry {
+// Archivos pedidos por defecto: el último gana en duplicados (Map por name).
+const DEFAULT_FILES = ["projects.json", "proyectos.json"];
+
+export function useProjects(file?: string): StateWithRetry {
   const { lang } = useLanguage();
   const [state, setState] = useState<State>({ status: "loading" });
   const [attempt, setAttempt] = useState(0);
 
-  // En inglés se pide la variante .en.json; si no existe, se cae al base.
-  const resolved = lang === "en" ? file.replace(/\.json$/, ".en.json") : file;
-  const fallback = lang === "en" ? file : undefined;
+  const files = file ? [file] : DEFAULT_FILES;
+
+  // En inglés se pide la variante .en.json de cada archivo; si no existe, se cae al base.
+  const requests = files.map((f) => ({
+    resolved: lang === "en" ? f.replace(/\.json$/, ".en.json") : f,
+    fallback: lang === "en" ? f : undefined,
+  }));
 
   useEffect(() => {
     let cancelled = false;
 
-    fetchProjects(resolved, fallback)
-      .then((projects) => {
+    Promise.all(requests.map((r) => fetchProjects(r.resolved, r.fallback)))
+      .then((lists) => {
+        const byName = new Map<string, Project>();
+        for (const list of lists) for (const p of list) byName.set(p.name, p); // último gana
+        const projects = [...byName.values()].sort((a, b) => b.level - a.level);
         if (!cancelled) setState({ status: "success", projects });
       })
       .catch((error: Error) => {
@@ -117,11 +127,13 @@ export function useProjects(file = "projects.json"): StateWithRetry {
     return () => {
       cancelled = true;
     };
-  }, [resolved, fallback, attempt]);
+  }, [file, lang, attempt]);
 
   const retry = () => {
-    cache.delete(resolved);
-    if (fallback) cache.delete(fallback);
+    for (const r of requests) {
+      cache.delete(r.resolved);
+      if (r.fallback) cache.delete(r.fallback);
+    }
     setAttempt((n) => n + 1);
   };
 

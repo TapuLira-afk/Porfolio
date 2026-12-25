@@ -14,6 +14,7 @@ export type ProjectJson = {
   imgUserUrl: string;
   nameUserUrl: string;
   tecnologias?: Tecnologia[];
+  caseStudy?: string | null;
 };
 
 export type Project = ProjectJson & {

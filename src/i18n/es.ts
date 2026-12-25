@@ -71,6 +71,9 @@ const es = {
     noDemo: "demo no disponible",
     demoAria: (name: string) => `Demo de ${name}`,
     titleOf: (name: string) => `${name} | Mi Portafolio`,
+    avisos: "avisos",
+    loadDemo: "cargar vista previa",
+    diagramLoading: "cargando diagrama…",
   },
   playground: {
     send: "enviar",
