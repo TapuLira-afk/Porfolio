@@ -32,6 +32,7 @@ jobs:
               working-directory: api/github
               env:
                   GH_API_TOKEN: ${{ secrets.GH_API_TOKEN }}
+                  TRANSLATION_API_KEY: ${{ secrets.TRANSLATION_API_KEY }}
               run: |
                   mvn -B clean package -DskipTests
 
@@ -61,18 +62,34 @@ jobs:
                     exit 1
                   fi
 
+                  # Variantes inglesas (la API cae al original si falta la clave o DeepL falla).
+                  if ! curl -sf "http://localhost:8080/api/projects/TapuLira-afk?lang=en" -o /tmp/projects.en.json; then
+                    echo "❌ La variante EN falló. Log:"
+                    cat /tmp/api.log
+                    kill $(cat /tmp/api.pid) || true
+                    exit 1
+                  fi
+                  if ! curl -sf "http://localhost:8080/api/projects/TapuLira-afk/topic/proyecto?lang=en" -o /tmp/proyectos.en.json; then
+                    echo "❌ La variante EN por topic falló. Log:"
+                    cat /tmp/api.log
+                    kill $(cat /tmp/api.pid) || true
+                    exit 1
+                  fi
+
                   kill $(cat /tmp/api.pid) || true
 
                   mkdir -p ../../public/data
                   cp /tmp/projects.json ../../public/data/projects.json
                   cp /tmp/proyectos.json ../../public/data/proyectos.json
+                  cp /tmp/projects.en.json ../../public/data/projects.en.json
+                  cp /tmp/proyectos.en.json ../../public/data/proyectos.en.json
 
             - name: Commit and push if changed
               id: commit
               run: |
                   git config user.name "github-actions[bot]"
                   git config user.email "github-actions[bot]@users.noreply.github.com"
-                  git add public/data/projects.json public/data/proyectos.json
+                  git add public/data/projects.json public/data/projects.en.json public/data/proyectos.json public/data/proyectos.en.json
                   if git diff --cached --quiet; then
                     echo "changed=false" >> "$GITHUB_OUTPUT"
                     echo "Sin cambios, no se commitea."
