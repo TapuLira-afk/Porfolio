@@ -61,12 +61,12 @@ export default defineConfig(({ mode }) => {
 });
 
 /**
- * Inlines the entry stylesheet into the built index.html and drops the
- * separate .css asset. The initial paint only needs this one stylesheet
- * (~9 KB over the wire); inlining it removes the render-blocking request
- * that delays FCP/SI. Stylesheets belonging to lazy chunks (e.g.
- * ProjectPage) are not referenced by index.html and stay as separate
- * files loaded on demand. Build-only: dev keeps Vite's normal CSS flow.
+ * Inlines the entry stylesheet into the built index.html so the initial
+ * paint has no render-blocking CSS request (better FCP/SI). The .css asset
+ * is deliberately kept in the bundle: Vite's lazy-chunk preload maps
+ * reference it, and deleting it would 404 the dynamic import with
+ * "Unable to preload CSS ...", blanking the app. Build-only: dev keeps
+ * Vite's normal CSS flow.
  */
 function inlineEntryCss(): Plugin {
   return {
@@ -93,7 +93,7 @@ function inlineEntryCss(): Plugin {
         if (!linkTag) continue;
 
         html = html.replace(linkTag[0], `<style>\n${asset.source}\n</style>`);
-        delete bundle[fileName];
+        // NOTE: the asset is intentionally kept — see the docblock above.
       }
 
       htmlAsset.source = html;
