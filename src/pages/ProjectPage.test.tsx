@@ -150,10 +150,12 @@ describe("ProjectPage (proyecto no desplegado)", () => {
 });
 
 describe("ProjectPage (ficha de caso de estudio)", () => {
-  it("con caseStudy pinta la ficha entre la descripción y la zona de demo", async () => {
+  it("con caseStudy la demo y las tecnologías viven dentro de la ficha: fuera no se pintan", async () => {
     hook.mockReturnValue({
       status: "success",
-      projects: [{ ...project, enlacePage: "p", caseStudy: "## Ficha de prueba" }],
+      projects: [
+        { ...project, enlacePage: "p", desplegado: true, caseStudy: "## Ficha de prueba" },
+      ],
       retry: vi.fn(),
     });
     render(<ProjectPage slug="armeria" />);
@@ -161,15 +163,15 @@ describe("ProjectPage (ficha de caso de estudio)", () => {
     const stub = await screen.findByTestId("case-study-stub");
     expect(stub.textContent).toBe("## Ficha de prueba");
     const desc = document.querySelector(".project-desc");
-    const frame = document.querySelector(".project-frame");
     expect(desc).toBeTruthy();
-    expect(frame).toBeTruthy();
-    // Orden en el DOM: descripción < ficha < zona de demo.
+    // Orden en el DOM: descripción < ficha.
     expect(desc!.compareDocumentPosition(stub) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(stub.compareDocumentPosition(frame!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    // La delegación: demo y tech ya NO se pintan fuera (viven dentro de CaseStudy).
+    expect(document.querySelector(".project-frame")).toBeNull();
+    expect(document.querySelector(".project-tech")).toBeNull();
   });
 
-  it("sin caseStudy no se renderiza nada de la ficha", () => {
+  it("sin caseStudy la demo y las tecnologías se pintan fuera como siempre", () => {
     hook.mockReturnValue({
       status: "success",
       projects: [project],
@@ -178,5 +180,8 @@ describe("ProjectPage (ficha de caso de estudio)", () => {
     render(<ProjectPage slug="armeria" />);
     expect(screen.queryByTestId("case-study-stub")).toBeNull();
     expect(document.querySelector(".case-study")).toBeNull();
+    // Sin ficha, ProjectPage conserva la demo y las tech en su sitio.
+    expect(document.querySelector(".project-frame")).toBeTruthy();
+    expect(document.querySelector(".project-tech")).toBeTruthy();
   });
 });

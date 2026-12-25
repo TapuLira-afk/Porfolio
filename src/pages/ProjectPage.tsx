@@ -67,21 +67,24 @@ export default function ProjectPage({ slug }: { slug: string }) {
         <h1 className="project-title">{project.prettyName}</h1>
         <p className="project-desc">{description}</p>
 
-        {project.caseStudy && (
+        {project.caseStudy ? (
+          // Con ficha, la demo y las tecnologías viven DENTRO de CaseStudy.
           <Suspense fallback={null}>
             <CaseStudy markdown={project.caseStudy} project={project} />
           </Suspense>
+        ) : (
+          <>
+            {/* key por slug: al cambiar de ficha la demo arranca sin cargar. */}
+            <DemoFrame
+              key={slug}
+              prettyName={project.prettyName}
+              enlacePage={project.enlacePage}
+              desplegado={desplegado}
+            />
+
+            <TechSection project={project} />
+          </>
         )}
-
-        {/* key por slug: al cambiar de ficha la demo arranca sin cargar. */}
-        <DemoFrame
-          key={slug}
-          prettyName={project.prettyName}
-          enlacePage={project.enlacePage}
-          desplegado={desplegado}
-        />
-
-        <TechSection project={project} />
       </div>
     </section>
   );
