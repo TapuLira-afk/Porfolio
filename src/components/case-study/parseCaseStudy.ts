@@ -302,3 +302,12 @@ export function extractMermaid(sectionBody: string): { code: string | null; rest
   const rest = (sectionBody.slice(0, m.index) + sectionBody.slice(m.index + m[0].length)).trim();
   return { code, rest };
 }
+
+/** Extrae el primer fence ```isoplan de una sección; rest = body sin ese fence. */
+export function extractDiagram(sectionBody: string): { code: string | null; rest: string } {
+  const m = /```isoplan[^\n]*\n([\s\S]*?)```/.exec(sectionBody);
+  if (!m) return { code: null, rest: sectionBody };
+  const code = m[1].trim();
+  const rest = (sectionBody.slice(0, m.index) + sectionBody.slice(m.index + m[0].length)).trim();
+  return { code, rest };
+}

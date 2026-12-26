@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   buildApiSections,
+  extractDiagram,
   extractMermaid,
   parseEndpointEntries,
   parseEndpointSection,
@@ -362,5 +363,37 @@ describe("extractMermaid", () => {
 
   it("sin fence devuelve code null y el body intacto", () => {
     expect(extractMermaid("Solo prosa.")).toEqual({ code: null, rest: "Solo prosa." });
+  });
+});
+
+describe("extractDiagram", () => {
+  const body = [
+    "Prosa de arquitectura antes del diagrama.",
+    "",
+    "```isoplan",
+    '{ "zones": [], "nodes": [ { "id": "web", "label": "SPA", "kind": "web" } ], "edges": [] }',
+    "```",
+    "",
+    "Prosa después del diagrama.",
+  ].join("\n");
+
+  it("extrae el primer fence isoplan con su JSON intacto y deja la prosa", () => {
+    const { code, rest } = extractDiagram(body);
+    expect(code).not.toBeNull();
+    const parsed = JSON.parse(code!);
+    expect(parsed.nodes[0].id).toBe("web");
+    expect(rest).not.toContain("```isoplan");
+    expect(rest).toContain("Prosa de arquitectura antes del diagrama.");
+    expect(rest).toContain("Prosa después del diagrama.");
+  });
+
+  it("sin fence devuelve code null y el body intacto", () => {
+    expect(extractDiagram("Solo prosa.")).toEqual({ code: null, rest: "Solo prosa." });
+  });
+
+  it("un fence mermaid no se confunde con isoplan", () => {
+    const { code, rest } = extractDiagram("```mermaid\nflowchart TB\n```");
+    expect(code).toBeNull();
+    expect(rest).toBe("```mermaid\nflowchart TB\n```");
   });
 });
