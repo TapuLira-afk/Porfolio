@@ -1,29 +1,27 @@
-/* Ficha de caso de estudio: markdown renderizado con react-markdown + mermaid.
-   El rediseño parte el monolito: el wrapper pasa a ser solo layout (grid con
-   ritmo vertical) y cada bloque —hero, avisos, tech, tarjetas de API— es su
-   propio panel con el lenguaje de la ficha (--void, borde, sombra). */
+/* Fichas de caso de estudio — tipografía base del demo + overrides neón. */
 
 .case-study {
-  display: grid;
-  gap: 1.6rem;
   overflow-wrap: anywhere;
+  gap: 1.6rem;
+  display: grid;
+  /* minmax(0, 1fr): la columna nunca crece con el min-content de sus
+     hijas. Sin esto, el svg del isograma (min-width: 760 px del paquete
+     isoplan) ensancha la rejilla y .world lo recorta en móvil. */
+  grid-template-columns: minmax(0, 1fr);
 }
 
-/* La demo dentro de la ficha arranca pegada al ritmo del grid. */
 .case-study > .project-frame {
   margin-top: 0;
 }
-
-/* Tipografía del markdown */
 
 .case-study h1,
 .case-study h2,
 .case-study h3,
 .case-study h4 {
-  margin: 1.6rem 0 0.8rem;
   font-family: var(--font-pixel);
-  line-height: 1.15;
   text-transform: uppercase;
+  margin: 1.6rem 0 0.8rem;
+  line-height: 1.15;
 }
 
 .case-study h1,
@@ -32,8 +30,8 @@
 }
 
 .case-study h2 {
-  font-size: 1.6rem;
   text-shadow: 3px 3px 0 var(--space-deep);
+  font-size: 1.6rem;
 }
 
 .case-study h3 {
@@ -69,8 +67,8 @@
 
 .case-study a {
   color: var(--floor);
-  text-decoration: underline;
   text-underline-offset: 3px;
+  text-decoration: underline;
 }
 
 .case-study a:hover,
@@ -79,65 +77,55 @@
 }
 
 .case-study blockquote {
-  margin: 0 0 1rem;
-  padding: 0.4rem 1rem;
   border-left: 4px solid var(--lilac);
   color: var(--grey);
+  margin: 0 0 1rem;
+  padding: 0.4rem 1rem;
 }
 
 .case-study hr {
-  margin: 1.4rem 0;
   border: 0;
   border-top: 3px dashed var(--lilac);
+  margin: 1.4rem 0;
 }
 
-/* Código: inline en chip; bloques <pre> (incluido el fallback de mermaid) */
-
 .case-study code {
-  padding: 0.05rem 0.35rem;
-  background: rgb(255 255 255 / 12%);
   border: 1px solid var(--space);
   font-family: var(--font-pixel);
+  background: rgba(255, 255, 255, 0.12);
+  padding: 0.05rem 0.35rem;
   font-size: 0.9em;
 }
 
 .case-study pre {
+  background: var(--void);
+  border: 3px solid var(--space);
   margin: 0 0 1.2rem;
   padding: 1rem;
   overflow-x: auto;
-  background: var(--void);
-  border: 3px solid var(--space);
 }
 
 .case-study pre code {
-  padding: 0;
   background: none;
   border: 0;
+  padding: 0;
   font-size: 0.95rem;
 }
-
-.case-study__code {
-  font-family: var(--font-pixel);
-  font-size: 0.95rem;
-  line-height: 1.5;
-}
-
-/* Tablas GFM: bordes visibles y cabecera destacada */
 
 .case-study table {
-  display: block;
+  border-collapse: collapse;
   width: 100%;
   margin: 0 0 1.2rem;
-  overflow-x: auto;
-  border-collapse: collapse;
   font-size: 1rem;
+  display: block;
+  overflow-x: auto;
 }
 
 .case-study th,
 .case-study td {
-  padding: 0.45rem 0.7rem;
   border: 2px solid var(--lilac);
   text-align: left;
+  padding: 0.45rem 0.7rem;
 }
 
 .case-study th {
@@ -147,325 +135,299 @@
   text-transform: uppercase;
 }
 
-/* Callout de avisos: ámbar/dorado para resaltar sobre el resto de la ficha.
-   Borde grueso + fondo tintado + sombra dorada translúcida. */
+.case-study img {
+  max-width: 100%;
+  height: auto;
+}
 
+/* Avisos: banda dorada destacada, fuera de la rejilla de la ficha. */
 .case-study__avisos {
-  padding: 1rem 1.2rem;
-  background: rgb(244 196 106 / 7%);
   border: 4px solid var(--gold);
-  box-shadow: 6px 6px 0 rgb(244 196 106 / 25%);
+  background: rgba(244, 196, 106, 0.07);
+  padding: 1rem 1.2rem;
+  box-shadow: 6px 6px rgba(244, 196, 106, 0.25);
+  font-size: 1.1rem;
+  font-weight: 700;
 }
 
-.case-study__avisos h2 {
-  margin: 0 0 0.6rem;
-  color: var(--gold);
-  font-family: var(--font-pixel);
-  font-size: 1.2rem;
-  text-transform: uppercase;
-}
-
-.case-study__avisos h2::before {
-  content: "▲!";
-  margin-right: 0.5rem;
+.case-study__avisos * {
+  color: #0a0a0a;
 }
 
 .case-study__avisos > :last-child {
   margin-bottom: 0;
 }
 
-/* Diagramas mermaid centrados */
-
-.case-study__diagram {
-  display: flex;
-  justify-content: center;
+/* Estado de carga del diagrama (nunca el grafo en crudo). */
+.case-study__diagram-status {
+  color: var(--lilac);
+  font-family: var(--font-pixel);
   margin: 0 0 1.2rem;
-  overflow-x: auto;
+  font-size: 1rem;
 }
 
-.case-study__diagram svg {
+/* Contenedor del isograma isométrico. */
+.case-study__isoplan {
+  margin: 0 0 1.2rem;
+}
+
+.case-study__isoplan svg {
   max-width: 100%;
   height: auto;
 }
 
-.case-study__diagram-loading {
-  margin: 0 0 1.2rem;
-  color: var(--lilac);
-  font-family: var(--font-pixel);
+/* Secciones numeradas y pliegues: misma caja neón. */
+.case-study__section,
+details.fold {
+  background: #0a0a0a;
+  border: 3px solid #fff;
+  box-shadow: 6px 6px 0 #3a14c8;
+  margin: 1.5rem 0 !important;
+  line-height: 1.7;
+}
+
+.case-study__section h2 {
+  margin-top: 0;
+  color: #c9a6ff;
+  border-bottom: 3px dashed #5a2bff;
+  padding-bottom: 0.5rem;
+  display: flex;
+  gap: 0.6rem;
+}
+
+.case-study__section,
+.case-study__avisos {
   font-size: 1rem;
 }
 
-/* Placeholder de la demo: se carga bajo demanda con un click.
-   Mismo lenguaje que .project-screen: fondo --void, borde --space,
-   botón estilo pad (transición a pasos + sombra que se hunde). */
+/* Número de sección (01…08) en h2 y summaries. */
+.case-study__num {
+  font-family: var(--font-pixel);
+  color: var(--gold);
+  flex: 0 0 auto;
+}
 
-.project-demo-load {
-  display: inline-flex;
+/* Pliegues: summary como cabecera con +/−. */
+details > summary {
+  cursor: pointer;
+  background: #0a0a0a;
+  border: 3px solid #fff;
+  padding: 0.9rem 1.25rem;
+}
+
+details.fold {
+  margin: 1.5rem 0;
+}
+
+details.fold[open] {
+  background: #0a0a0a;
+  padding-bottom: 1rem;
+}
+
+details.fold > :not(summary) {
+  margin-inline: 1.25rem;
+}
+
+details.fold > summary {
+  list-style: none;
+  display: flex;
   align-items: center;
   gap: 0.6rem;
-  padding: 0.8rem 1.4rem;
+  background: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 1.25rem 1.5rem !important;
+  margin: 0;
+  text-transform: uppercase;
+}
+
+summary::-webkit-details-marker {
+  display: none;
+}
+
+details.fold > summary::after {
+  content: "+";
+  margin-left: auto;
+  background: #5a2bff;
+  color: #fff;
+  width: 2rem;
+  height: 2rem;
+  display: grid;
+  place-items: center;
+  box-shadow: 3px 3px 0 #fff;
+}
+
+details.fold[open] > summary::after {
+  content: "−";
+}
+
+details.fold[open] > summary {
+  border-bottom: 3px dashed #5a2bff !important;
+}
+
+.case-study__section h2,
+details.fold > summary {
+  font-family: var(--font-pixel) !important;
+  font-size: 1.4rem !important;
+  color: #c9a6ff !important;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* Tablas dentro de pliegues y .tw (scroll horizontal). */
+.tw {
+  overflow-x: auto;
+}
+
+details h3 {
+  font-family: var(--font-pixel);
+  color: #c9a6ff;
+  margin: 1.5rem 0 0.5rem;
+}
+
+details table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.95rem;
+}
+
+details th {
+  background: #5a2bff;
+  text-align: left;
+}
+
+details th,
+details td {
+  border: 2px solid #3a14c8;
+  padding: 0.45rem 0.6rem;
+  vertical-align: top;
+}
+
+details code {
+  white-space: nowrap;
+}
+
+details th,
+details td:nth-child(2) {
+  white-space: nowrap;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+/* Tecnologías dentro de la ficha. */
+.case-study .project-tech {
+  background: #0a0a0a !important;
+  border: 3px solid #fff !important;
+  outline: 0 !important;
+  box-shadow: 6px 6px 0 #3a14c8 !important;
+  padding: 1.25rem 1.5rem !important;
+}
+
+.project-tech::before,
+.project-tech::after {
+  content: none !important;
+}
+
+/* Resultados: tarjetas wins en rejilla. */
+.wins ul {
+  list-style: none;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.wins li {
+  border: 2px solid #c9a6ff;
+  border-top: 8px solid #1fb5ad;
+  padding: 0.75rem;
+}
+
+/* Placeholder de carga de la demo bajo demanda. */
+.demo-shot {
+  border: 2px dashed currentColor;
+  aspect-ratio: 16/7;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  padding: 1rem;
+  margin: 1rem 0;
+}
+
+.project-demo-load {
   background: var(--void);
   border: 3px solid var(--space);
   box-shadow: 4px 4px var(--space-deep);
   color: var(--ink);
   font-family: var(--font-pixel);
-  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
   text-transform: uppercase;
   cursor: pointer;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.8rem 1.4rem;
+  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
   transition:
     transform 0.1s steps(2),
     box-shadow 0.1s steps(2);
+  display: inline-flex;
 }
 
 .project-demo-load:is(:hover, :focus-visible) {
-  transform: translate(2px, 2px);
   box-shadow:
-    inset 2px 2px 0 rgb(255 255 255 / 20%),
+    inset 2px 2px 0 #fff3,
     2px 2px var(--space-deep);
+  transform: translate(2px, 2px);
 }
 
 .project-demo-load:active {
-  transform: translate(4px, 4px);
   box-shadow: none;
+  transform: translate(4px, 4px);
 }
 
-/* Hero: el primer visual de la ficha (demo o diagrama de arquitectura) es un
-   panel con el lenguaje de .project-frame: --void, borde blanco, sombra. */
-
-.case-study__hero {
-  margin: 0;
-  padding: 1rem;
-  background: var(--void);
-  border: 4px solid #fff;
-  box-shadow: 8px 8px 0 var(--space-deep);
+/* Enlaces de la ficha (demo / código) bajo la descripción. */
+.demo-links {
+  margin: 0.5rem 0 2rem;
 }
 
-.case-study__hero .case-study__diagram {
-  margin: 0;
-}
-
-.case-study__hero .case-study__diagram-loading {
-  margin: 0;
-}
-
-/* Sección de APIs: ritmo propio entre el h2 y las tarjetas. */
-
-.case-study__apis {
-  display: grid;
-  gap: 1.4rem;
-}
-
-.case-study__apis > h2,
-.case-study__section > h2 {
-  margin-top: 0;
-}
-
-/* Tarjeta de una API: borde y sombra del color de la API (--api-color lo
-   inyecta ApiCard.tsx ciclando por la paleta del sitio). */
-
-.api-card {
-  padding: 1.1rem 1.3rem 1.3rem;
-  background: var(--void);
-  border: 3px solid var(--api-color);
-  box-shadow: 6px 6px 0 color-mix(in srgb, var(--api-color) 28%, transparent);
-}
-
-.api-card__head {
+.demo-links {
   display: flex;
+  gap: 1rem;
   flex-wrap: wrap;
-  align-items: baseline;
-  justify-content: space-between;
-  gap: 0.6rem 1rem;
-  margin-bottom: 1rem;
 }
 
-.api-card h3 {
-  margin: 0;
-  color: var(--api-color);
-}
-
-.api-card__badges {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.4rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.api-card__badges li {
-  padding: 0.1rem 0.5rem;
-  border: 2px solid rgb(255 255 255 / 35%);
-  color: var(--grey);
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-}
-
-/* Dos columnas: rol a la izquierda, endpoints a la derecha. En pantallas
-   estrechas colapsan a una. */
-
-.api-card__cols {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 1.2rem;
-}
-
-@media (max-width: 719px) {
-  .api-card__cols {
-    grid-template-columns: 1fr;
-  }
-}
-
-.api-card__rol {
-  font-size: 1.05rem;
-}
-
-.api-card__rol > :last-child {
-  margin-bottom: 0;
-}
-
-.api-card__endpoints {
-  display: grid;
-  align-content: start;
-  gap: 0.35rem;
-}
-
-.api-card__resource {
-  margin: 0.7rem 0 0.25rem;
-  color: var(--api-color);
-  font-size: 0.95rem;
-}
-
-.api-card__resource:first-child {
-  margin-top: 0;
-}
-
-/* Endpoint: chips de verbo + ruta + descripción breve. */
-
-.api-endpoint {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.3rem 0.5rem;
-}
-
-.api-endpoint code {
-  border-color: color-mix(in srgb, var(--api-color) 45%, transparent);
-}
-
-.api-endpoint__desc {
-  color: var(--grey);
-  font-size: 0.95rem;
-}
-
-/* Chips de método HTTP, coloreados por verbo sobre el lenguaje del sitio. */
-
-.api-method {
-  padding: 0.05rem 0.45rem;
-  border: 2px solid currentColor;
-  font-family: var(--font-pixel);
-  font-size: 0.75rem;
-  line-height: 1.4;
-}
-
-.api-method--get {
-  color: var(--juice);
-}
-
-.api-method--post {
-  color: var(--gold);
-}
-
-.api-method--put {
-  color: var(--floor);
-}
-
-.api-method--delete {
-  color: var(--hp);
-}
-
-.api-method--other {
-  color: var(--grey);
-}
-
-/* Servicios de apoyo: chips compactos con punto de color cíclico. */
-
-.api-support {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.6rem 1.2rem;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.api-support li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  font-size: 1.05rem;
-}
-
-.api-dot {
-  width: 0.8rem;
-  height: 0.8rem;
-  flex: none;
-  background: var(--api-dot);
-  border: 2px solid rgb(0 0 0 / 45%);
-}
-
-.api-support__meta {
-  color: var(--grey);
-  font-size: 0.9rem;
-}
-
-/* prosa final de la sección de APIs (p. ej. enlaces a la documentación). */
-
-.case-study__apis-tail {
-  font-size: 1.05rem;
-}
-
-.case-study__apis-tail > :last-child {
-  margin-bottom: 0;
-}
-
-/* Bloques del resto, numerados 01/02…: el número es grande y sutil junto al
-   h2, sin competir con el texto. */
-
-.case-study__section h2 {
-  display: flex;
-  align-items: baseline;
-  gap: 0.7rem;
-}
-
-.case-study__num {
-  color: rgb(255 255 255 / 32%);
-  font-size: 2.2rem;
-  line-height: 1;
-  text-shadow: none;
-}
-
-/* Reveal sutil al scroll, solo CSS: timeline view() donde el navegador la
-   soporta y nunca si el usuario pide movimiento reducido. Sin JS. */
-
+/* Revelado al hacer scroll (progressive enhancement). */
 @keyframes cs-reveal {
-  from {
+  0% {
     opacity: 0;
-    translate: 0 1.4rem;
+    translate: 0px 1.4rem;
   }
-  to {
+  100% {
     opacity: 1;
-    translate: 0 0;
+    translate: 0px;
   }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
     .case-study__apis,
-    .case-study__section {
-      animation: cs-reveal linear both;
+    .case-study__section,
+    details.fold {
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-delay: 0s;
+      animation-iteration-count: 1;
+      animation-direction: normal;
+      animation-fill-mode: both;
+      animation-play-state: running;
+      animation-name: cs-reveal;
       animation-timeline: view();
-      animation-range: entry 0% entry 55%;
+      animation-range: entry entry 55%;
     }
+  }
+}
+
+@media (max-width: 600px) {
+  .wins ul {
+    grid-template-columns: 1fr;
   }
 }
