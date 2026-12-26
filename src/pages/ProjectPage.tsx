@@ -4,6 +4,7 @@ import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
 import DemoFrame from "../components/project/DemoFrame";
 import TechSection from "../components/project/TechSection";
+import DemoLinks from "../components/project/DemoLinks";
 
 // La ficha solo se descarga (chunk diferido) si el proyecto trae caseStudy.
 const CaseStudy = lazy(() => import("../components/case-study/CaseStudy"));
@@ -83,6 +84,8 @@ export default function ProjectPage({ slug }: { slug: string }) {
             />
 
             <TechSection project={project} />
+
+            <DemoLinks project={project} />
           </>
         )}
       </div>
