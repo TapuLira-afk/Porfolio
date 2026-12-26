@@ -1,7 +1,9 @@
 // Proyectos reales: repos con el topic "proyecto" (los genera update-projects.yml).
+// Se muestran como carrusel de consola (ver ProjectCarousel); CharacterCard
+// sigue vivo para la sección de ejercicios.
 import { useLanguage } from "../../i18n/LanguageContext";
 import { useProjects } from "../../hooks/useProjects";
-import CharacterCard from "../ui/CharacterCard";
+import ProjectCarousel from "../project/ProjectCarousel";
 
 export default function Projects() {
   const { t } = useLanguage();
@@ -31,11 +33,7 @@ export default function Projects() {
     <section id="proyectos" className="scene">
       <div className="shell">
         <h2 className="scene-title">{`{ ${t.projects.title} }`}</h2>
-        <div className="cards">
-          {state.projects.map((p) => (
-            <CharacterCard key={p.name} project={p} />
-          ))}
-        </div>
+        {state.projects.length > 0 && <ProjectCarousel projects={state.projects} />}
       </div>
     </section>
   );

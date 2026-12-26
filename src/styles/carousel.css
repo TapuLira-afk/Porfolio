@@ -1,0 +1,363 @@
+/* Expositor 3D de cartuchos: escenario three.js con flechas superpuestas,
+   pista y panel de detalle con borde pixel (tokens de style-reference/
+   demo.html: borde 4px blanco + sombra 7px 7px). Lista de respaldo cuando
+   no hay WebGL. */
+
+.pcar {
+  position: relative;
+}
+
+/* --- escenario ---------------------------------------------------------- */
+
+.pcar-stage {
+  position: relative;
+  height: clamp(300px, 48svh, 460px);
+  overflow: hidden;
+  /* Sin caja propia: el canvas es transparente y los cartuchos flotan
+     sobre el fondo del sitio. */
+  outline-offset: 4px;
+}
+
+.pcar-stage:focus-visible {
+  outline: 3px solid var(--gold);
+}
+
+.pcar-stage canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* pan-y: el scroll vertical de la página pasa por encima; el arrastre
+     horizontal lo gestiona el carrusel. */
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.pcar-stage canvas.grabbing {
+  cursor: grabbing;
+}
+
+/* --- flechas superpuestas ------------------------------------------------ */
+
+.pcar-arrow {
+  position: absolute;
+  top: 50%;
+  translate: 0 -50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  padding: 0;
+  /* Lenguaje de botón del portfolio (pad-btn): redondo, borde void,
+     bisel pixel, sombra dura y hundimiento al pasar/pulsar. */
+  background: var(--space-deep);
+  border: 3px solid var(--void);
+  border-radius: 50%;
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040,
+    4px 4px var(--void);
+  cursor: pointer;
+  transition:
+    transform 0.1s steps(2),
+    box-shadow 0.1s steps(2);
+}
+
+.pcar-arrow img {
+  image-rendering: pixelated;
+}
+
+.pcar-arrow--prev {
+  left: 8px;
+}
+
+.pcar-arrow--next {
+  right: 8px;
+}
+
+/* La misma animación que el resto de botones del portfolio (pad-btn):
+   hover/focus hunde 2px; press hunde 4px sin sombra exterior; steps(2). */
+.pcar-arrow:is(:hover, :focus-visible) {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040,
+    2px 2px var(--void);
+}
+
+.pcar-arrow:active {
+  transform: translate(4px, 4px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040;
+}
+
+.pcar-arrow:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* Cruces decorativas de la hoja gamepad (solo ambientación). */
+.pcar-decor {
+  position: absolute;
+  z-index: 1;
+  opacity: 0.22;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.pcar-decor--l {
+  left: 14px;
+  top: 12px;
+}
+
+.pcar-decor--r {
+  right: 14px;
+  bottom: 12px;
+}
+
+/* --- pista --------------------------------------------------------------- */
+
+.pcar-hint {
+  margin: 0.55rem 0 0;
+  font-family: var(--font-hand);
+  font-size: 0.95rem;
+  color: var(--grey);
+  text-align: center;
+}
+
+/* --- panel de detalle (borde pixel de demo.html) -------------------------- */
+
+.pcar-detail {
+  margin-top: 1.1rem;
+  display: flex;
+  justify-content: center;
+}
+
+.pcar-detail-box {
+  /* Mismo ancho que el escenario de arriba (lo pidió el usuario). */
+  width: 100%;
+  padding: 1rem 1.25rem 1.15rem;
+  background: #1b1238;
+  border: 4px solid #fff;
+  box-shadow: 7px 7px var(--space-deep);
+}
+
+/* Crossfade del panel (lo aplica ProjectCarousel): el contenido saliente
+   recibe pcar-out y se desvanece; el montado nuevo (key=shown) entra con
+   pcar-in. Easing suave sin rebote. */
+.pcar-detail-content.pcar-out {
+  opacity: 0;
+  transform: translateY(-8px);
+  transition:
+    opacity 0.16s ease-in,
+    transform 0.16s ease-in;
+}
+
+.pcar-detail-content.pcar-in {
+  animation: pcar-in 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes pcar-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+.pcar-detail-head {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  margin-bottom: 0.4rem;
+}
+
+.pcar-detail-lvl {
+  font-family: var(--font-pixel);
+  color: var(--gold);
+  letter-spacing: 1px;
+}
+
+/* Medidor de nivel: 10 bloques pixel; los encendidos llevan el acento del
+   proyecto (inline style desde el componente). */
+.pcar-meter {
+  display: flex;
+  gap: 3px;
+}
+
+.pcar-meter i {
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  background: #2c2063;
+}
+
+.pcar-dot {
+  margin-left: auto;
+  image-rendering: pixelated;
+}
+
+.pcar-detail-name {
+  margin: 0 0 0.4rem;
+  font-family: var(--font-pixel);
+  font-size: 1.3rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #fff;
+}
+
+.pcar-detail-desc {
+  margin: 0 0 0.8rem;
+  font-family: var(--font-hand);
+  color: var(--grey);
+}
+
+.pcar-detail-tech {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.5rem;
+  margin-bottom: 0.9rem;
+}
+
+.pcar-detail-tech span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 2px 9px;
+  border: 2px solid #fff;
+  background: #2c2063;
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  letter-spacing: 0.5px;
+}
+
+.pcar-detail-tech .tech-logo {
+  width: 16px;
+  height: 16px;
+}
+
+/* Fila de botón al modo del resto del portfolio (.char-go): símbolo de
+   mando + etiqueta en mayúsculas, sin caja CTA. */
+.pcar-go {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding-top: 0.7rem;
+  border-top: 2px dashed #4b3a86;
+  color: var(--floor);
+  text-decoration: none;
+  font-size: 1.05rem;
+  font-family: var(--font-pixel);
+  text-transform: uppercase;
+}
+
+.pcar-go:hover,
+.pcar-go:focus-visible {
+  color: var(--ink);
+}
+
+/* El botón de mando del "ver" reacciona igual que en project-code:
+   se hunde al pasar el puntero y al pulsar. */
+.pcar-go:is(:hover, :focus-visible) .pad-btn {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040,
+    2px 2px var(--void);
+}
+
+.pcar-go:active .pad-btn {
+  transform: translate(4px, 4px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040;
+}
+
+.pcar-go:focus-visible {
+  outline: 3px solid var(--gold);
+  outline-offset: 2px;
+}
+
+/* --- lista para lectores de pantalla + fallback sin WebGL ---------------- */
+
+.pcar-srlist {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.pcar-fallback {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 1rem;
+  list-style: none;
+}
+
+.pcar-fallback a {
+  display: block;
+  padding: 0.6rem 1rem;
+  background: #1b1238;
+  border: 3px solid rgb(201 166 255 / 40%);
+  color: var(--ink);
+  font-family: var(--font-pixel);
+  text-decoration: none;
+}
+
+.pcar-fallback a[aria-current="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
+}
+
+/* --- reduced motion ------------------------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .pcar-arrow {
+    transition: none;
+  }
+
+  .pcar-detail-content.pcar-in {
+    animation: none;
+  }
+
+  .pcar-detail-content.pcar-out {
+    transition: none;
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* --- móvil ----------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  /* El prototipo dejaba el escenario a ~55% del viewport en móvil; con
+     menos altura el cartucho quedaba apretado contra los bordes. */
+  .pcar-stage {
+    height: clamp(320px, 55svh, 470px);
+  }
+
+  .pcar-arrow {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pcar-decor {
+    display: none;
+  }
+
+  .pcar-hint {
+    font-size: 0.85rem;
+  }
+}

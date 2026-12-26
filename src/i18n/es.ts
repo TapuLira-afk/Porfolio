@@ -44,6 +44,12 @@ const es = {
   projects: {
     title: "proyectos",
     go: "ver",
+    carousel: {
+      prev: "Anterior",
+      next: "Siguiente",
+      hint: "← → o las flechas · arrastra · rueda",
+    },
+    levelMeter: (lvl: number) => `Nivel ${lvl} de 10`,
     desc: {
       // TASKQUEST: "Gestor de tareas gamificado con niveles y rachas diarias.",
       // "TIENDA PIXEL": "E-commerce de stickers con carrito, pedidos y panel de administración.",

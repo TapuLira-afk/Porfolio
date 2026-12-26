@@ -42,6 +42,12 @@ const en: Dict = {
   projects: {
     title: "projects",
     go: "view",
+    carousel: {
+      prev: "Previous",
+      next: "Next",
+      hint: "← → or the arrows · drag · scroll",
+    },
+    levelMeter: (lvl: number) => `Level ${lvl} of 10`,
     desc: {
       // TASKQUEST: "Gamified task manager with levels and daily streaks.",
       // "TIENDA PIXEL": "Sticker e-commerce with cart, orders and an admin panel.",
