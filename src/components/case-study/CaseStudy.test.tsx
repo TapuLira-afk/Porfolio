@@ -1,277 +1,214 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
-import mermaid from "mermaid";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import CaseStudy from "./CaseStudy";
 import type { Project } from "../../types/projects";
+import { LanguageProvider } from "../../i18n/LanguageContext";
+import en from "../../i18n/en";
 
-vi.mock("mermaid", () => ({
-  default: { initialize: vi.fn(), render: vi.fn() },
+vi.mock("isoplan", () => ({
+  IsoPlan: (props: { graph: unknown }) => {
+    // Stub: expone el grafo recibido como texto para poder assertarlo.
+    return <div data-testid="isoplan">{JSON.stringify(props.graph)}</div>;
+  },
+  DEFAULT_LABELS: { user: "who uses it", external: "external services", repo: "code and delivery" },
 }));
 
-import CaseStudy from "./CaseStudy";
+const project: Project = {
+  slug: "demo",
+  level: 1,
+  prettyName: "Demo",
+  name: "demo",
+  description: "Resumen corto.",
+  lenguajes: ["TypeScript"],
+  enlaceDemo: "https://github.com/TapuLira-afk/demo",
+  enlacePage: "https://demo.example.com",
+  desplegado: true,
+  imgUserUrl: "https://example.com/demo.png",
+  nameUserUrl: "https://github.com/TapuLira-afk",
+  tecnologias: [{ nombre: "Angular", svgPath: "M0 0h24v24H0z", hex: "#dd0031" }],
+  caseStudy: `# Demo
+Intro.
 
-const mockedRender = vi.mocked(mermaid.render);
+## Avisos
+> Aviso de prueba.
 
-const fakeSvg = {
-  svg: '<svg data-testid="diagrama-mermaid"><g></g></svg>',
-} as unknown as Awaited<ReturnType<typeof mermaid.render>>;
+## Reto y rol
+El reto.
 
-function makeProject(overrides: Partial<Project> = {}): Project {
-  return {
-    name: "Demo",
-    slug: "demo",
-    level: 1,
-    prettyName: "Demo Project",
-    description: null,
-    lenguajes: ["TypeScript"],
-    enlaceDemo: "",
-    enlacePage: "",
-    imgUserUrl: "",
-    nameUserUrl: "",
-    ...overrides,
-  };
+## Stack
+- Uno
+
+## Arquitectura
+La prosa.
+
+\`\`\`isoplan
+{ "nodes": [ { "id": "a", "label": "A" } ] }
+\`\`\`
+
+Más prosa.
+
+## Endpoints
+
+**\`tickets-service\` (REST):**
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| \`GET\` | \`/api/tickets\` | Lista tickets |
+
+Documentación Swagger.
+
+## Despliegue
+Docker Compose.
+
+## Resultados
+- Éxito uno
+
+## Limitaciones y siguientes pasos
+Limitación final.
+`,
+};
+
+function renderCaseStudy(override: Partial<Project> = {}) {
+  const merged = { ...project, ...override };
+  return render(
+    <LanguageProvider>
+      <CaseStudy markdown={merged.caseStudy ?? ""} project={merged} />
+    </LanguageProvider>,
+  );
 }
 
-/** Fixture completa al estilo tdsgt: avisos + arquitectura con mermaid + APIs + resto. */
-const mdCompleta = [
-  "# T",
-  "",
-  "## Avisos",
-  "",
-  "- Aviso importante.",
-  "",
-  "## Arquitectura",
-  "",
-  "Prosa de arquitectura.",
-  "",
-  "```mermaid",
-  "graph TD;",
-  "  A-->B;",
-  "```",
-  "",
-  "## Servicios",
-  "",
-  "| Servicio | Puerto | Rol |",
-  "| --- | --- | --- |",
-  "| `api-core` | 8081 | Núcleo REST |",
-  "| `kafka` | 9092 | Mensajería |",
-  "",
-  "## Endpoints",
-  "",
-  "**`api-core` (REST):**",
-  "",
-  "| Método | Ruta | Descripción |",
-  "| --- | --- | --- |",
-  "| `GET` | `/api/x` | Algo |",
-  "",
-  "Docs finales.",
-  "",
-  "## Reto",
-  "",
-  "El reto.",
-  "",
-  "## Resultados",
-  "",
-  "Los resultados.",
-].join("\n");
+afterEach(cleanup);
 
-beforeEach(() => {
-  mockedRender.mockReset();
-});
-afterEach(() => cleanup());
-
-describe("CaseStudy", () => {
-  it("quita el H1 inicial y el preámbulo (la descripción ya la pinta la ficha)", () => {
-    render(
-      <CaseStudy
-        markdown={
-          "# Caso de estudio\n\nPárrafo introductorio.\n\n## Cuerpo\n\nContenido del cuerpo."
-        }
-        project={makeProject()}
-      />,
+describe("CaseStudy (fichas de estudio)", () => {
+  it("renderiza la ficha completa en el orden del demo, numerada 01–08", () => {
+    const { container } = renderCaseStudy();
+    const secs = [...container.querySelectorAll(".case-study__num")].map((el) =>
+      (el.parentElement?.textContent ?? "").replace(/\s+/g, ""),
     );
-    expect(screen.queryByRole("heading", { level: 1 })).toBeNull();
-    expect(screen.queryByText("Párrafo introductorio.")).toBeNull();
-    expect(screen.getByText("Contenido del cuerpo.")).toBeTruthy();
+    expect(secs).toEqual([
+      "01Tecnologías",
+      "02APIsyendpoints",
+      "03Retoyrol",
+      "04Stack",
+      "05Arquitectura",
+      "06Despliegue",
+      "07Resultados",
+      "08Limitacionesysiguientespasos",
+    ]);
   });
 
-  it("renderiza tablas GFM y el callout de avisos con su título i18n", () => {
-    const md = [
-      "# Título",
-      "",
-      "## Stack",
-      "",
-      "| Columna | Valor |",
-      "| --- | --- |",
-      "| a | 1 |",
-      "",
-      "## Avisos",
-      "",
-      "- Aviso importante.",
-    ].join("\n");
-    render(<CaseStudy markdown={md} project={makeProject()} />);
-    expect(document.querySelector("table")).toBeTruthy();
-    const aside = document.querySelector(".case-study__avisos");
-    expect(aside).toBeTruthy();
-    expect(aside?.querySelector("h2")?.textContent).toBe("avisos");
-    expect(aside?.textContent).toContain("Aviso importante.");
+  it("coloca los avisos como aside destacado antes de la primera sección", () => {
+    const { container } = renderCaseStudy();
+    const aside = container.querySelector(".case-study__avisos");
+    expect(aside).not.toBeNull();
+    expect(aside?.textContent).toContain("Aviso de prueba");
+    const firstHeading = container.querySelector("h2");
+    expect(firstHeading).not.toBeNull();
+    expect(
+      (aside?.compareDocumentPosition(firstHeading as Node) ?? 0) &
+        Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy();
   });
 
-  it("ordena el layout: hero → avisos → tech → apis → resto numerado", async () => {
-    mockedRender.mockResolvedValue(fakeSvg);
-    render(<CaseStudy markdown={mdCompleta} project={makeProject()} />);
-
-    const root = document.querySelector(".case-study");
-    expect(root?.tagName).toBe("DIV");
-    const clases = [...(root?.children ?? [])].map((el) => el.className);
-    const iHero = clases.findIndex((c) => c.includes("case-study__hero"));
-    const iAvisos = clases.findIndex((c) => c.includes("case-study__avisos"));
-    const iTech = clases.findIndex((c) => c.includes("project-tech"));
-    const iApis = clases.findIndex((c) => c.includes("case-study__apis"));
-    expect(iHero).toBeGreaterThanOrEqual(0);
-    expect(iAvisos).toBeGreaterThan(iHero);
-    expect(iTech).toBeGreaterThan(iAvisos);
-    expect(iApis).toBeGreaterThan(iTech);
-    // Después de las APIs solo van las secciones del resto.
-    expect(clases.slice(iApis + 1).every((c) => c.includes("case-study__section"))).toBe(true);
-    // Arquitectura (solo su prosa), Reto y Resultados, numerados.
-    const nums = [...document.querySelectorAll(".case-study__num")].map((n) => n.textContent);
-    expect(nums).toEqual(["01", "02", "03"]);
-    const titulos = [...document.querySelectorAll(".case-study__section h2")].map(
-      (h) => h.textContent,
-    );
-    expect(titulos.some((t) => t?.includes("Arquitectura"))).toBe(true);
-    expect(titulos.some((t) => t?.includes("Reto"))).toBe(true);
-    expect(titulos.some((t) => t?.includes("Resultados"))).toBe(true);
-    // El diagrama vive en el hero.
-    await waitFor(() => expect(document.querySelector(".case-study__diagram")).toBeTruthy());
+  it("numera la sección de tecnologías como 01 con sus logos", () => {
+    const { container } = renderCaseStudy();
+    const tech = container.querySelector(".project-tech");
+    expect(tech).not.toBeNull();
+    expect(tech?.querySelector(".case-study__num")?.textContent).toBe("01");
+    expect(tech?.querySelectorAll(".tech-logo").length).toBeGreaterThan(0);
   });
 
-  it("con demo desplegada el hero es la demo y no hay hero de diagrama", () => {
-    const md = ["# T", "", "## Reto", "", "El reto."].join("\n");
-    render(
-      <CaseStudy
-        markdown={md}
-        project={makeProject({ desplegado: true, enlacePage: "https://example.com" })}
-      />,
-    );
-    expect(document.querySelector("figure.project-frame")).toBeTruthy();
-    expect(document.querySelector("figure.case-study__hero")).toBeNull();
-    expect(screen.getByRole("button", { name: "cargar vista previa" })).toBeTruthy();
+  it("renderiza APIs, Stack y Despliegue como pliegues (details.fold)", () => {
+    const { container } = renderCaseStudy();
+    const folds = [...container.querySelectorAll("details.fold")];
+    expect(folds.length).toBe(3);
+    expect(folds[0].querySelector("summary")?.textContent).toContain("02");
+    expect(folds[0].querySelectorAll(".tw").length).toBe(1);
+    expect(folds[1].querySelector("summary")?.textContent).toContain("04");
+    expect(folds[2].querySelector("summary")?.textContent).toContain("06");
+    fireEvent.click(folds[0].querySelector("summary") as Element);
+    expect((folds[0] as HTMLDetailsElement).open).toBe(true);
   });
 
-  it("sin demo el hero es el diagrama de arquitectura con su aria-label i18n", async () => {
-    mockedRender.mockResolvedValue(fakeSvg);
-    const md = ["# T", "", "## Arquitectura", "", "```mermaid", "graph TD;", "```"].join("\n");
-    render(<CaseStudy markdown={md} project={makeProject({ desplegado: false })} />);
-    const hero = document.querySelector("figure.case-study__hero");
-    expect(hero).toBeTruthy();
-    expect(hero?.getAttribute("aria-label")).toBe("diagrama de arquitectura");
-    await waitFor(() => expect(document.querySelector(".case-study__diagram")).toBeTruthy());
-    expect(mockedRender).toHaveBeenCalledTimes(1);
-    // La sección quedaba vacía tras extraer el mermaid: no ensucia el resto.
-    expect(document.querySelector(".case-study__section")).toBeNull();
+  it("pinta el isograma dentro de la sección de arquitectura con su grafo", async () => {
+    renderCaseStudy();
+    const iso = await screen.findByTestId("isoplan");
+    expect(iso.textContent).toContain('"nodes"');
+    expect(screen.getByText("La prosa.")).not.toBeNull();
+    expect(screen.getByText("Más prosa.")).not.toBeNull();
   });
 
-  it("sin demo ni mermaid no se pinta hero", () => {
-    render(
-      <CaseStudy
-        markdown={"# T\n\n## Reto\n\nEl reto."}
-        project={makeProject({ desplegado: true })}
-      />,
-    );
-    expect(document.querySelector("figure")).toBeNull();
-  });
-
-  it("sin tabla de servicios degrada: las secciones siguen en el resto como markdown", () => {
-    const md = [
-      "# T",
-      "",
-      "## Servicios",
-      "",
-      "Servicios en prosa.",
-      "",
-      "## Endpoints",
-      "",
-      "| Método | Ruta | Descripción |",
-      "| --- | --- | --- |",
-      "| `GET` | `/a` | Algo |",
-      "",
-      "## Reto",
-      "",
-      "El reto.",
-    ].join("\n");
-    render(<CaseStudy markdown={md} project={makeProject()} />);
-    expect(document.querySelector("section.case-study__apis")).toBeNull();
-    const titulos = [...document.querySelectorAll(".case-study__section h2")].map(
-      (h) => h.textContent,
-    );
-    expect(titulos).toEqual(["01Servicios", "02Endpoints", "03Reto"]);
-    // La tabla de endpoints sigue visible como tabla normal.
-    expect(document.querySelector("table")).toBeTruthy();
-  });
-
-  it("renderiza una tarjeta por API con chips de apoyo y la cola documentada", () => {
-    const md = [
-      "# T",
-      "",
-      "## Servicios",
-      "",
-      "| Servicio | Puerto | Rol |",
-      "| --- | --- | --- |",
-      "| `api-core` | 8081 | Núcleo REST |",
-      "| `kafka` | 9092 | Mensajería |",
-      "",
-      "## Endpoints",
-      "",
-      "**`api-core` (REST):**",
-      "",
-      "| Método | Ruta | Descripción |",
-      "| --- | --- | --- |",
-      "| `GET` | `/api/x` | Algo |",
-      "| `POST` | `/api/x` | Crear |",
-      "",
-      "Docs finales.",
-    ].join("\n");
-    render(<CaseStudy markdown={md} project={makeProject()} />);
-    const apis = document.querySelector("section.case-study__apis");
-    expect(apis).toBeTruthy();
-    expect(apis?.querySelector("h2")?.textContent).toBe("apis");
-    const cards = [...(apis?.querySelectorAll("article.api-card") ?? [])];
-    expect(cards.length).toBe(1);
-    expect(cards[0].getAttribute("data-api")).toBe("api-core");
-    expect(cards[0].querySelector(".api-card__badges li")?.textContent).toBe("8081");
-    expect(cards[0].querySelector(".api-card__rol")?.textContent).toContain("Núcleo REST");
-    expect(cards[0].querySelector(".api-method--get")).toBeTruthy();
-    expect(cards[0].querySelector(".api-method--post")).toBeTruthy();
-    // kafka, sin endpoints casados, va como chip de apoyo.
-    const apoyo = [...(apis?.querySelectorAll(".api-support li") ?? [])].map(
-      (li) => li.textContent,
-    );
-    expect(apoyo.join("|")).toContain("kafka");
-    // El párrafo final de la sección Endpoints queda bajo las tarjetas.
-    expect(apis?.textContent).toContain("Docs finales.");
-    // Servicios/Endpoints consumidos: el resto queda vacío.
-    expect(document.querySelector(".case-study__section")).toBeNull();
-  });
-
-  it("si mermaid.render falla, el hero degrada mostrando el código fuente", async () => {
-    mockedRender.mockRejectedValue(new Error("boom"));
-    const md = [
-      "# T",
-      "",
-      "## Arquitectura",
-      "",
-      "```mermaid",
-      "graph TD;",
-      "  A-->B;",
-      "```",
-    ].join("\n");
-    render(<CaseStudy markdown={md} project={makeProject()} />);
-    await waitFor(() => {
-      const pre = document.querySelector("figure.case-study__hero pre.case-study__code");
-      expect(pre).toBeTruthy();
-      expect(pre?.textContent).toContain("graph TD;");
-      expect(pre?.textContent).toContain("A-->B;");
+  it("degrada la arquitectura a prosa cuando no hay bloque isoplan", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: project.caseStudy?.replace(/```isoplan[\s\S]*?```\n/, ""),
     });
+    expect(container.querySelector('[data-testid="isoplan"]')).toBeNull();
+    expect(screen.getByText("La prosa.")).not.toBeNull();
+  });
+
+  it("elimina el diagrama del resto numerado aunque no haya arquitectura", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: `# Demo
+
+## Arquitectura
+\`\`\`isoplan
+{ "nodes": [] }
+\`\`\`
+
+## Endpoints
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| \`GET\` | \`/api/x\` | X |
+`,
+    });
+    expect(container.textContent).not.toContain("nodes");
+  });
+
+  it("no renderiza mermaid: el código se retira del flujo", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: project.caseStudy?.replace(
+        "## Arquitectura\nLa prosa.",
+        "## Arquitectura\n```mermaid\nflowchart TD\nA-->B\n```\nLa prosa.",
+      ),
+    });
+    expect(container.querySelector(".case-study__mermaid")).toBeNull();
+    expect(container.textContent).not.toContain("flowchart TD");
+    expect(screen.getByText("La prosa.")).not.toBeNull();
+  });
+
+  it("renderiza los resultados como tarjetas wins y las limitaciones como markdown", () => {
+    const { container } = renderCaseStudy();
+    const wins = container.querySelector("section.wins");
+    expect(wins).not.toBeNull();
+    expect(within(wins as HTMLElement).getByText("Éxito uno")).not.toBeNull();
+    expect(screen.getByText("Limitación final.")).not.toBeNull();
+  });
+
+  it("no muestra el pliegue de APIs cuando la ficha no trae tabla de endpoints", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: `# Demo
+
+## Reto y rol
+El reto.
+
+## Stack
+- Uno
+`,
+    });
+    const nums = [...container.querySelectorAll(".case-study__num")].map((el) => el.textContent);
+    expect(nums).not.toContain("02");
+    expect(nums).toContain("03");
+  });
+
+  it("muestra la demo como hero con botón de carga y los enlaces del proyecto", () => {
+    const { container } = renderCaseStudy();
+    const frame = container.querySelector(".project-frame");
+    expect(frame).not.toBeNull();
+    expect(frame?.querySelector(".project-demo-load")?.textContent).toBe(en.detail.loadDemo);
+    const links = container.querySelector(".demo-links");
+    expect(links).not.toBeNull();
+    expect(links?.querySelectorAll("a").length).toBe(2);
+    expect(links?.textContent).toContain(en.detail.code);
   });
 });
