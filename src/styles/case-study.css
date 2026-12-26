@@ -140,10 +140,12 @@
   height: auto;
 }
 
-/* Avisos: banda dorada destacada, fuera de la rejilla de la ficha. */
+/* Avisos: banda dorada destacada, fuera de la rejilla de la ficha.
+   Fondo dorado SÓLIDO: con el tinte al 7 % el texto negro caía a 3.19:1
+   sobre el morado de página (AA exige 4.5). Dorado + negro = 12.2:1. */
 .case-study__avisos {
   border: 4px solid var(--gold);
-  background: rgba(244, 196, 106, 0.07);
+  background: var(--gold);
   padding: 1rem 1.2rem;
   box-shadow: 6px 6px rgba(244, 196, 106, 0.25);
   font-size: 1.1rem;
@@ -169,6 +171,22 @@
 /* Contenedor del isograma isométrico. */
 .case-study__isoplan {
   margin: 0 0 1.2rem;
+}
+
+/* El paquete trae --iso-muted: #6b7280 (4.09:1 sobre #070b0c, falla AA a
+   11–12 px). Sus defaults viven en .isoplan y su CSS se inyecta tras el
+   nuestro (import dinámico), así que hace falta más especificidad:
+   .isoplan.case-study__isoplan (0,2,0). Jerarquía conservada. */
+.isoplan.case-study__isoplan {
+  --iso-muted: #9ca3af;
+  --iso-dim: #cdd2d9;
+}
+
+/* El botón de pantalla completa del paquete mide 148×18 px (padding: 0):
+   incómodo al tacto. Se le da área generosa sin cambiar su estética. */
+.isoplan.case-study__isoplan .iso-toggle {
+  padding: 10px 12px;
+  min-height: 44px;
 }
 
 .case-study__isoplan svg {
