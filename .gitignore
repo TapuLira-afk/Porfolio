@@ -13,6 +13,9 @@ dist
 .cursor
 .aider*
 
+# Documentación local de trabajo (referencias de estilo, planes de agentes)
+docs/
+
 # Tests y cobertura
 coverage
 
