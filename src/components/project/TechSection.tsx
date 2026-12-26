@@ -1,20 +1,27 @@
 import { useLanguage } from "../../i18n/LanguageContext";
 import ApiTechIcon from "../ui/ApiTechIcon";
-import PadSymbol from "../ui/PadSymbol";
 import type { Project } from "../../types/projects";
 
 /**
  * Bloque de tecnologías del proyecto: chips con icono (o lenguajes como
- * fallback) más los enlaces «ver demo» / «ver código».
+ * fallback). Con `num` se pinta como sección numerada de la ficha
+ * (01·Tecnologías); sin él, conserva el encabezado localizado anterior.
  */
-export default function TechSection({ project }: { project: Project }) {
+export default function TechSection({ project, num }: { project: Project; num?: string }) {
   const { t } = useLanguage();
-  // Sin el campo (datos antiguos) se asume desplegado para no romper nada.
-  const desplegado = project.desplegado !== false;
 
   return (
     <div className="project-tech">
-      <h2>{`{ ${t.detail.tech} }`}</h2>
+      <h2>
+        {num ? (
+          <>
+            <span className="case-study__num">{num}</span>
+            Tecnologías
+          </>
+        ) : (
+          `{ ${t.detail.tech} }`
+        )}
+      </h2>
       <ul>
         {project.tecnologias?.length
           ? project.tecnologias.map((tech) => (
@@ -25,22 +32,6 @@ export default function TechSection({ project }: { project: Project }) {
             ))
           : project.lenguajes.map((tag) => <li key={tag}>{tag}</li>)}
       </ul>
-      {desplegado && project.enlacePage && (
-        <a className="project-code" href={project.enlacePage} target="_blank" rel="noreferrer">
-          <span className="pad-btn pad-btn--demo">
-            <PadSymbol kind="triangle" />
-          </span>
-          {t.detail.demo}
-        </a>
-      )}
-      {project.enlaceDemo && (
-        <a className="project-code" href={project.enlaceDemo} target="_blank" rel="noreferrer">
-          <span className="pad-btn pad-btn--code">
-            <PadSymbol kind="square" />
-          </span>
-          {t.detail.code}
-        </a>
-      )}
     </div>
   );
 }
