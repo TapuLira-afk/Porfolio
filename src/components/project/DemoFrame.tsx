@@ -26,9 +26,11 @@ export default function DemoFrame({ prettyName, enlacePage, desplegado }: Props)
           carga ? (
             <iframe src={enlacePage} title={prettyName} />
           ) : (
-            <button type="button" className="project-demo-load" onClick={() => setCarga(true)}>
-              {t.detail.loadDemo}
-            </button>
+            <div className="demo-shot">
+              <button type="button" className="project-demo-load" onClick={() => setCarga(true)}>
+                {t.detail.loadDemo}
+              </button>
+            </div>
           )
         ) : (
           <span>{t.detail.noDemo}</span>
