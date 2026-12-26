@@ -2,7 +2,7 @@
 
 .case-study {
   overflow-wrap: anywhere;
-  gap: 1.6rem;
+  gap: 2rem;
   display: grid;
   /* minmax(0, 1fr): la columna nunca crece con el min-content de sus
      hijas. Sin esto, el svg del isograma (min-width: 760 px del paquete
@@ -194,18 +194,31 @@
   height: auto;
 }
 
-/* Secciones numeradas y pliegues: misma caja neón. */
+/* Secciones numeradas y pliegues: misma caja neón. El ritmo vertical lo
+   pone ÚNICAMENTE el gap de la rejilla (.case-study): ningún margen extra,
+   si no cada caja se separa de la siguiente a su antojo. */
 .case-study__section,
 details.fold {
   background: #0a0a0a;
   border: 3px solid #fff;
   box-shadow: 6px 6px 0 #3a14c8;
-  margin: 1.5rem 0 !important;
   line-height: 1.7;
 }
 
-.case-study__section h2 {
+/* Relleno interno: el contenido ya no toca el borde de 3 px. */
+.case-study__section {
+  padding: 1.25rem 1.5rem;
+}
+
+/* Cabeceras 01–08 unificadas: el h2 de tecnologías (01) hereda el mismo
+   tratamiento que las secciones (03/05/07/08); el pliegue (02/04/06) se
+   alinea con el bloque de abajo. margin-inline negativo: el trazo
+   punteado llega al borde de la caja, igual que el del summary abierto. */
+.case-study__section h2,
+.case-study .project-tech h2 {
   margin-top: 0;
+  margin-inline: -1.5rem;
+  padding-inline: 1.5rem;
   color: #c9a6ff;
   border-bottom: 3px dashed #5a2bff;
   padding-bottom: 0.5rem;
@@ -233,17 +246,14 @@ details > summary {
   padding: 0.9rem 1.25rem;
 }
 
-details.fold {
-  margin: 1.5rem 0;
-}
-
 details.fold[open] {
   background: #0a0a0a;
-  padding-bottom: 1rem;
+  padding-bottom: 1.25rem;
 }
 
+/* Contenido del pliegue alineado con el texto del summary (1.5 rem). */
 details.fold > :not(summary) {
-  margin-inline: 1.25rem;
+  margin-inline: 1.5rem;
 }
 
 details.fold > summary {
@@ -283,13 +293,18 @@ details.fold[open] > summary {
   border-bottom: 3px dashed #5a2bff !important;
 }
 
+/* Tipografía de las 8 cabeceras numeradas: idéntica en h2 de sección,
+   h2 de tecnologías y summary de pliegue (mismo tamaño, peso, color,
+   mayúsculas y sombra neón). */
 .case-study__section h2,
+.case-study .project-tech h2,
 details.fold > summary {
   font-family: var(--font-pixel) !important;
   font-size: 1.4rem !important;
   color: #c9a6ff !important;
   text-transform: uppercase;
   font-weight: 700;
+  text-shadow: 3px 3px 0 var(--space-deep);
 }
 
 /* Tablas dentro de pliegues y .tw (scroll horizontal). */
@@ -405,6 +420,12 @@ details td:nth-child(2) {
 /* Enlaces de la ficha (demo / código) bajo la descripción. */
 .demo-links {
   margin: 0.5rem 0 2rem;
+}
+
+/* Dentro de la rejilla .case-study el ritmo lo pone el gap: sin márgenes
+   propios, si no se cuela un hueco distinto entre cada par de cajas. */
+.case-study .demo-links {
+  margin: 0;
 }
 
 .demo-links {
