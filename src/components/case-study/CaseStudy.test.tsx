@@ -457,4 +457,39 @@ Intro.
     // Svelte) viven en la MISMA fila, etiquetada con el i18n («Others»).
     expect(chips).toEqual(["React", "Vite", "Svelte"]);
   });
+
+  it("la viñeta «Other» (EN singular, la traduce DeepL) también se absorbe: una sola fila «Others»", () => {
+    const { container } = renderCaseStudy({
+      tecnologias: [
+        { nombre: "Angular", svgPath: "M0 0h24v24H0z", hex: "#dd0031" },
+        { nombre: "React", svgPath: "M0 0h24v24H0z", hex: "#61dafb" },
+        { nombre: "Vite", svgPath: "M0 0h24v24H0z", hex: "#646cff" },
+        { nombre: "Svelte", svgPath: "M0 0h24v24H0z", hex: "#ff3e00" },
+      ],
+      caseStudy: `# Demo
+Intro.
+
+## Stack
+- **Frontend:** Angular.
+- **Other:** React.
+`,
+    });
+    const dl = container.querySelector(".case-study__stack-list") as Element;
+    const kids = [...dl.children];
+    const dts = kids.filter((el) => el.tagName === "DT").map((el) => el.textContent);
+    // «Other» (crudo del markdown EN) NO debe pintarse como fila propia: solo
+    // existe la fila i18n «Others».
+    const otherRows = dts.filter((d) => d === "Other" || d === en.detail.stackOther);
+    expect(otherRows).toHaveLength(1);
+    const iOtros = kids.findIndex(
+      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    );
+    expect(iOtros).toBeGreaterThanOrEqual(0);
+    const dd = kids[iOtros + 1] as Element;
+    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+      (li) => li.textContent,
+    );
+    // React (viñeta «Other»), Vite y Svelte (sin mencionar) — misma fila.
+    expect(chips).toEqual(["React", "Vite", "Svelte"]);
+  });
 });

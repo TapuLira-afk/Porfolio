@@ -39,8 +39,12 @@ const RX_ISO_FENCE = /```isoplan[^\n]*\n([\s\S]*?)```/;
 /** Viñetas previas al diagrama: alimentan el ol.flow del demo. */
 const RX_BULLET = /^\s*[-*]\s+/;
 
-/** Etiqueta «Otros»/«Others» del «## Stack»: absorbe los chips restantes. */
-const RX_OTROS_LABEL = /^(otros|others)$/i;
+/**
+ * Etiqueta «Otros» del «## Stack»: absorbe los chips restantes. Cubre el EN
+ * plural («Others») y el singular («Other», la forma que DeepL traduce de
+ * «Otros»), para que la fila sea única y no se duplique con la automática.
+ */
+const RX_OTROS_LABEL = /^(otros|others|other)$/i;
 
 /**
  * Párrafo introductorio entre el h1 y el primer `##`: el contenido real de la
