@@ -269,23 +269,25 @@ El reto.
     expect(container.querySelectorAll("details").length).toBe(0);
   });
 
-  it("cada categoría del <dl> muestra SOLO sus chips: sin texto de la viñeta", () => {
+  it("cada categoría de la tabla del stack muestra SOLO sus chips: sin texto de la viñeta", () => {
     const { container } = renderCaseStudy();
-    const dl = container.querySelector(".case-study__stack-list");
-    expect(dl).not.toBeNull();
+    const table = container.querySelector(".case-study__stack-table");
+    expect(table).not.toBeNull();
     // La viñeta «React 19, Vite; el estilo vive en SASS.» deja únicamente
     // sus chips (React, Vite); ni la versión ni la prosa se pintan.
-    const kids = [...(dl as Element).children];
-    const iFront = kids.findIndex((el) => el.tagName === "DT" && el.textContent === "Frontend");
-    expect(iFront).toBeGreaterThanOrEqual(0);
-    const dd = kids[iFront + 1] as Element;
-    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+    const rows = [...(table as HTMLTableElement).rows];
+    const rowFront = rows.find(
+      (tr) => tr.querySelector('th[scope="row"]')?.textContent === "Frontend",
+    );
+    expect(rowFront).toBeDefined();
+    const td = rowFront!.querySelector("td") as Element;
+    const chips = [...td.querySelectorAll(".case-study__stack-chips li")].map(
       (li) => li.textContent,
     );
     expect(chips).toEqual(["React", "Vite"]);
-    expect(dd.querySelectorAll(".tech-logo").length).toBe(2);
-    expect(dd.textContent).not.toContain("SASS");
-    expect(dd.textContent).not.toContain("React 19");
+    expect(td.querySelectorAll(".tech-logo").length).toBe(2);
+    expect(td.textContent).not.toContain("SASS");
+    expect(td.textContent).not.toContain("React 19");
     // Una categoría cuya viñeta no menciona ningún chip («Testing») no se
     // pinta: el Stack solo muestra tecnologías.
     expect(container.textContent).not.toContain("Testing");
@@ -296,15 +298,15 @@ El reto.
 
   it("los chips sin categoría cierran en «Otros»; la prosa del stack NO se pinta", () => {
     const { container } = renderCaseStudy();
-    const dl = container.querySelector(".case-study__stack-list") as Element;
-    const kids = [...dl.children];
-    const iOtros = kids.findIndex(
-      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    const table = container.querySelector(".case-study__stack-table") as HTMLTableElement;
+    const rows = [...table.rows];
+    const rowOtros = rows.find(
+      (tr) => tr.querySelector('th[scope="row"]')?.textContent === en.detail.stackOther,
     );
-    expect(iOtros).toBeGreaterThanOrEqual(0);
+    expect(rowOtros).toBeDefined();
     // Angular no se menciona en ninguna viñeta: vive solo en «Otros».
-    const ddOtros = kids[iOtros + 1] as Element;
-    const chipsOtros = [...ddOtros.querySelectorAll(".case-study__stack-chips li")].map(
+    const tdOtros = rowOtros!.querySelector("td") as Element;
+    const chipsOtros = [...tdOtros.querySelectorAll(".case-study__stack-chips li")].map(
       (li) => li.textContent,
     );
     expect(chipsOtros).toEqual(["Angular"]);
@@ -313,11 +315,11 @@ El reto.
     // El Stack va SOLO con tecnologías: la prosa («Explicación del stack.»)
     // no se pinta ni como nota ni en otro lugar de la ficha.
     expect(container.textContent).not.toContain("Explicación del stack.");
-    // El <dl> vive dentro del bloque «Stack», y dentro no queda prosa.
+    // La tabla vive dentro del bloque «Stack», y dentro no queda prosa.
     const stack = container.querySelector(".case-study__stack");
     expect(stack).not.toBeNull();
     expect(stack?.querySelector("h2")?.textContent).toBe(en.detail.stack);
-    expect(stack?.contains(dl)).toBe(true);
+    expect(stack?.contains(table)).toBe(true);
     expect(stack?.querySelector("p")).toBeNull();
   });
 
@@ -440,17 +442,18 @@ Intro.
 - **Otros:** React.
 `,
     });
-    const dl = container.querySelector(".case-study__stack-list") as Element;
-    const kids = [...dl.children];
-    const dts = kids.filter((el) => el.tagName === "DT").map((el) => el.textContent);
-    const otrosRows = dts.filter((d) => d === "Otros" || d === en.detail.stackOther);
+    const table = container.querySelector(".case-study__stack-table") as HTMLTableElement;
+    const labels = [...table.rows]
+      .map((tr) => tr.querySelector('th[scope="row"]')?.textContent)
+      .filter((d): d is string => d !== undefined);
+    const otrosRows = labels.filter((d) => d === "Otros" || d === en.detail.stackOther);
     expect(otrosRows).toHaveLength(1);
-    const iOtros = kids.findIndex(
-      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    const rowOtros = [...table.rows].find(
+      (tr) => tr.querySelector('th[scope="row"]')?.textContent === en.detail.stackOther,
     );
-    expect(iOtros).toBeGreaterThanOrEqual(0);
-    const dd = kids[iOtros + 1] as Element;
-    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+    expect(rowOtros).toBeDefined();
+    const td = rowOtros!.querySelector("td") as Element;
+    const chips = [...td.querySelectorAll(".case-study__stack-chips li")].map(
       (li) => li.textContent,
     );
     // Los chips de la viñeta explícita (React) y los no mencionados (Vite,
@@ -474,19 +477,20 @@ Intro.
 - **Other:** React.
 `,
     });
-    const dl = container.querySelector(".case-study__stack-list") as Element;
-    const kids = [...dl.children];
-    const dts = kids.filter((el) => el.tagName === "DT").map((el) => el.textContent);
+    const table = container.querySelector(".case-study__stack-table") as HTMLTableElement;
+    const labels = [...table.rows]
+      .map((tr) => tr.querySelector('th[scope="row"]')?.textContent)
+      .filter((d): d is string => d !== undefined);
     // «Other» (crudo del markdown EN) NO debe pintarse como fila propia: solo
     // existe la fila i18n «Others».
-    const otherRows = dts.filter((d) => d === "Other" || d === en.detail.stackOther);
+    const otherRows = labels.filter((d) => d === "Other" || d === en.detail.stackOther);
     expect(otherRows).toHaveLength(1);
-    const iOtros = kids.findIndex(
-      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    const rowOtros = [...table.rows].find(
+      (tr) => tr.querySelector('th[scope="row"]')?.textContent === en.detail.stackOther,
     );
-    expect(iOtros).toBeGreaterThanOrEqual(0);
-    const dd = kids[iOtros + 1] as Element;
-    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+    expect(rowOtros).toBeDefined();
+    const td = rowOtros!.querySelector("td") as Element;
+    const chips = [...td.querySelectorAll(".case-study__stack-chips li")].map(
       (li) => li.textContent,
     );
     // React (viñeta «Other»), Vite y Svelte (sin mencionar) — misma fila.

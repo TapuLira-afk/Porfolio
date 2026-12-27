@@ -1,21 +1,33 @@
-/* Fichas de proyecto — layout de la referencia
-   (docs/style-reference/demo-fichas-proyectos.html): una única caja con h1 +
-   lead y, dentro, las secciones del demo (Cómo funciona, Retos técnicos,
-   Servicios y endpoints, Stack) y las del markdown original. */
+/* Fichas de proyecto — secciones-tarjeta (rediseño 2026-12-27): se retira el
+   «todo en una caja». El h1 queda abierto sobre el fondo del sitio y el resto
+   de la cabecera (descripción + avisos + botones de demos) vive agrupada en
+   una tarjeta intro; cada sección también tiene su propia tarjeta: panel
+   --box con borde blanco y sombra dura, el lenguaje retro de las tarjetas del
+   sitio. Cuerpo a 1.25rem/1.7 (el tamaño del home, donde Gaeñu se lee mejor)
+   y escala tipográfica unificada. */
 
-/* La caja de la ficha: mismo tratamiento que el <article> del demo, con el
-   morado profundo del sitio (--box) en lugar del void. */
 .case-study {
   overflow-wrap: anywhere;
-  background: var(--box);
-  border: 3px solid #fff;
-  box-shadow: 8px 8px 0 var(--space-deep);
-  padding: clamp(18px, 5vw, 40px);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: 1.25rem;
+  line-height: 1.7;
 }
 
-/* Cabeceras pixel, como en el demo: blanco puro sobre la caja (12.6:1). */
+/* Tarjeta de sección: cada <section> del flujo es un panel autónomo. */
+.case-study__section {
+  background: var(--box);
+  border: 2px solid #fff;
+  box-shadow: 6px 6px 0 var(--space-deep);
+  padding: clamp(20px, 4vw, 32px);
+  margin: 0 0 32px;
+}
+
+.case-study__section > :last-child {
+  margin-bottom: 0;
+}
+
+/* Cabeceras pixel, como en el demo: blanco puro sobre la caja (12.6:1).
+   Un poco de sombra dura (2px, el lenguaje retro de sombras del sitio) da
+   profundidad a los títulos sin llegar a tapar el trazo. */
 .case-study h1,
 .case-study h2,
 .case-study h3,
@@ -23,26 +35,30 @@
   font-family: var(--font-pixel);
   line-height: 1.2;
   color: var(--ink);
+  text-shadow: 2px 2px 0 rgba(12, 7, 28, 0.6);
 }
 
 .case-study h1 {
-  margin: 0 0 0.5rem;
-  font-size: clamp(2.2rem, 6vw, 3.4rem);
+  margin: 0 0 0.75rem;
+  font-size: clamp(2.4rem, 6.5vw, 3.6rem);
 }
 
+/* h2 = encabezado de tarjeta: filete discontinuo lilac como cierre. */
 .case-study h2 {
-  margin: 2.5rem 0 1rem;
+  margin: 0 0 1.2rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 2px dashed rgba(201, 166, 255, 0.55);
   font-size: 1.5rem;
 }
 
 .case-study h3 {
-  margin: 1.5rem 0 0.5rem;
-  font-size: 1.25rem;
+  margin: 1.6rem 0 0.6rem;
+  font-size: 1.3rem;
 }
 
 .case-study h4 {
-  margin: 1.2rem 0 0.4rem;
-  font-size: 1.1rem;
+  margin: 1.3rem 0 0.4rem;
+  font-size: 1.15rem;
 }
 
 .case-study > :first-child {
@@ -55,9 +71,13 @@
   margin: 0 0 1rem;
 }
 
+/* Sin sangría: el preflight de Tailwind ya quita las viñetas, así que este
+   padding solo desplazaba el texto de las listas (Resultados, Limitaciones,
+   DemoLinks y los chips del stack dentro de su celda) respecto al resto del
+   contenido. Listas alineadas al mismo borde que h2 y párrafos. */
 .case-study ul,
 .case-study ol {
-  padding-left: 1.4rem;
+  padding-left: 0;
 }
 
 .case-study a {
@@ -84,11 +104,15 @@
   margin: 1.4rem 0;
 }
 
+/* Code inline: fuente del texto en negrita + fondo sutil (la fuente pixel de
+   títulos dentro del párrafo era ilegible). Los bloques <pre> conservan la
+   monoespaciencia del sistema: el código necesita alineación de columnas. */
 .case-study code {
-  border: 1px solid var(--space);
-  font-family: var(--font-pixel);
-  background: rgba(255, 255, 255, 0.12);
-  padding: 0.05rem 0.35rem;
+  font-family: inherit;
+  font-weight: 700;
+  background: rgba(255, 255, 255, 0.14);
+  padding: 0.08em 0.35em;
+  border-radius: 2px;
   font-size: 1em;
 }
 
@@ -104,6 +128,8 @@
   background: none;
   border: 0;
   padding: 0;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-weight: 400;
   font-size: 0.95rem;
 }
 
@@ -111,7 +137,7 @@
   border-collapse: collapse;
   width: 100%;
   margin: 0 0 1.2rem;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 .case-study th,
@@ -138,19 +164,46 @@
   height: auto;
 }
 
-/* Lead: la descripción del proyecto bajo el h1 (clamp del demo). */
-.case-study__lead {
-  max-width: 56ch;
-  margin: 0 0 1.25rem;
-  font-size: 1.3rem;
+/* Tarjeta intro: la descripción (lead) + los avisos + los botones de demos
+   agrupados en un solo panel — el h1 queda abierto arriba, sobre el fondo del
+   sitio. Mismo lenguaje que las tarjetas de sección: fondo elevado, borde
+   blanco y sombra dura. */
+.case-study__intro {
+  background: var(--box);
+  border: 2px solid #fff;
+  box-shadow: 6px 6px 0 var(--space-deep);
+  padding: clamp(20px, 4vw, 32px);
+  margin: 1.25rem 0 2rem;
 }
 
-/* Avisos: nota lilac discreta bajo el lead (el .note del demo). */
+/* El último elemento de la intro (avisos o botones) no empuja el borde de la
+   tarjeta; los intermedios conservan su espaciado propio. */
+.case-study__intro > :last-child {
+  margin-bottom: 0;
+}
+
+/* Lead: la descripción del proyecto dentro de la tarjeta intro (clamp del
+   demo). */
+.case-study__lead {
+  max-width: 56ch;
+  margin: 0 0 1.5rem;
+  font-size: 1.5rem;
+  line-height: 1.55;
+}
+
+/* Avisos: tarjeta gold de alto contraste (el texto lilac 16.8px sin
+   contenedor anterior pasaba desapercibido). Negrita + barra gold + fondo
+   tintado: destaca sin gritar sobre el morado del sitio. */
 .case-study__note {
   max-width: 62ch;
-  margin: 0 0 1.25rem;
-  color: var(--lilac);
-  font-size: 1.05rem;
+  margin: 0 0 1.5rem;
+  padding: 14px 18px;
+  background: rgba(244, 196, 106, 0.1);
+  border: 2px solid var(--gold);
+  border-left: 8px solid var(--gold);
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 1.25rem;
 }
 
 .case-study__note > :last-child {
@@ -236,12 +289,14 @@
 
 .case-study .flow li p {
   margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.5;
 }
 
 /* Pliegues de endpoints: un <details> por grupo, borde blanco y summary
    pixel sobre morado profundo (sin marcadores ni +/−). */
 .case-study details {
-  border: 3px solid #fff;
+  border: 2px solid #fff;
   margin: 0 0 12px;
 }
 
@@ -250,7 +305,7 @@
   padding: 10px 14px;
   background: var(--space-deep);
   font-family: var(--font-pixel);
-  font-size: 1.2rem;
+  font-size: 1.25rem;
   line-height: 1.2;
   list-style: none;
 }
@@ -316,6 +371,8 @@
   border: 0;
   padding: 0;
   overflow-wrap: anywhere;
+  font-family: ui-monospace, "Cascadia Mono", Menlo, Consolas, monospace;
+  font-weight: 400;
 }
 
 .case-study .ep span {
@@ -327,25 +384,40 @@
   margin: 12px 14px;
 }
 
-/* Lista del stack por categorías (el <dl> del demo): cada <dd> muestra SOLO
-   los chips de sus tecnologías — icono + nombre —; sin texto ni notas. En
-   móvil pasa a una columna (etiqueta encima del valor). */
-.case-study__stack-list {
-  display: grid;
-  grid-template-columns: 110px 1fr;
-  gap: 8px 12px;
+/* Stack: tabla de categorías — cada fila es una categoría (th scope="row") y
+   sus chips (td). Tratamiento ligero a medida: sin los bordes lilac de las
+   tablas de datos (.case-study table), con separadores discontinuos sutiles
+   entre filas y la etiqueta en lilac negrita. El contenido va a escala del
+   cuerpo de la ficha (1.25rem, el tamaño del home): los chips piden legibilidad
+   y por debajo de eso se pierden. En móvil la etiqueta pasa encima de sus
+   chips. */
+.case-study table.case-study__stack-table {
   margin: 14px 0 0;
-  font-size: 1rem;
+  font-size: 1.25rem;
 }
 
-.case-study__stack-list dt {
+.case-study .case-study__stack-table th,
+.case-study .case-study__stack-table td {
+  border: 0;
+  padding: 10px 12px 10px 0;
+  vertical-align: top;
+}
+
+.case-study .case-study__stack-table tr + tr th,
+.case-study .case-study__stack-table tr + tr td {
+  border-top: 2px dashed rgba(201, 166, 255, 0.35);
+}
+
+/* Misma escala real que el cuerpo de la ficha (1.25rem): la jerarquía de la
+   etiqueta vive en el peso y el color, no en un tamaño menor. */
+.case-study .case-study__stack-table th {
+  width: 150px;
+  background: none;
   color: var(--lilac);
+  font-family: inherit;
+  font-size: 1.25rem;
   font-weight: 700;
-}
-
-.case-study__stack-list dd {
-  margin: 0;
-  min-width: 0;
+  text-transform: none;
 }
 
 /* Chips dentro de cada categoría: el lenguaje visual de los chips del
@@ -354,7 +426,7 @@
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px 12px;
+  gap: 8px 12px;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -364,7 +436,7 @@
   display: flex;
   align-items: center;
   gap: 0.45rem;
-  font-size: 1.15rem;
+  font-size: 1.25rem;
   line-height: 1.2;
 }
 
@@ -374,9 +446,36 @@
 }
 
 @media (max-width: 480px) {
-  .case-study__stack-list {
-    grid-template-columns: 1fr;
-    gap: 2px;
+  /* Tabla apilada: la etiqueta de categoría va encima de sus chips. */
+  .case-study table.case-study__stack-table,
+  .case-study .case-study__stack-table tbody,
+  .case-study .case-study__stack-table tr {
+    display: block;
+  }
+
+  .case-study .case-study__stack-table tr {
+    padding: 10px 0;
+  }
+
+  .case-study .case-study__stack-table tr + tr {
+    border-top: 2px dashed rgba(201, 166, 255, 0.35);
+  }
+
+  .case-study .case-study__stack-table th,
+  .case-study .case-study__stack-table td {
+    display: block;
+    width: auto;
+    border: 0;
+    padding: 0;
+  }
+
+  .case-study .case-study__stack-table tr + tr th,
+  .case-study .case-study__stack-table tr + tr td {
+    border-top: 0;
+  }
+
+  .case-study .case-study__stack-table th {
+    padding-bottom: 6px;
   }
 }
 
@@ -385,7 +484,7 @@
   display: flex;
   gap: 1rem 1.6rem;
   flex-wrap: wrap;
-  margin: 0.5rem 0 0;
+  margin: 0.5rem 0 2.5rem;
 }
 
 /* Revelado al hacer scroll (progressive enhancement). */

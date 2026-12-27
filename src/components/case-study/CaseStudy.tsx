@@ -1,4 +1,4 @@
-import { Fragment, type ReactNode } from "react";
+import { type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
@@ -331,41 +331,45 @@ export default function CaseStudy({ project }: { project: Project }) {
   return (
     <article className="case-study">
       <h1>{project.prettyName}</h1>
-      <p className="case-study__lead">{description}</p>
-      {avisos && (
-        <aside className="case-study__note" aria-label={avisosLabel}>
-          {md(avisos)}
-        </aside>
-      )}
-      <DemoLinks project={project} />
+      <div className="case-study__intro">
+        <p className="case-study__lead">{description}</p>
+        {avisos && (
+          <aside className="case-study__note" aria-label={avisosLabel}>
+            {md(avisos)}
+          </aside>
+        )}
+        <DemoLinks project={project} />
+      </div>
       {arquitecturaRender}
       {reto && section(t.detail.secChallenges, prose(reto.body))}
       {api && showApis && endpoints ? section(t.detail.secEndpoints, endpointsContent(api)) : null}
-      {/* Stack: bloque único como el demo — SOLO tecnologías: cada categoría
-          del <dl> muestra sus chips (icono + nombre) y la fila «Otros» (i18n)
-          cierra la lista con los chips que ninguna categoría menciona; sin
-          prosa ni notas. */}
+      {/* Stack: tabla de categorías — SOLO tecnologías: cada fila muestra la
+          categoría (th scope=row) y sus chips (icono + nombre) en la celda, y
+          la fila «Otros» (i18n) cierra la tabla con los chips que ninguna
+          categoría menciona; sin prosa ni notas. */}
       {(catsVisibles.length > 0 || otrosChips.length > 0) && (
         <section className="case-study__section case-study__stack">
           <h2>{t.detail.stack}</h2>
-          <dl className="case-study__stack-list">
-            {catsVisibles.map((g, i) => (
-              <Fragment key={`${g.label}-${i}`}>
-                <dt>{g.label}</dt>
-                <dd>
-                  <TechChips techs={g.chips} />
-                </dd>
-              </Fragment>
-            ))}
-            {otrosChips.length > 0 && (
-              <Fragment key="stack-otros">
-                <dt>{t.detail.stackOther}</dt>
-                <dd>
-                  <TechChips techs={otrosChips} />
-                </dd>
-              </Fragment>
-            )}
-          </dl>
+          <table className="case-study__stack-table">
+            <tbody>
+              {catsVisibles.map((g, i) => (
+                <tr key={`${g.label}-${i}`}>
+                  <th scope="row">{g.label}</th>
+                  <td>
+                    <TechChips techs={g.chips} />
+                  </td>
+                </tr>
+              ))}
+              {otrosChips.length > 0 && (
+                <tr key="stack-otros">
+                  <th scope="row">{t.detail.stackOther}</th>
+                  <td>
+                    <TechChips techs={otrosChips} />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
         </section>
       )}
       {resultados && section(resultados.heading, prose(resultados.body))}
