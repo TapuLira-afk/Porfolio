@@ -83,10 +83,11 @@
   text-underline-offset: 0.25em;
 }
 
-/* Contacto: la mascota tecleando (GIF con fondo transparente) acompaña al
-   mensaje y al menú de contacto. En móvil se apila; desde 700 px el grupo va
-   centrado — sprite a la izquierda, texto y menú a la derecha — para que la
-   caja no deje un tercio derecho vacío. */
+/* Contacto: la mascota tecleando (GIF con fondo transparente) acompaña a
+   «¿Hablamos?» y al correo (GitHub y GitLab ya no van aquí; están en la
+   navbar y el footer). La tarjeta ocupa todo el ancho del shell; en móvil se
+   apila centrado y desde 700 px el grupo va centrado — GIF a la izquierda,
+   texto y correo a la derecha. */
 #contacto .dialog {
   display: flex;
   flex-direction: column;
@@ -119,19 +120,12 @@
 }
 
 @media (min-width: 700px) {
-  /* La caja abraza al grupo centrado en vez de estirarse a todo el shell. */
-  #contacto .dialog-wrap {
-    max-width: 44rem;
-    margin-inline: auto;
-  }
-
   #contacto .dialog {
     flex-direction: row;
     justify-content: center;
     align-items: center;
     gap: clamp(2.5rem, 6vw, 4.5rem);
     padding-block: 2.2rem;
-    text-align: start;
   }
 
   .contact-gif {

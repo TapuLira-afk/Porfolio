@@ -31,20 +31,6 @@ export default function Contact() {
                   {profile.email}
                 </a>
               </li>
-              <li>
-                <a href={profile.github} target="_blank" rel="noreferrer">
-                  <PixelHand />
-                  <PixelIcon name="github" />
-                  GitHub
-                </a>
-              </li>
-              <li>
-                <a href={profile.gitlab} target="_blank" rel="noreferrer">
-                  <PixelHand />
-                  <PixelIcon name="gitlab" />
-                  GitLab
-                </a>
-              </li>
             </ul>
           </div>
         </DialogBox>
