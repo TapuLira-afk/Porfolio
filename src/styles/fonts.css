@@ -2,8 +2,10 @@
    solo usa glifos latinos). Evita la petición bloqueante a fonts.googleapis.com
    y las ~187 reglas @font-face de subsets no usados.
    Gaeñu: obra derivada de Gaegu (OFL) que compone marcas de acento
-   españolas desde Basic; peso único 400, cubre los 16 acentos del
-   español. Pixelify Sans: fuente variable 400–700. */
+   españolas desde Basic; dos pesos reales autoalojados (400 y 700), ambos
+   cubren los 16 acentos del español. El cuerpo usa font-synthesis: none, así
+   que la negrita (avisos, <code>) necesita el archivo 700 de verdad.
+   Pixelify Sans: fuente variable 400–700. */
 
 @font-face {
   font-family: "Gaeñu";
@@ -11,6 +13,14 @@
   font-weight: 400;
   font-display: swap;
   src: url("../assets/fonts/gaenu-400.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gaeñu";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../assets/fonts/gaenu-700.woff2") format("woff2");
 }
 
 @font-face {
