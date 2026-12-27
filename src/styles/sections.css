@@ -103,7 +103,14 @@
   padding: 0.85rem;
   background: var(--box);
   border: 4px solid white;
-  box-shadow: 8px 8px var(--space-deep);
+  /* Sombra viva: HoloCard escribe --tilt-x / --tilt-y / --lift en cada
+     fotograma, así la sombra se desplaza con el giro de la carta y se
+     echa hacia atrás cuando la tarjeta se alza al hover. */
+  --tilt-x: 0;
+  --tilt-y: 0;
+  --lift: 1;
+  box-shadow: calc(8px + (var(--lift) - 1) * 110px + var(--tilt-y) * -0.7px)
+    calc(8px + (var(--lift) - 1) * 110px + var(--tilt-x) * 0.7px) var(--space-deep);
 }
 
 .party-card::before,

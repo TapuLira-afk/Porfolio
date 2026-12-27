@@ -1,6 +1,7 @@
 import useTypewriter from "../../hooks/useTypewriter";
 import { profile } from "../../data/profile";
 import DialogBox from "../ui/DialogBox";
+import HoloCard from "../ui/HoloCard";
 import StatBar from "../ui/StatBar";
 import PixelIcon from "../ui/PixelIcon";
 import Portrait from "../ui/Portrait";
@@ -26,7 +27,11 @@ export default function About() {
         ))}
       </DialogBox>
 
-      <div className="party-card">
+      {/* Holo Card con los ajustes del demo enlazado: sin cuerpo de foil
+          (intensity=0), esquinas rectas (radius=0) como la tarjeta pixel,
+          y el destello cálido al máximo (glare=1) en vez de confeti
+          arcoíris. La sombra se mueve sola con el giro (HoloCard). */}
+      <HoloCard className="party-card" intensity={0} glare={1} radius={0}>
         <div className="party-header">
           <span>LVL. DAW2</span>
           <span className="party-hearts" aria-hidden="true">
@@ -50,7 +55,7 @@ export default function About() {
             </span>
           </p>
         </div>
-      </div>
+      </HoloCard>
     </>
   );
 }

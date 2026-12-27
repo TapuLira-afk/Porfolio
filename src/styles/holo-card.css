@@ -1,0 +1,31 @@
+/* Holo Card — port de reactbits.dev/c/components/holo-card (David Haz).
+ * Licencia MIT + Commons Clause: permitido usarlo como parte de un
+ * sitio o aplicación; no vender ni redistribuir el componente por sí
+ * solo. La tarjeta (.party-card) conserva sus estilos en sections.css;
+ * aquí solo va el lienzo del foil: luz que se emite encima del
+ * contenido DOM sin robarle el puntero a la tarjeta. */
+
+.holo-card {
+  /* El gesto vertical táctil sigue scrolleando la página (como en el
+     original): el lomo responde al puntero y al toque con la mano
+     apoyada en la tarjeta. */
+  touch-action: pan-y;
+}
+
+.holo-card__foil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: block;
+  /* El canvas es un elemento sustituido: sin tamaño explícito no se
+     estira con inset y se queda con su tamaño intrínseco. */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+/* El arrastre nativo del retrato le roba el puntero al navegador y
+     rompe el lomo; el componente original hace lo mismo con su imagen. */
+.holo-card .portrait img {
+  -webkit-user-drag: none;
+}
