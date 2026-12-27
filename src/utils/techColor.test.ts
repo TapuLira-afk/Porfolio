@@ -11,4 +11,7 @@ describe("techColor", () => {
   it("usa el hex tal cual para hex claros", () => {
     expect(techColor("61DAFB")).toBe("#61DAFB"); // React
   });
+  it("conserva el rojo de marca de Angular pese a su luminancia baja", () => {
+    expect(techColor("DD0031")).toBe("#DD0031"); // Angular
+  });
 });
