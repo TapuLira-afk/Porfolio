@@ -4,8 +4,10 @@ import type { Project } from "../../types/projects";
 
 /**
  * Bloque de tecnologías del proyecto: chips con icono (o lenguajes como
- * fallback). Con `num` se pinta como sección numerada de la ficha
- * (01·Tecnologías); sin él, conserva el encabezado localizado anterior.
+ * fallback) bajo el encabezado localizado «{ tecnologías }» o numerado
+ * (01·Tecnologías). Lo usa el fallback de proyecto sin ficha; la ficha con
+ * caseStudy pinta sus chips repartidos por categorías dentro del «Stack»
+ * (TechChips).
  */
 export default function TechSection({ project, num }: { project: Project; num?: string }) {
   const { t } = useLanguage();

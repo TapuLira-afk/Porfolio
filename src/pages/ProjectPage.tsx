@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { useProjects } from "../hooks/useProjects";
 import PixelHand from "../components/ui/PixelHand";
-import DemoFrame from "../components/project/DemoFrame";
 import TechSection from "../components/project/TechSection";
 import DemoLinks from "../components/project/DemoLinks";
 
@@ -55,8 +54,6 @@ export default function ProjectPage({ slug }: { slug: string }) {
   }
 
   const description = project.description ?? t.noDesc;
-  // Sin el campo (datos antiguos) se asume desplegado para no romper nada.
-  const desplegado = project.desplegado !== false;
 
   return (
     <section className="scene project-page">
@@ -65,23 +62,15 @@ export default function ProjectPage({ slug }: { slug: string }) {
           <PixelHand /> {t.detail.back}
         </a>
 
-        <h1 className="project-title">{project.prettyName}</h1>
-        <p className="project-desc">{description}</p>
-
         {project.caseStudy ? (
-          // Con ficha, la demo y las tecnologías viven DENTRO de CaseStudy.
+          // Con ficha, h1, lead, demo y tecnologías viven DENTRO de CaseStudy.
           <Suspense fallback={null}>
-            <CaseStudy markdown={project.caseStudy} project={project} />
+            <CaseStudy project={project} />
           </Suspense>
         ) : (
           <>
-            {/* key por slug: al cambiar de ficha la demo arranca sin cargar. */}
-            <DemoFrame
-              key={slug}
-              prettyName={project.prettyName}
-              enlacePage={project.enlacePage}
-              desplegado={desplegado}
-            />
+            <h1 className="project-title">{project.prettyName}</h1>
+            <p className="project-desc">{description}</p>
 
             <TechSection project={project} />
 

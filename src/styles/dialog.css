@@ -8,7 +8,7 @@
   top: -2.6rem;
   z-index: 2;
   padding: 0.25rem 1.2rem;
-  background: var(--void);
+  background: var(--box);
   border: 4px solid #fff;
   font-family: var(--font-pixel);
   font-size: 1.2rem;
@@ -19,8 +19,21 @@
   position: relative;
   min-height: 7rem;
   padding: 1.6rem 1.8rem 2.2rem;
-  background: var(--void);
+  background: var(--box);
   border: 4px solid #fff;
+  box-shadow:
+    inset 0 0 0 4px var(--box),
+    inset 0 0 0 6px #fff,
+    7px 7px var(--space-deep);
+}
+
+/* El diálogo de presentación «sobre mí» conserva el negro original. */
+.is-void .dialog-label {
+  background: var(--void);
+}
+
+.is-void .dialog {
+  background: var(--void);
   box-shadow:
     inset 0 0 0 4px var(--void),
     inset 0 0 0 6px #fff,
@@ -70,17 +83,65 @@
   text-underline-offset: 0.25em;
 }
 
+/* Contacto: la mascota tecleando (GIF con fondo transparente) acompaña al
+   mensaje y al menú de contacto. En móvil se apila; desde 700 px el grupo va
+   centrado — sprite a la izquierda, texto y menú a la derecha — para que la
+   caja no deje un tercio derecho vacío. */
+#contacto .dialog {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.4rem;
+  padding-block: 1.8rem;
+  text-align: center;
+}
+
+.contact-gif {
+  flex: none;
+  width: clamp(150px, 40vw, 190px);
+  height: auto;
+  /* Pixel-art escalado desde 434 px de ancho: bordes duros, sin difuminado. */
+  image-rendering: pixelated;
+}
+
+.contact-body {
+  width: 100%;
+  min-width: 0;
+}
+
+#contacto .dialog-text {
+  margin: 0 0 1.1rem;
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+}
+
+#contacto .menu-list {
+  margin: 0;
+}
+
 @media (min-width: 700px) {
-  #contacto .dialog {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding-block: 2rem;
+  /* La caja abraza al grupo centrado en vez de estirarse a todo el shell. */
+  #contacto .dialog-wrap {
+    max-width: 44rem;
+    margin-inline: auto;
   }
 
-  #contacto .dialog-text,
-  .menu-list {
-    margin: 0;
+  #contacto .dialog {
+    flex-direction: row;
+    justify-content: center;
+    align-items: center;
+    gap: clamp(2.5rem, 6vw, 4.5rem);
+    padding-block: 2.2rem;
+    text-align: start;
+  }
+
+  .contact-gif {
+    width: clamp(180px, 20vw, 240px);
+  }
+
+  .contact-body {
+    flex: none;
+    width: auto;
+    max-width: 30rem;
   }
 }
 

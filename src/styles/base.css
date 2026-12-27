@@ -74,9 +74,9 @@ button {
   position: relative;
   min-height: 100vh;
   overflow-x: hidden;
-  background:
-    radial-gradient(rgb(255 255 255 / 10%) 1px, transparent 1.5px) 0 0 / 28px 28px,
-    var(--space);
+  /* Morado liso como en la referencia; la textura la ponen las estrellas
+     pixel de <Doodles /> en lugar de una rejilla regular de puntos. */
+  background: var(--space);
 }
 
 main {
@@ -94,6 +94,9 @@ main {
 
 .doodle {
   position: absolute;
+  height: auto;
+  /* Sprites pixel-art escalados hacia abajo: bordes duros, sin difuminado. */
+  image-rendering: pixelated;
 }
 
 .star {

@@ -1,12 +1,13 @@
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
 import type { Components } from "react-markdown";
 import type { Graph } from "isoplan";
-import type { Project } from "../../types/projects";
-import DemoFrame from "../project/DemoFrame";
+import type { Project, Tecnologia } from "../../types/projects";
+import { useLanguage } from "../../i18n/LanguageContext";
+
 import DemoLinks from "../project/DemoLinks";
-import TechSection from "../project/TechSection";
+import TechChips from "../project/TechChips";
 import Isoplan from "./Isoplan";
 import {
   extractDiagram,
@@ -15,17 +16,16 @@ import {
   splitAvisos,
   splitSections,
   type CaseStudySection,
+  type EndpointEntry,
 } from "./parseCaseStudy";
-
-type Props = { markdown: string; project: Project };
 
 /** Alias de sección: origen ES y salida EN de DeepL. */
 const RX_RETO = /^(Reto y rol|Challenge and Role)$/i;
 const RX_STACK = /^Stack$/i;
 const RX_ARQUITECTURA = /^(Arquitectura|Architecture)$/i;
-const RX_SERVICIOS = /^(Servicios|Services)$/i;
 const RX_ENDPOINTS = /^(Endpoints|APIs y endpoints)$/i;
-const RX_DESPLIEGUE = /^(Despliegue|Deployment)$/i;
+/** Sección que se descarta entera: la info de despliegue vive en la demo. */
+const RX_DESCARTADA = /^(Despliegue|Deployment)$/i;
 const RX_RESULTADOS = /^(Resultados|Results)$/i;
 const RX_LIMITACIONES =
   /^(Limitaciones y siguientes pasos|Limitaciones and Next Steps|Limitaciones)$/i;
@@ -36,6 +36,78 @@ const RX_AVISOS_HEADING = /^##\s+(Avisos|Notices|Warnings|Notes)\s*$/im;
 /** Fence isoplan: se parte la sección en prosa-antes / grafo / prosa-después. */
 const RX_ISO_FENCE = /```isoplan[^\n]*\n([\s\S]*?)```/;
 
+/** Viñetas previas al diagrama: alimentan el ol.flow del demo. */
+const RX_BULLET = /^\s*[-*]\s+/;
+
+/**
+ * Párrafo introductorio entre el h1 y el primer `##`: el contenido real de la
+ * ficha. Se prefiere al `description` del proyecto porque ese campo puede
+ * llegar concatenado desde el generador de datos (p. ej. Project-2026).
+ */
+function introLead(markdown: string): string | null {
+  const m = /^#\s+[^\n]*\n([\s\S]*?)(?=\n##\s)/.exec(markdown);
+  if (!m) return null;
+  const first =
+    m[1]
+      .trim()
+      .split(/\n\s*\n/)[0]
+      ?.trim() ?? "";
+  return first || null;
+}
+
+/** Viñeta «- **Etiqueta:** valor» del «## Stack» (ambos idiomas). */
+const RX_STACK_GROUP = /^\s*[-*]\s+\*\*([^*]+?):\*\*\s*(.*)$/;
+
+/**
+ * Las viñetas etiquetadas del «## Stack» (`- **Frontend:** Angular 21…`) se
+ * convierten en los pares <dt>/<dd> de la lista por categorías del demo. Las
+ * viñetas sin etiqueta no forman parte del <dl> (se descartan, como antes).
+ */
+function stackGroups(body: string): { label: string; value: string }[] {
+  const groups: { label: string; value: string }[] = [];
+  for (const line of body.split("\n")) {
+    const m = RX_STACK_GROUP.exec(line);
+    if (!m) continue;
+    const label = (m[1] ?? "").trim();
+    const value = (m[2] ?? "").trim();
+    if (label && value) groups.push({ label, value });
+  }
+  return groups;
+}
+
+/**
+ * Chips del proyecto mencionados en el texto de una viñeta del «## Stack»:
+ * «Angular 21, Spring Boot 4.2.1…» casa con los chips Angular y Spring Boot
+ * (la versión acompaña al nombre). La frontera es estricta —lo que sigue
+ * debe ser un separador, el final de la frase o prosa en minúscula— para que
+ * «Angular» no case con «Angular CDK» ni «Vite» con «Vitest». Los chips se
+ * ordenan por primera mención y no se repiten. El texto restante NO se
+ * pinta: el Stack muestra solo tecnologías.
+ */
+function matchChips(value: string, techs: Tecnologia[]): Tecnologia[] {
+  // Los nombres más largos primero: «Docker Compose» antes que «Docker».
+  const ordered = [...techs].sort((a, b) => b.nombre.length - a.nombre.length);
+  const hits: { tech: Tecnologia; pos: number }[] = [];
+  let text = value;
+  for (const tech of ordered) {
+    const nombre = tech.nombre.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const rx = new RegExp(`(^|[\\s("(])${nombre}(\\s+\\d+(?:\\.\\d+)*)?`, "gi");
+    text = text.replace(rx, (match, pre, _ver, offset, whole) => {
+      const rest = (whole as string).slice((offset as number) + match.length);
+      const next = rest.replace(/^\s+/, "");
+      const ok = rest === "" || /^[,;+.)]/.test(next) || (/^\s/.test(rest) && /^[a-z(]/.test(next));
+      if (!ok) return match;
+      hits.push({ tech, pos: (offset as number) + (pre as string).length });
+      return (pre as string) ?? "";
+    });
+  }
+  const chips: Tecnologia[] = [];
+  for (const hit of hits.sort((a, b) => a.pos - b.pos)) {
+    if (!chips.some((c) => c.nombre === hit.tech.nombre)) chips.push(hit.tech);
+  }
+  return chips;
+}
+
 /** Las tablas se envuelven en .tw (scroll horizontal); `node` se descarta. */
 const mdComponents: Components = {
   table: ({ node: _node, ...rest }) => (
@@ -45,176 +117,249 @@ const mdComponents: Components = {
   ),
 };
 
-function prose(body: string): ReactNode {
-  // Mermaid e isoplan salen del flujo: sólo queda prosa GFM.
-  const clean = extractDiagram(extractMermaid(body).rest).rest;
+function md(text: string): ReactNode {
   return (
     <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-      {clean}
+      {text}
     </ReactMarkdown>
   );
 }
 
-function sectionNum(num: string, title: ReactNode, content: ReactNode): ReactNode {
+/** Prosa GFM: mermaid e isoplan salen del flujo, sólo queda texto. */
+function prose(body: string): ReactNode {
+  const clean = extractDiagram(extractMermaid(body).rest).rest;
+  return md(clean);
+}
+
+function section(title: ReactNode, content: ReactNode): ReactNode {
   return (
     <section className="case-study__section">
-      <h2>
-        <span className="case-study__num">{num}</span>
-        {title}
-      </h2>
+      <h2>{title}</h2>
       {content}
     </section>
   );
 }
 
-function fold(num: string, title: ReactNode, content: ReactNode): ReactNode {
+/**
+ * Fila de endpoints al estilo del demo: un <li> por método, con la ruta en
+ * <code> y la descripción en <span>. Los métodos múltiples se expanden en
+ * filas separadas (GET/POST → dos filas).
+ */
+function epRows(entries: EndpointEntry[]): ReactNode {
   return (
-    <details className="fold">
-      <summary>
-        <span className="case-study__num">{num}</span>
-        {title}
-      </summary>
-      <div>{content}</div>
-    </details>
+    <ul className="ep">
+      {entries.flatMap((entry, i) =>
+        entry.methods.map((method, j) => (
+          <li key={`${entry.route}-${i}-${j}`}>
+            <b className={method}>{method}</b>
+            <code>{entry.route}</code>
+            {entry.desc ? <span>{entry.desc}</span> : null}
+          </li>
+        )),
+      )}
+    </ul>
   );
 }
 
 /**
- * Caso de estudio dinámico: el markdown sigue siendo la fuente de verdad.
- * Orden canónico del demo — hero, enlaces, 01 tecnologías, 02 apis (pliegue),
- * 03 reto, 04 stack (pliegue), 05 arquitectura (con isograma isométrico),
- * 06 despliegue (pliegue), 07 resultados (wins) y 08 limitaciones. Si las
- * secciones no se pueden parsear, degradan a markdown normal.
+ * Endpoints: un <details> por grupo. Los grupos etiquetados con párrafos en
+ * negrita salen tal cual; la tabla suelta (shape B) se agrupa por su campo
+ * `group` con el prefijo «backend · » del demo.
  */
-export default function CaseStudy({ markdown, project }: Props) {
+function endpointsContent(api: NonNullable<ReturnType<typeof parseEndpointSection>>): ReactNode {
+  const { groups, plain, tail } = api;
+  const byGroup = new Map<string, EndpointEntry[]>();
+  for (const entry of plain) {
+    const key = entry.group ?? "";
+    const bucket = byGroup.get(key);
+    if (bucket) bucket.push(entry);
+    else byGroup.set(key, [entry]);
+  }
+  return (
+    <>
+      {groups.map((group) => (
+        <details key={group.name}>
+          <summary>{group.name}</summary>
+          {group.intro ? <p className="case-study__group-intro">{md(group.intro)}</p> : null}
+          {epRows(group.entries)}
+        </details>
+      ))}
+      {[...byGroup].map(([name, entries]) => (
+        <details key={name}>
+          <summary>{name ? `backend · ${name}` : "API"}</summary>
+          {epRows(entries)}
+        </details>
+      ))}
+      {tail ? <p className="case-study__tail">{md(tail)}</p> : null}
+    </>
+  );
+}
+
+/**
+ * Arquitectura → «Cómo funciona»: prosa, isograma dentro de .scheme, viñetas
+ * previas como ol.flow numerado y prosa final (orden del demo).
+ */
+function arquitecturaContent(body: string, title: ReactNode): ReactNode {
+  const sinMermaid = extractMermaid(body).rest;
+  const m = RX_ISO_FENCE.exec(sinMermaid);
+  let graph: Graph | null = null;
+  if (m) {
+    try {
+      graph = JSON.parse(m[1].trim()) as Graph;
+    } catch {
+      graph = null;
+    }
+  }
+  if (!m || !graph) {
+    return section(title, prose(sinMermaid));
+  }
+  const before = sinMermaid.slice(0, m.index);
+  const after = sinMermaid.slice(m.index + m[0].length);
+  const bullets: string[] = [];
+  const prosaAntes = before
+    .split("\n")
+    .filter((line) => {
+      if (!RX_BULLET.test(line)) return true;
+      bullets.push(line.replace(RX_BULLET, ""));
+      return false;
+    })
+    .join("\n");
+  return (
+    <section className="case-study__section">
+      <h2>{title}</h2>
+      {prosaAntes.trim() && prose(prosaAntes)}
+      <div className="scheme">
+        <Isoplan graph={graph} />
+      </div>
+      {bullets.length > 0 && (
+        <ol className="flow">
+          {bullets.map((bullet) => (
+            <li key={bullet}>{md(bullet)}</li>
+          ))}
+        </ol>
+      )}
+      {after.trim() && prose(after)}
+    </section>
+  );
+}
+
+/**
+ * Ficha de proyecto en el layout de la referencia
+ * (docs/style-reference/demo-fichas-proyectos.html): una única caja con h1 +
+ * lead, avisos como nota, enlaces a la demo, y las secciones del demo —Cómo
+ * funciona, Retos técnicos, Servicios y endpoints, Stack— seguidas de las del
+ * markdown original (Resultados, Limitaciones…) y el resto al final. En el
+ * «Stack» solo se pintan tecnologías: cada categoría del <dl> muestra sus
+ * chips y las categorías sin chips no aparecen. El «Despliegue» no se
+ * pinta: esa información vive en la demo y sus enlaces. El diagrama de
+ * arquitectura es el isoplan del proyecto.
+ */
+export default function CaseStudy({ project }: { project: Project }) {
+  const { t } = useLanguage();
+  const markdown = project.caseStudy;
+  if (!markdown) return null;
+
   const { avisos, body } = splitAvisos(markdown);
   const avisosLabel = RX_AVISOS_HEADING.exec(markdown)?.[1].trim() ?? "";
   const sections = splitSections(body);
 
   let endpoints: CaseStudySection | null = null;
   let reto: CaseStudySection | null = null;
-  let stack: CaseStudySection | null = null;
   let arquitectura: CaseStudySection | null = null;
-  let despliegue: CaseStudySection | null = null;
   let resultados: CaseStudySection | null = null;
   let limitaciones: CaseStudySection | null = null;
-  const servicios: CaseStudySection[] = [];
+  let stackCats: { label: string; value: string }[] = [];
   const otras: CaseStudySection[] = [];
 
   for (const sec of sections) {
+    // El «## Stack» forma UN bloque único como el demo: cada viñeta
+    // etiquetada se convierte en una categoría del <dl> que muestra SOLO
+    // sus chips de tecnologías (matchChips); la prosa de la ficha no se
+    // pinta. El «Despliegue» del markdown se descarta: esa info ya vive en
+    // la demo/enlaces del proyecto.
+    if (RX_STACK.test(sec.heading)) {
+      stackCats = stackGroups(sec.body);
+      continue;
+    }
+    // «Despliegue»/«Deployment» no se pinta: se descarta explícitamente para
+    // que no caiga en «otras» y reaparezca al final de la ficha.
+    if (RX_DESCARTADA.test(sec.heading)) continue;
     if (RX_ENDPOINTS.test(sec.heading)) endpoints = sec;
     else if (RX_RETO.test(sec.heading)) reto = sec;
-    else if (RX_STACK.test(sec.heading)) stack = sec;
     else if (RX_ARQUITECTURA.test(sec.heading)) arquitectura = sec;
-    else if (RX_SERVICIOS.test(sec.heading)) servicios.push(sec);
-    else if (RX_DESPLIEGUE.test(sec.heading)) despliegue = sec;
     else if (RX_RESULTADOS.test(sec.heading)) resultados = sec;
     else if (RX_LIMITACIONES.test(sec.heading)) limitaciones = sec;
     else otras.push(sec);
   }
 
-  // Sin despliegue (datos antiguos: desplegado ausente → true) no hay hero.
-  const desplegado = project.desplegado !== false;
-
-  // APIs: pliegue sólo si hay tabla (agrupada o suelta); la cola va dentro.
+  // El lead es el párrafo introductorio de la propia ficha; si no existe,
+  // se usa la descripción del proyecto.
+  const description = introLead(markdown) ?? project.description ?? t.noDesc;
   const api = endpoints ? parseEndpointSection(endpoints.body) : null;
-  const showApis = api !== null && (api.groups.length > 0 || api.plain.length > 0);
+  const showApis =
+    api !== null && (api.groups.length > 0 || api.plain.length > 0 || Boolean(api.tail));
+  const arquitecturaRender = arquitectura
+    ? arquitecturaContent(arquitectura.body, t.detail.secHow)
+    : null;
 
-  // Arquitectura: corte consciente de la posición alrededor del primer fence
-  // isoplan; si el JSON no se puede parsear, degrada a prosa.
-  const renderArquitectura = (): ReactNode => {
-    const serviciosProse = servicios.map((sec, i) => <div key={i}>{prose(sec.body)}</div>);
-    if (!arquitectura) {
-      if (!serviciosProse.length) return null;
-      return <section className="case-study__section">{serviciosProse}</section>;
-    }
-    const sinMermaid = extractMermaid(arquitectura.body).rest;
-    const m = RX_ISO_FENCE.exec(sinMermaid);
-    let graph: Graph | null = null;
-    if (m) {
-      try {
-        graph = JSON.parse(m[1].trim()) as Graph;
-      } catch {
-        graph = null;
-      }
-    }
-    const head = (
-      <h2>
-        <span className="case-study__num">05</span>
-        {arquitectura.heading}
-      </h2>
-    );
-    if (!m || !graph) {
-      return (
-        <section className="case-study__section">
-          {head}
-          {prose(sinMermaid)}
-          {serviciosProse}
-        </section>
-      );
-    }
-    const before = sinMermaid.slice(0, m.index);
-    const after = sinMermaid.slice(m.index + m[0].length);
-    return (
-      <section className="case-study__section">
-        {head}
-        {before.trim() && prose(before)}
-        <Isoplan graph={graph} />
-        {after.trim() && prose(after)}
-        {serviciosProse}
-      </section>
-    );
-  };
+  // Cada categoría se lleva a casa los chips que menciona su viñeta
+  // («Frontend: Angular 21…» → chip Angular); los chips que ninguna
+  // categoría menciona cierran la lista en «Otros». Las categorías sin
+  // chips no se pintan: el Stack solo muestra tecnologías.
+  const techs = project.tecnologias ?? [];
+  const catsConChips = stackCats
+    .map((g) => ({ label: g.label, chips: matchChips(g.value, techs) }))
+    .filter((g) => g.chips.length > 0);
+  const mencionados = new Set(catsConChips.flatMap((c) => c.chips.map((tc) => tc.nombre)));
+  const otrosChips = techs.filter((tc) => !mencionados.has(tc.nombre));
 
   return (
-    <>
+    <article className="case-study">
+      <h1>{project.prettyName}</h1>
+      <p className="case-study__lead">{description}</p>
       {avisos && (
-        <aside className="case-study__avisos" aria-label={avisosLabel}>
-          <ReactMarkdown remarkPlugins={[remarkGfm]} components={mdComponents}>
-            {avisos}
-          </ReactMarkdown>
+        <aside className="case-study__note" aria-label={avisosLabel}>
+          {md(avisos)}
         </aside>
       )}
-      <div className="case-study">
-        <DemoFrame
-          key={project.slug}
-          prettyName={project.prettyName}
-          enlacePage={project.enlacePage}
-          desplegado={desplegado}
-        />
-
-        <DemoLinks project={project} />
-
-        <TechSection project={project} num="01" />
-
-        {showApis && endpoints && fold("02", "APIs y endpoints", prose(endpoints.body))}
-
-        {reto && sectionNum("03", reto.heading, prose(reto.body))}
-
-        {stack && fold("04", stack.heading, prose(stack.body))}
-
-        {renderArquitectura()}
-
-        {despliegue && fold("06", despliegue.heading, prose(despliegue.body))}
-
-        {resultados && (
-          <section className="case-study__section wins">
-            <h2>
-              <span className="case-study__num">07</span>
-              {resultados.heading}
-            </h2>
-            {prose(resultados.body)}
-          </section>
-        )}
-
-        {limitaciones && sectionNum("08", limitaciones.heading, prose(limitaciones.body))}
-
-        {otras.map((sec, i) => (
-          <section className="case-study__section" key={`${sec.heading}-${i}`}>
-            {prose(sec.body)}
-          </section>
-        ))}
-      </div>
-    </>
+      <DemoLinks project={project} />
+      {arquitecturaRender}
+      {reto && section(t.detail.secChallenges, prose(reto.body))}
+      {api && showApis && endpoints ? section(t.detail.secEndpoints, endpointsContent(api)) : null}
+      {/* Stack: bloque único como el demo — SOLO tecnologías: cada categoría
+          del <dl> muestra sus chips (icono + nombre) y los chips que ninguna
+          categoría menciona cierran en «Otros»; sin prosa ni notas. */}
+      {(catsConChips.length > 0 || otrosChips.length > 0) && (
+        <section className="case-study__section case-study__stack">
+          <h2>{t.detail.stack}</h2>
+          <dl className="case-study__stack-list">
+            {catsConChips.map((g, i) => (
+              <Fragment key={`${g.label}-${i}`}>
+                <dt>{g.label}</dt>
+                <dd>
+                  <TechChips techs={g.chips} />
+                </dd>
+              </Fragment>
+            ))}
+            {otrosChips.length > 0 && (
+              <Fragment key="stack-otros">
+                <dt>{t.detail.stackOther}</dt>
+                <dd>
+                  <TechChips techs={otrosChips} />
+                </dd>
+              </Fragment>
+            )}
+          </dl>
+        </section>
+      )}
+      {resultados && section(resultados.heading, prose(resultados.body))}
+      {limitaciones && section(limitaciones.heading, prose(limitaciones.body))}
+      {otras.map((sec, i) => (
+        <section className="case-study__section" key={`${sec.heading}-${i}`}>
+          <h2>{sec.heading}</h2>
+          {prose(sec.body)}
+        </section>
+      ))}
+    </article>
   );
 }

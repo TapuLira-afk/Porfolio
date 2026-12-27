@@ -1,47 +1,48 @@
-/* Fichas de caso de estudio — tipografía base del demo + overrides neón. */
+/* Fichas de proyecto — layout de la referencia
+   (docs/style-reference/demo-fichas-proyectos.html): una única caja con h1 +
+   lead y, dentro, las secciones del demo (Cómo funciona, Retos técnicos,
+   Servicios y endpoints, Stack) y las del markdown original. */
 
+/* La caja de la ficha: mismo tratamiento que el <article> del demo, con el
+   morado profundo del sitio (--box) en lugar del void. */
 .case-study {
   overflow-wrap: anywhere;
-  gap: 2rem;
-  display: grid;
-  /* minmax(0, 1fr): la columna nunca crece con el min-content de sus
-     hijas. Sin esto, el svg del isograma (min-width: 760 px del paquete
-     isoplan) ensancha la rejilla y .world lo recorta en móvil. */
-  grid-template-columns: minmax(0, 1fr);
+  background: var(--box);
+  border: 3px solid #fff;
+  box-shadow: 8px 8px 0 var(--space-deep);
+  padding: clamp(18px, 5vw, 40px);
+  font-size: 1.125rem;
+  line-height: 1.6;
 }
 
-.case-study > .project-frame {
-  margin-top: 0;
-}
-
+/* Cabeceras pixel, como en el demo: blanco puro sobre la caja (12.6:1). */
 .case-study h1,
 .case-study h2,
 .case-study h3,
 .case-study h4 {
   font-family: var(--font-pixel);
-  text-transform: uppercase;
-  margin: 1.6rem 0 0.8rem;
-  line-height: 1.15;
+  line-height: 1.2;
+  color: var(--ink);
 }
 
-.case-study h1,
-.case-study h2 {
-  color: var(--floor);
+.case-study h1 {
+  margin: 0 0 0.5rem;
+  font-size: clamp(2.2rem, 6vw, 3.4rem);
 }
 
 .case-study h2 {
-  text-shadow: 3px 3px 0 var(--space-deep);
-  font-size: 1.6rem;
+  margin: 2.5rem 0 1rem;
+  font-size: 1.5rem;
 }
 
 .case-study h3 {
-  color: var(--lilac);
-  font-size: 1.3rem;
+  margin: 1.5rem 0 0.5rem;
+  font-size: 1.25rem;
 }
 
 .case-study h4 {
-  color: var(--lilac);
-  font-size: 1.15rem;
+  margin: 1.2rem 0 0.4rem;
+  font-size: 1.1rem;
 }
 
 .case-study > :first-child {
@@ -52,17 +53,11 @@
 .case-study ul,
 .case-study ol {
   margin: 0 0 1rem;
-  font-size: 1.15rem;
-  line-height: 1.55;
 }
 
 .case-study ul,
 .case-study ol {
   padding-left: 1.4rem;
-}
-
-.case-study li {
-  margin-bottom: 0.3rem;
 }
 
 .case-study a {
@@ -94,11 +89,11 @@
   font-family: var(--font-pixel);
   background: rgba(255, 255, 255, 0.12);
   padding: 0.05rem 0.35rem;
-  font-size: 0.9em;
+  font-size: 1em;
 }
 
 .case-study pre {
-  background: var(--void);
+  background: #17171c;
   border: 3px solid var(--space);
   margin: 0 0 1.2rem;
   padding: 1rem;
@@ -117,8 +112,6 @@
   width: 100%;
   margin: 0 0 1.2rem;
   font-size: 1rem;
-  display: block;
-  overflow-x: auto;
 }
 
 .case-study th,
@@ -135,28 +128,32 @@
   text-transform: uppercase;
 }
 
+/* Tablas envueltas en .tw (scroll horizontal); el wrapper no recorta. */
+.tw {
+  overflow-x: auto;
+}
+
 .case-study img {
   max-width: 100%;
   height: auto;
 }
 
-/* Avisos: banda dorada destacada, fuera de la rejilla de la ficha.
-   Fondo dorado SÓLIDO: con el tinte al 7 % el texto negro caía a 3.19:1
-   sobre el morado de página (AA exige 4.5). Dorado + negro = 12.2:1. */
-.case-study__avisos {
-  border: 4px solid var(--gold);
-  background: var(--gold);
-  padding: 1rem 1.2rem;
-  box-shadow: 6px 6px rgba(244, 196, 106, 0.25);
-  font-size: 1.1rem;
-  font-weight: 700;
+/* Lead: la descripción del proyecto bajo el h1 (clamp del demo). */
+.case-study__lead {
+  max-width: 56ch;
+  margin: 0 0 1.25rem;
+  font-size: 1.3rem;
 }
 
-.case-study__avisos * {
-  color: #0a0a0a;
+/* Avisos: nota lilac discreta bajo el lead (el .note del demo). */
+.case-study__note {
+  max-width: 62ch;
+  margin: 0 0 1.25rem;
+  color: var(--lilac);
+  font-size: 1.05rem;
 }
 
-.case-study__avisos > :last-child {
+.case-study__note > :last-child {
   margin-bottom: 0;
 }
 
@@ -164,13 +161,13 @@
 .case-study__diagram-status {
   color: var(--lilac);
   font-family: var(--font-pixel);
-  margin: 0 0 1.2rem;
+  margin: 0;
   font-size: 1rem;
 }
 
 /* Contenedor del isograma isométrico. */
 .case-study__isoplan {
-  margin: 0 0 1.2rem;
+  margin: 0;
 }
 
 /* El paquete trae --iso-muted: #6b7280 (4.09:1 sobre #070b0c, falla AA a
@@ -194,244 +191,201 @@
   height: auto;
 }
 
-/* Secciones numeradas y pliegues: misma caja neón. El ritmo vertical lo
-   pone ÚNICAMENTE el gap de la rejilla (.case-study): ningún margen extra,
-   si no cada caja se separa de la siguiente a su antojo. */
-.case-study__section,
-details.fold {
-  background: #0a0a0a;
-  border: 3px solid #fff;
-  box-shadow: 6px 6px 0 #3a14c8;
-  line-height: 1.7;
+/* Diagrama: caja oscura con el isograma centrado (el .scheme del demo).
+   overflow-x para móviles: el svg del paquete exige ~760 px. */
+.case-study .scheme {
+  overflow-x: auto;
+  background: #17171c;
+  padding: 12px;
+  margin: 0 0 16px;
 }
 
-/* Relleno interno: el contenido ya no toca el borde de 3 px. */
-.case-study__section {
-  padding: 1.25rem 1.5rem;
+.case-study .scheme svg {
+  display: block;
+  margin: auto;
 }
 
-/* Cabeceras 01–08 unificadas: el h2 de tecnologías (01) hereda el mismo
-   tratamiento que las secciones (03/05/07/08); el pliegue (02/04/06) se
-   alinea con el bloque de abajo. margin-inline negativo: el trazo
-   punteado llega al borde de la caja, igual que el del summary abierto. */
-.case-study__section h2,
-.case-study .project-tech h2 {
-  margin-top: 0;
-  margin-inline: -1.5rem;
-  padding-inline: 1.5rem;
-  color: #c9a6ff;
-  border-bottom: 3px dashed #5a2bff;
-  padding-bottom: 0.5rem;
-  display: flex;
-  gap: 0.6rem;
-}
-
-.case-study__section,
-.case-study__avisos {
-  font-size: 1rem;
-}
-
-/* Número de sección (01…08) en h2 y summaries. */
-.case-study__num {
-  font-family: var(--font-pixel);
-  color: var(--gold);
-  flex: 0 0 auto;
-}
-
-/* Pliegues: summary como cabecera con +/−. */
-details > summary {
-  cursor: pointer;
-  background: #0a0a0a;
-  border: 3px solid #fff;
-  padding: 0.9rem 1.25rem;
-}
-
-details.fold[open] {
-  background: #0a0a0a;
-  padding-bottom: 1.25rem;
-}
-
-/* Contenido del pliegue alineado con el texto del summary (1.5 rem). */
-details.fold > :not(summary) {
-  margin-inline: 1.5rem;
-}
-
-details.fold > summary {
+/* Flujo numerado: las viñetas previas al diagrama salen como tarjetas
+   (el ol.flow del demo), con su contador pixel y filete juice. */
+.case-study .flow {
   list-style: none;
-  display: flex;
-  align-items: center;
-  gap: 0.6rem;
-  background: none !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  padding: 1.25rem 1.5rem !important;
-  margin: 0;
-  text-transform: uppercase;
+  padding: 0;
+  margin: 0 0 16px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 12px;
+  counter-reset: n;
 }
 
-summary::-webkit-details-marker {
+.case-study .flow li {
+  border-top: 6px solid var(--juice);
+  background: #17171c;
+  padding: 12px;
+  margin: 0;
+  counter-increment: n;
+}
+
+.case-study .flow li::before {
+  content: counter(n);
+  display: block;
+  font-family: var(--font-pixel);
+  font-size: 2rem;
+  line-height: 1.2;
+  color: var(--juice);
+}
+
+.case-study .flow li p {
+  margin: 0;
+}
+
+/* Pliegues de endpoints: un <details> por grupo, borde blanco y summary
+   pixel sobre morado profundo (sin marcadores ni +/−). */
+.case-study details {
+  border: 3px solid #fff;
+  margin: 0 0 12px;
+}
+
+.case-study summary {
+  cursor: pointer;
+  padding: 10px 14px;
+  background: var(--space-deep);
+  font-family: var(--font-pixel);
+  font-size: 1.2rem;
+  line-height: 1.2;
+  list-style: none;
+}
+
+.case-study summary::-webkit-details-marker {
   display: none;
 }
 
-details.fold > summary::after {
-  content: "+";
-  margin-left: auto;
-  background: #5a2bff;
-  color: #fff;
-  width: 2rem;
-  height: 2rem;
-  display: grid;
-  place-items: center;
-  box-shadow: 3px 3px 0 #fff;
+.case-study summary::marker {
+  content: "";
 }
 
-details.fold[open] > summary::after {
-  content: "−";
+.case-study summary:focus-visible {
+  outline: 3px dashed var(--lilac);
+  outline-offset: 2px;
 }
 
-details.fold[open] > summary {
-  border-bottom: 3px dashed #5a2bff !important;
+/* Intro del grupo (párrafo tras el summary) alineada con las filas ep. */
+.case-study__group-intro {
+  margin: 10px 14px 6px;
 }
 
-/* Tipografía de las 8 cabeceras numeradas: idéntica en h2 de sección,
-   h2 de tecnologías y summary de pliegue (mismo tamaño, peso, color,
-   mayúsculas y sombra neón). */
-.case-study__section h2,
-.case-study .project-tech h2,
-details.fold > summary {
-  font-family: var(--font-pixel) !important;
-  font-size: 1.4rem !important;
-  color: #c9a6ff !important;
-  text-transform: uppercase;
-  font-weight: 700;
-  text-shadow: 3px 3px 0 var(--space-deep);
-}
-
-/* Tablas dentro de pliegues y .tw (scroll horizontal). */
-.tw {
-  overflow-x: auto;
-}
-
-details h3 {
-  font-family: var(--font-pixel);
-  color: #c9a6ff;
-  margin: 1.5rem 0 0.5rem;
-}
-
-details table {
-  width: 100%;
-  border-collapse: collapse;
-  font-size: 0.95rem;
-}
-
-details th {
-  background: #5a2bff;
-  text-align: left;
-}
-
-details th,
-details td {
-  border: 2px solid #3a14c8;
-  padding: 0.45rem 0.6rem;
-  vertical-align: top;
-}
-
-details code {
-  white-space: nowrap;
-}
-
-details th,
-details td:nth-child(2) {
-  white-space: nowrap;
-  word-break: normal;
-  overflow-wrap: normal;
-}
-
-/* Tecnologías dentro de la ficha. */
-.case-study .project-tech {
-  background: #0a0a0a !important;
-  border: 3px solid #fff !important;
-  outline: 0 !important;
-  box-shadow: 6px 6px 0 #3a14c8 !important;
-  padding: 1.25rem 1.5rem !important;
-}
-
-.project-tech::before,
-.project-tech::after {
-  content: none !important;
-}
-
-/* Resultados: tarjetas wins en rejilla. */
-.wins ul {
+/* Filas de endpoints (el .ep del demo): un <li> por método — método en
+   negrita con su color, ruta en <code> y descripción en <span>. */
+.case-study .ep {
   list-style: none;
-  padding: 0;
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-  gap: 0.75rem;
-}
-
-.wins li {
-  border: 2px solid #c9a6ff;
-  border-top: 8px solid #1fb5ad;
-  padding: 0.75rem;
-}
-
-/* Placeholder de carga de la demo bajo demanda. */
-.demo-shot {
-  border: 2px dashed currentColor;
-  aspect-ratio: 16/7;
-  display: grid;
-  place-items: center;
-  text-align: center;
-  padding: 1rem;
-  margin: 1rem 0;
-}
-
-.project-demo-load {
-  background: var(--void);
-  border: 3px solid var(--space);
-  box-shadow: 4px 4px var(--space-deep);
-  color: var(--ink);
-  font-family: var(--font-pixel);
-  text-transform: uppercase;
-  cursor: pointer;
-  align-items: center;
-  gap: 0.6rem;
-  padding: 0.8rem 1.4rem;
-  font-size: clamp(0.9rem, 2.4vw, 1.15rem);
-  transition:
-    transform 0.1s steps(2),
-    box-shadow 0.1s steps(2);
-  display: inline-flex;
-}
-
-.project-demo-load:is(:hover, :focus-visible) {
-  box-shadow:
-    inset 2px 2px 0 #fff3,
-    2px 2px var(--space-deep);
-  transform: translate(2px, 2px);
-}
-
-.project-demo-load:active {
-  box-shadow: none;
-  transform: translate(4px, 4px);
-}
-
-/* Enlaces de la ficha (demo / código) bajo la descripción. */
-.demo-links {
-  margin: 0.5rem 0 2rem;
-}
-
-/* Dentro de la rejilla .case-study el ritmo lo pone el gap: sin márgenes
-   propios, si no se cuela un hueco distinto entre cada par de cajas. */
-.case-study .demo-links {
   margin: 0;
+  padding: 4px 14px;
 }
 
+.case-study .ep li {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  padding: 8px 0;
+  margin: 0;
+  border-bottom: 1px solid #333;
+}
+
+.case-study .ep li:last-child {
+  border-bottom: 0;
+}
+
+.case-study .ep b {
+  width: 64px;
+  color: var(--juice);
+}
+
+.case-study .ep .POST {
+  color: var(--gold);
+}
+
+.case-study .ep .PUT {
+  color: var(--lilac);
+}
+
+.case-study .ep .DELETE {
+  color: #ff6b75;
+}
+
+.case-study .ep code {
+  background: none;
+  border: 0;
+  padding: 0;
+  overflow-wrap: anywhere;
+}
+
+.case-study .ep span {
+  color: #cdd2d9;
+}
+
+/* Párrafo final tras los pliegues (notas de compatibilidad, etc.). */
+.case-study__tail {
+  margin: 12px 14px;
+}
+
+/* Lista del stack por categorías (el <dl> del demo): cada <dd> muestra SOLO
+   los chips de sus tecnologías — icono + nombre —; sin texto ni notas. En
+   móvil pasa a una columna (etiqueta encima del valor). */
+.case-study__stack-list {
+  display: grid;
+  grid-template-columns: 110px 1fr;
+  gap: 8px 12px;
+  margin: 14px 0 0;
+  font-size: 1rem;
+}
+
+.case-study__stack-list dt {
+  color: var(--lilac);
+  font-weight: 700;
+}
+
+.case-study__stack-list dd {
+  margin: 0;
+  min-width: 0;
+}
+
+/* Chips dentro de cada categoría: el lenguaje visual de los chips del
+   proyecto, a escala de fila. */
+.case-study__stack-chips {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-study__stack-chips li {
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 1.15rem;
+  line-height: 1.2;
+}
+
+.case-study__stack-chips .tech-logo {
+  width: 1.15rem;
+  height: 1.15rem;
+}
+
+@media (max-width: 480px) {
+  .case-study__stack-list {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}
+
+/* Enlaces de la ficha (demo / código) bajo el lead. */
 .demo-links {
   display: flex;
-  gap: 1rem;
+  gap: 1rem 1.6rem;
   flex-wrap: wrap;
+  margin: 0.5rem 0 0;
 }
 
 /* Revelado al hacer scroll (progressive enhancement). */
@@ -448,9 +402,8 @@ details td:nth-child(2) {
 
 @media (prefers-reduced-motion: no-preference) {
   @supports (animation-timeline: view()) {
-    .case-study__apis,
     .case-study__section,
-    details.fold {
+    .case-study details {
       animation-duration: auto;
       animation-timing-function: linear;
       animation-delay: 0s;
@@ -462,11 +415,5 @@ details td:nth-child(2) {
       animation-timeline: view();
       animation-range: entry entry 55%;
     }
-  }
-}
-
-@media (max-width: 600px) {
-  .wins ul {
-    grid-template-columns: 1fr;
   }
 }

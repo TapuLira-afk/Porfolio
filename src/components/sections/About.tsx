@@ -11,7 +11,7 @@ export default function About() {
   const { shown, done } = useTypewriter(t.intro);
   return (
     <>
-      <DialogBox label={profile.short}>
+      <DialogBox label={profile.short} className="is-void">
         <p className="dialog-text about-intro">
           <span>{t.intro}</span>
           <span aria-hidden="true">

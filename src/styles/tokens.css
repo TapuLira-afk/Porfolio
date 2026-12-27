@@ -1,5 +1,8 @@
 :root {
   --void: #0a0a0a;
+  /* Color de las cajas de contenido (diálogos, tarjetas, bloques de código).
+     Excepción: el diálogo de presentación «sobre mí» conserva --void. */
+  --box: #1b1238;
   --ink: #ffffff;
   --space: #5a2bff;
   --space-deep: #3a14c8;

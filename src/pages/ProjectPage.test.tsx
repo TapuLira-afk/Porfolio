@@ -1,13 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 
 vi.mock("../hooks/useProjects", () => ({ useProjects: vi.fn() }));
 
 // Stub de la ficha: pinta el markdown recibido sin arrastrar react-markdown a
 // estos tests. Intercepta también el import() diferido del lazy() de ProjectPage.
 vi.mock("../components/case-study/CaseStudy", () => ({
-  default: ({ markdown }: { markdown: string }) => (
-    <div data-testid="case-study-stub">{markdown}</div>
+  default: ({ project }: { project: Project }) => (
+    <div data-testid="case-study-stub">{project.caseStudy ?? ""}</div>
   ),
 }));
 
@@ -95,45 +95,42 @@ describe("ProjectPage (botones de mando)", () => {
 });
 
 describe("ProjectPage (proyecto no desplegado)", () => {
-  it("con desplegado=false oculta el marco de la demo y el botón 'ver demo'", () => {
+  it("con desplegado=false no hay demo embebida ni enlace «ver demo»", () => {
     hook.mockReturnValue({
       status: "success",
       projects: [{ ...project, enlacePage: "p", desplegado: false }],
       retry: vi.fn(),
     });
     render(<ProjectPage slug="armeria" />);
-    // Sin despliegue no se pinta ninguna pantalla de demo...
+    // La demo ya no se embebe nunca: sin marco ni iframe...
     expect(document.querySelector(".project-frame")).toBeNull();
     expect(document.querySelector("iframe")).toBeNull();
+    // ...y sin despliegue tampoco aparece el enlace «ver demo».
     expect(screen.queryByText("ver demo")).toBeNull();
-    // ...ni placeholder de carga bajo demanda.
-    expect(screen.queryByRole("button", { name: es.detail.loadDemo })).toBeNull();
     // ...pero la ficha sigue abierta: título, descripción y botón de código.
     expect(screen.getByText("Armeria")).toBeTruthy();
     expect(screen.getByText("A")).toBeTruthy();
     expect(screen.getByText("ver código")).toBeTruthy();
   });
 
-  it("con desplegado=true la demo es bajo demanda: placeholder y, al pulsar, el iframe", () => {
+  it("con desplegado=true la demo se accede por el enlace «ver demo», sin iframe", () => {
     hook.mockReturnValue({
       status: "success",
       projects: [{ ...project, enlacePage: "p", desplegado: true }],
       retry: vi.fn(),
     });
     render(<ProjectPage slug="armeria" />);
-    // Al renderizar NO hay iframe: solo el placeholder con su botón de carga.
+    // La demo ya no se embebe: nunca hay iframe ni marco de demo.
     expect(document.querySelector("iframe")).toBeNull();
-    const loadBtn = screen.getByRole("button", { name: es.detail.loadDemo });
-    // Tras el click, el iframe se monta dentro del mismo marco de la demo.
-    fireEvent.click(loadBtn);
-    const iframe = document.querySelector("iframe");
-    expect(iframe).toBeTruthy();
-    expect(iframe?.getAttribute("src")).toBe("p");
-    // El enlace externo «ver demo» no cambia.
-    expect(screen.getByText("ver demo")).toBeTruthy();
+    expect(document.querySelector(".project-frame")).toBeNull();
+    // El acceso sigue siendo el enlace externo «ver demo».
+    const demo = screen.getByText("ver demo").closest("a");
+    expect(demo).not.toBeNull();
+    expect(demo?.getAttribute("href")).toBe("p");
+    expect(demo?.getAttribute("target")).toBe("_blank");
   });
 
-  it("sin el campo desplegado (datos antiguos) la demo sigue siendo bajo demanda", () => {
+  it("sin el campo desplegado (datos antiguos) el enlace «ver demo» sigue apareciendo", () => {
     hook.mockReturnValue({
       status: "success",
       projects: [{ ...project, enlacePage: "p" }],
@@ -141,16 +138,12 @@ describe("ProjectPage (proyecto no desplegado)", () => {
     });
     render(<ProjectPage slug="armeria" />);
     expect(document.querySelector("iframe")).toBeNull();
-    const loadBtn = screen.getByRole("button", { name: es.detail.loadDemo });
-    fireEvent.click(loadBtn);
-    const iframe = document.querySelector("iframe");
-    expect(iframe).toBeTruthy();
-    expect(iframe?.getAttribute("src")).toBe("p");
+    expect(screen.getByText("ver demo").closest("a")?.getAttribute("href")).toBe("p");
   });
 });
 
 describe("ProjectPage (ficha de caso de estudio)", () => {
-  it("con caseStudy la demo y las tecnologías viven dentro de la ficha: fuera no se pintan", async () => {
+  it("con caseStudy el título, la descripción, la demo y las tech viven dentro de la ficha: fuera no se pintan", async () => {
     hook.mockReturnValue({
       status: "success",
       projects: [
@@ -162,16 +155,17 @@ describe("ProjectPage (ficha de caso de estudio)", () => {
     // lazy + Suspense: el stub aparece al resolverse la importación diferida.
     const stub = await screen.findByTestId("case-study-stub");
     expect(stub.textContent).toBe("## Ficha de prueba");
-    const desc = document.querySelector(".project-desc");
-    expect(desc).toBeTruthy();
-    // Orden en el DOM: descripción < ficha.
-    expect(desc!.compareDocumentPosition(stub) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    // La delegación: demo y tech ya NO se pintan fuera (viven dentro de CaseStudy).
+    // La delegación es total: h1, descripción, demo y tech ya NO se pintan
+    // fuera — CaseStudy los lleva dentro de su propia caja.
+    expect(document.querySelector(".project-title")).toBeNull();
+    expect(document.querySelector(".project-desc")).toBeNull();
     expect(document.querySelector(".project-frame")).toBeNull();
     expect(document.querySelector(".project-tech")).toBeNull();
+    // Fuera sólo queda el enlace de volver.
+    expect(screen.getByText(es.detail.back)).toBeTruthy();
   });
 
-  it("sin caseStudy la demo y las tecnologías se pintan fuera como siempre", () => {
+  it("sin caseStudy las tecnologías y los enlaces se pintan fuera como siempre", () => {
     hook.mockReturnValue({
       status: "success",
       projects: [project],
@@ -180,8 +174,10 @@ describe("ProjectPage (ficha de caso de estudio)", () => {
     render(<ProjectPage slug="armeria" />);
     expect(screen.queryByTestId("case-study-stub")).toBeNull();
     expect(document.querySelector(".case-study")).toBeNull();
-    // Sin ficha, ProjectPage conserva la demo y las tech en su sitio.
-    expect(document.querySelector(".project-frame")).toBeTruthy();
+    // Sin ficha, ProjectPage conserva tech y enlaces en su sitio; la demo
+    // ya no se embebe (sin marco ni iframe).
+    expect(document.querySelector(".project-frame")).toBeNull();
+    expect(document.querySelector("iframe")).toBeNull();
     expect(document.querySelector(".project-tech")).toBeTruthy();
   });
 });

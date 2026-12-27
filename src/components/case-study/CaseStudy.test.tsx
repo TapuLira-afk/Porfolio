@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import CaseStudy from "./CaseStudy";
 import type { Project } from "../../types/projects";
 import { LanguageProvider } from "../../i18n/LanguageContext";
@@ -25,7 +25,11 @@ const project: Project = {
   desplegado: true,
   imgUserUrl: "https://example.com/demo.png",
   nameUserUrl: "https://github.com/TapuLira-afk",
-  tecnologias: [{ nombre: "Angular", svgPath: "M0 0h24v24H0z", hex: "#dd0031" }],
+  tecnologias: [
+    { nombre: "Angular", svgPath: "M0 0h24v24H0z", hex: "#dd0031" },
+    { nombre: "React", svgPath: "M0 0h24v24H0z", hex: "#61dafb" },
+    { nombre: "Vite", svgPath: "M0 0h24v24H0z", hex: "#646cff" },
+  ],
   caseStudy: `# Demo
 Intro.
 
@@ -36,16 +40,23 @@ Intro.
 El reto.
 
 ## Stack
-- Uno
+- PilaZeta
+- **Frontend:** React 19, Vite; el estilo vive en SASS.
+- **Testing:** JUnit 5 y Playwright, sin chips del proyecto.
+
+Explicación del stack.
 
 ## Arquitectura
-La prosa.
+La prosa antes.
+
+- **Frontend:** Uno.
+- **Backend:** Dos.
 
 \`\`\`isoplan
 { "nodes": [ { "id": "a", "label": "A" } ] }
 \`\`\`
 
-Más prosa.
+Más prosa después.
 
 ## Endpoints
 
@@ -72,120 +83,130 @@ function renderCaseStudy(override: Partial<Project> = {}) {
   const merged = { ...project, ...override };
   return render(
     <LanguageProvider>
-      <CaseStudy markdown={merged.caseStudy ?? ""} project={merged} />
+      <CaseStudy project={merged} />
     </LanguageProvider>,
   );
 }
 
 afterEach(cleanup);
 
-describe("CaseStudy (fichas de estudio)", () => {
-  it("renderiza la ficha completa en el orden del demo, numerada 01–08", () => {
+describe("CaseStudy (layout del demo)", () => {
+  it("abre la caja con h1 y el lead dentro del artículo", () => {
     const { container } = renderCaseStudy();
-    const secs = [...container.querySelectorAll(".case-study__num")].map((el) =>
-      (el.parentElement?.textContent ?? "").replace(/\s+/g, ""),
+    const article = container.querySelector("article.case-study");
+    expect(article).not.toBeNull();
+    expect(article?.querySelector("h1")?.textContent).toBe("Demo");
+    // El lead es el párrafo introductorio de la ficha («Intro.»), no el
+    // campo description del proyecto («Resumen corto.»).
+    expect(article?.querySelector(".case-study__lead")?.textContent).toBe("Intro.");
+  });
+
+  it("el lead cae al description del proyecto si la ficha no trae intro", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: `# Demo\n\n## Reto y rol\nEl reto.\n`,
+    });
+    expect(container.querySelector(".case-study__lead")?.textContent).toBe(project.description);
+  });
+
+  it("ordena las secciones como el demo: cómo funciona, retos, endpoints, stack y el resto", () => {
+    const { container } = renderCaseStudy();
+    const headings = [...container.querySelectorAll("h2")].map((h) =>
+      (h.textContent ?? "").replace(/\s+/g, " ").trim(),
     );
-    expect(secs).toEqual([
-      "01Tecnologías",
-      "02APIsyendpoints",
-      "03Retoyrol",
-      "04Stack",
-      "05Arquitectura",
-      "06Despliegue",
-      "07Resultados",
-      "08Limitacionesysiguientespasos",
+    expect(headings).toEqual([
+      en.detail.secHow,
+      en.detail.secChallenges,
+      en.detail.secEndpoints,
+      en.detail.stack,
+      "Resultados",
+      "Limitaciones y siguientes pasos",
     ]);
   });
 
-  it("coloca los avisos como aside destacado antes de la primera sección", () => {
+  it("pinta los avisos como nota antes de los enlaces y el resto de la ficha", () => {
     const { container } = renderCaseStudy();
-    const aside = container.querySelector(".case-study__avisos");
-    expect(aside).not.toBeNull();
-    expect(aside?.textContent).toContain("Aviso de prueba");
-    const firstHeading = container.querySelector("h2");
-    expect(firstHeading).not.toBeNull();
+    const note = container.querySelector(".case-study__note");
+    expect(note).not.toBeNull();
+    expect(note?.textContent).toContain("Aviso de prueba");
+    const links = container.querySelector(".demo-links");
+    expect(links).not.toBeNull();
     expect(
-      (aside?.compareDocumentPosition(firstHeading as Node) ?? 0) &
-        Node.DOCUMENT_POSITION_FOLLOWING,
+      (note?.compareDocumentPosition(links as Node) ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
   });
 
-  it("numera la sección de tecnologías como 01 con sus logos", () => {
+  it("no embebe la demo: dentro de la caja solo hay los enlaces del proyecto", () => {
     const { container } = renderCaseStudy();
-    const tech = container.querySelector(".project-tech");
-    expect(tech).not.toBeNull();
-    expect(tech?.querySelector(".case-study__num")?.textContent).toBe("01");
-    expect(tech?.querySelectorAll(".tech-logo").length).toBeGreaterThan(0);
+    // La demo ya no se embebe en un iframe: sin marco ni pantalla propia.
+    expect(container.querySelector(".project-frame")).toBeNull();
+    expect(container.querySelector("iframe")).toBeNull();
+    const links = container.querySelector(".demo-links");
+    expect(links?.querySelectorAll("a").length).toBe(2);
+    expect(links?.textContent).toContain(en.detail.code);
   });
 
-  it("renderiza APIs, Stack y Despliegue como pliegues (details.fold)", () => {
+  it("renderiza «cómo funciona» con isograma en .scheme y viñetas como ol.flow", async () => {
     const { container } = renderCaseStudy();
-    const folds = [...container.querySelectorAll("details.fold")];
-    expect(folds.length).toBe(3);
-    expect(folds[0].querySelector("summary")?.textContent).toContain("02");
-    expect(folds[0].querySelectorAll(".tw").length).toBe(1);
-    expect(folds[1].querySelector("summary")?.textContent).toContain("04");
-    expect(folds[2].querySelector("summary")?.textContent).toContain("06");
-    fireEvent.click(folds[0].querySelector("summary") as Element);
-    expect((folds[0] as HTMLDetailsElement).open).toBe(true);
-  });
-
-  it("pinta el isograma dentro de la sección de arquitectura con su grafo", async () => {
-    renderCaseStudy();
+    expect(screen.getByText("La prosa antes.")).not.toBeNull();
+    const scheme = container.querySelector(".case-study .scheme");
+    expect(scheme).not.toBeNull();
     const iso = await screen.findByTestId("isoplan");
+    expect(scheme?.contains(iso)).toBe(true);
     expect(iso.textContent).toContain('"nodes"');
-    expect(screen.getByText("La prosa.")).not.toBeNull();
-    expect(screen.getByText("Más prosa.")).not.toBeNull();
+    const flow = container.querySelector(".case-study ol.flow");
+    expect(flow).not.toBeNull();
+    expect(flow?.querySelectorAll("li").length).toBe(2);
+    expect(flow?.textContent).toContain("Frontend:");
+    expect(screen.getByText("Más prosa después.")).not.toBeNull();
   });
 
-  it("degrada la arquitectura a prosa cuando no hay bloque isoplan", () => {
+  it("degrada «cómo funciona» a prosa cuando no hay bloque isoplan", () => {
     const { container } = renderCaseStudy({
       caseStudy: project.caseStudy?.replace(/```isoplan[\s\S]*?```\n/, ""),
     });
     expect(container.querySelector('[data-testid="isoplan"]')).toBeNull();
-    expect(screen.getByText("La prosa.")).not.toBeNull();
+    expect(container.querySelector(".case-study .scheme")).toBeNull();
+    expect(screen.getByText("La prosa antes.")).not.toBeNull();
   });
 
-  it("elimina el diagrama del resto numerado aunque no haya arquitectura", () => {
-    const { container } = renderCaseStudy({
-      caseStudy: `# Demo
-
-## Arquitectura
-\`\`\`isoplan
-{ "nodes": [] }
-\`\`\`
-
-## Endpoints
-
-| Método | Ruta | Descripción |
-| --- | --- | --- |
-| \`GET\` | \`/api/x\` | X |
-`,
-    });
-    expect(container.textContent).not.toContain("nodes");
-  });
-
-  it("no renderiza mermaid: el código se retira del flujo", () => {
+  it("retira el mermaid del flujo en cualquier sección", () => {
     const { container } = renderCaseStudy({
       caseStudy: project.caseStudy?.replace(
-        "## Arquitectura\nLa prosa.",
-        "## Arquitectura\n```mermaid\nflowchart TD\nA-->B\n```\nLa prosa.",
+        "## Arquitectura\nLa prosa antes.",
+        "## Arquitectura\n```mermaid\nflowchart TD\nA-->B\n```\nLa prosa antes.",
       ),
     });
-    expect(container.querySelector(".case-study__mermaid")).toBeNull();
     expect(container.textContent).not.toContain("flowchart TD");
-    expect(screen.getByText("La prosa.")).not.toBeNull();
+    expect(screen.getByText("La prosa antes.")).not.toBeNull();
   });
 
-  it("renderiza los resultados como tarjetas wins y las limitaciones como markdown", () => {
+  it("«retos técnicos» sale como prosa, sin tarjetas", () => {
     const { container } = renderCaseStudy();
-    const wins = container.querySelector("section.wins");
-    expect(wins).not.toBeNull();
-    expect(within(wins as HTMLElement).getByText("Éxito uno")).not.toBeNull();
-    expect(screen.getByText("Limitación final.")).not.toBeNull();
+    expect(screen.getByText(en.detail.secChallenges)).not.toBeNull();
+    expect(screen.getByText("El reto.")).not.toBeNull();
+    expect(container.querySelector(".case-study__section .grid")).toBeNull();
   });
 
-  it("no muestra el pliegue de APIs cuando la ficha no trae tabla de endpoints", () => {
+  it("«servicios y endpoints» agrupa en <details> con filas ep por método", () => {
+    const { container } = renderCaseStudy();
+    expect(screen.getByText(en.detail.secEndpoints)).not.toBeNull();
+    const details = container.querySelector(".case-study details");
+    expect(details).not.toBeNull();
+    // El summary lleva sólo el nombre del grupo (estilo demo).
+    expect(details?.querySelector("summary")?.textContent).toBe("tickets-service");
+    const row = details?.querySelector(".ep li");
+    expect(row?.querySelector("b")?.textContent).toBe("GET");
+    expect(row?.querySelector("code")?.textContent).toBe("/api/tickets");
+    expect(row?.querySelector("span")?.textContent).toBe("Lista tickets");
+    // La nota final tras la tabla se conserva.
+    expect(container.querySelector(".case-study__tail")?.textContent).toContain(
+      "Documentación Swagger.",
+    );
+    fireEvent.click(details?.querySelector("summary") as Element);
+    expect((details as HTMLDetailsElement).open).toBe(true);
+  });
+
+  it("no pinta la sección de endpoints cuando la ficha no trae tabla", () => {
     const { container } = renderCaseStudy({
       caseStudy: `# Demo
 
@@ -193,22 +214,73 @@ describe("CaseStudy (fichas de estudio)", () => {
 El reto.
 
 ## Stack
-- Uno
+- PilaZeta
 `,
     });
-    const nums = [...container.querySelectorAll(".case-study__num")].map((el) => el.textContent);
-    expect(nums).not.toContain("02");
-    expect(nums).toContain("03");
+    expect(screen.queryByText(en.detail.secEndpoints)).toBeNull();
+    expect(container.querySelectorAll("details").length).toBe(0);
   });
 
-  it("muestra la demo como hero con botón de carga y los enlaces del proyecto", () => {
+  it("cada categoría del <dl> muestra SOLO sus chips: sin texto de la viñeta", () => {
     const { container } = renderCaseStudy();
-    const frame = container.querySelector(".project-frame");
-    expect(frame).not.toBeNull();
-    expect(frame?.querySelector(".project-demo-load")?.textContent).toBe(en.detail.loadDemo);
-    const links = container.querySelector(".demo-links");
-    expect(links).not.toBeNull();
-    expect(links?.querySelectorAll("a").length).toBe(2);
-    expect(links?.textContent).toContain(en.detail.code);
+    const dl = container.querySelector(".case-study__stack-list");
+    expect(dl).not.toBeNull();
+    // La viñeta «React 19, Vite; el estilo vive en SASS.» deja únicamente
+    // sus chips (React, Vite); ni la versión ni la prosa se pintan.
+    const kids = [...(dl as Element).children];
+    const iFront = kids.findIndex((el) => el.tagName === "DT" && el.textContent === "Frontend");
+    expect(iFront).toBeGreaterThanOrEqual(0);
+    const dd = kids[iFront + 1] as Element;
+    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+      (li) => li.textContent,
+    );
+    expect(chips).toEqual(["React", "Vite"]);
+    expect(dd.querySelectorAll(".tech-logo").length).toBe(2);
+    expect(dd.textContent).not.toContain("SASS");
+    expect(dd.textContent).not.toContain("React 19");
+    // Una categoría cuya viñeta no menciona ningún chip («Testing») no se
+    // pinta: el Stack solo muestra tecnologías.
+    expect(container.textContent).not.toContain("Testing");
+    // La sección «{ tecnologías }» desaparece: no hay bloque de chips suelto.
+    expect(container.querySelector(".case-study .project-tech")).toBeNull();
+    expect(container.querySelector(".case-study__num")).toBeNull();
+  });
+
+  it("los chips sin categoría cierran en «Otros»; la prosa del stack NO se pinta", () => {
+    const { container } = renderCaseStudy();
+    const dl = container.querySelector(".case-study__stack-list") as Element;
+    const kids = [...dl.children];
+    const iOtros = kids.findIndex(
+      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    );
+    expect(iOtros).toBeGreaterThanOrEqual(0);
+    // Angular no se menciona en ninguna viñeta: vive solo en «Otros».
+    const ddOtros = kids[iOtros + 1] as Element;
+    const chipsOtros = [...ddOtros.querySelectorAll(".case-study__stack-chips li")].map(
+      (li) => li.textContent,
+    );
+    expect(chipsOtros).toEqual(["Angular"]);
+    // La viñeta sin etiqueta «PilaZeta» sigue descartada.
+    expect(container.textContent).not.toContain("PilaZeta");
+    // El Stack va SOLO con tecnologías: la prosa («Explicación del stack.»)
+    // no se pinta ni como nota ni en otro lugar de la ficha.
+    expect(container.textContent).not.toContain("Explicación del stack.");
+    // El <dl> vive dentro del bloque «Stack», y dentro no queda prosa.
+    const stack = container.querySelector(".case-study__stack");
+    expect(stack).not.toBeNull();
+    expect(stack?.querySelector("h2")?.textContent).toBe(en.detail.stack);
+    expect(stack?.contains(dl)).toBe(true);
+    expect(stack?.querySelector("p")).toBeNull();
+  });
+
+  it("el «Despliegue» del markdown se descarta; Resultados y Limitaciones cierran la ficha", () => {
+    const { container } = renderCaseStudy();
+    // Ni encabezado ni contenido: la sección de despliegue ya no se pinta.
+    expect(container.textContent).not.toContain("Docker Compose.");
+    expect(screen.queryByText("Despliegue")).toBeNull();
+    expect(screen.getByText("Éxito uno")).not.toBeNull();
+    expect(screen.getByText("Limitación final.")).not.toBeNull();
+    const h2s = [...container.querySelectorAll("h2")].map((h) => h.textContent);
+    expect(h2s.slice(-2)).toEqual(["Resultados", "Limitaciones y siguientes pasos"]);
   });
 });

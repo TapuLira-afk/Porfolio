@@ -1,3 +1,71 @@
+/* Fondo pixel-art: los objetos tech (Tux, GitHub, VS Code, Arch, «ASCII» y el
+   logo) son sprites PNG monocromos en lavanda con fondo transparente, tomadas
+   de docs/style-reference/objetos/ y esparcidas por los bordes de la pantalla;
+   las estrellas pixel parpadean entre medias. Los sprites se escalan con
+   image-rendering: pixelated para conservar sus bordes duros. */
+import arch from "../../assets/objetos/arch.png";
+import ascii from "../../assets/objetos/ascii.png";
+import github from "../../assets/objetos/github.png";
+import logoMorado from "../../assets/objetos/logo_morado.png";
+import tux from "../../assets/objetos/tux.png";
+import vscode from "../../assets/objetos/vscode.png";
+
+type Placement = {
+  src: string;
+  w: number;
+  h: number;
+  style: React.CSSProperties;
+};
+
+/* La capa es fixed, así que solo los márgenes del viewport quedan libres
+   sobre el morado: los sprites van a las bandas laterales y a la franja
+   inferior (la columna central la ocupan las cajas de contenido). Tux se
+   repite en pequeño para equilibrar izquierda/derecha. */
+const placements: Placement[] = [
+  {
+    src: tux,
+    w: 332,
+    h: 400,
+    style: { left: "1.5%", top: "16%", width: 62, transform: "rotate(-7deg)" },
+  },
+  {
+    src: github,
+    w: 400,
+    h: 400,
+    style: { left: "1.5%", top: "52%", width: 68, transform: "rotate(-6deg)" },
+  },
+  {
+    src: arch,
+    w: 396,
+    h: 396,
+    style: { left: "13%", top: "82%", width: 52, transform: "rotate(-8deg)" },
+  },
+  {
+    src: tux,
+    w: 332,
+    h: 400,
+    style: { left: "42%", top: "87%", width: 38, transform: "rotate(6deg)" },
+  },
+  {
+    src: vscode,
+    w: 400,
+    h: 400,
+    style: { right: "1%", top: "36%", width: 66, transform: "rotate(9deg)" },
+  },
+  {
+    src: logoMorado,
+    w: 400,
+    h: 396,
+    style: { right: "1%", top: "58%", width: 72, transform: "rotate(-5deg)" },
+  },
+  {
+    src: ascii,
+    w: 400,
+    h: 120,
+    style: { right: "18%", top: "84%", width: 116, transform: "rotate(3deg)" },
+  },
+];
+
 const stars = [
   [6, 12],
   [18, 40],
@@ -15,6 +83,10 @@ const stars = [
   [40, 55],
   [4, 50],
   [58, 4],
+  [70, 58],
+  [14, 26],
+  [86, 88],
+  [44, 68],
 ];
 
 export default function Doodles() {
@@ -22,69 +94,25 @@ export default function Doodles() {
     <div className="doodles" aria-hidden="true">
       {stars.map(([x, y], i) => (
         <span
-          key={i}
+          key={`s${i}`}
           className="star"
           style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 5) * 0.6}s` }}
         />
       ))}
 
-      <svg
-        className="doodle"
-        style={{ left: "3%", top: "22%", width: 90 }}
-        viewBox="0 0 90 50"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      >
-        <ellipse cx="45" cy="25" rx="40" ry="9" transform="rotate(-18 45 25)" />
-        <circle cx="45" cy="25" r="14" />
-      </svg>
-
-      <svg
-        className="doodle"
-        style={{ left: "2%", top: "42%", width: 64 }}
-        viewBox="0 0 64 64"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      >
-        <circle cx="32" cy="32" r="26" />
-        <path d="M14 26c8-2 12 4 18 2s8-8 16-4M18 44c6 2 10-2 14 0s10 2 14-4" />
-      </svg>
-
-      <svg
-        className="doodle"
-        style={{ right: "4%", top: "55%", width: 70 }}
-        viewBox="0 0 70 80"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      >
-        <path d="M20 50h30l-4 26H24zM35 50C35 30 20 24 14 8M35 50c0-20 12-26 22-38M35 50c0-14-2-30 0-44" />
-      </svg>
-
-      <svg
-        className="doodle"
-        style={{ left: "6%", top: "62%", width: 80 }}
-        viewBox="0 0 80 80"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      >
-        <path d="M10 70 52 28" />
-        <ellipse cx="62" cy="18" rx="14" ry="9" transform="rotate(-45 62 18)" />
-      </svg>
-
-      <svg
-        className="doodle"
-        style={{ left: "46%", top: "6%", width: 70 }}
-        viewBox="0 0 70 70"
-        fill="none"
-        stroke="#fff"
-        strokeWidth="2"
-      >
-        <path d="M8 24h54M14 24v38M56 24v38M20 24V10h30v14" />
-      </svg>
+      {placements.map(({ src, w, h, style }, i) => (
+        <img
+          key={`d${i}`}
+          className="doodle"
+          src={src}
+          alt=""
+          width={w}
+          height={h}
+          decoding="async"
+          draggable={false}
+          style={style}
+        />
+      ))}
     </div>
   );
 }

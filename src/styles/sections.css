@@ -101,7 +101,7 @@
   grid-column: 2;
   grid-row: 1 / 3;
   padding: 0.85rem;
-  background: var(--void);
+  background: var(--box);
   border: 4px solid white;
   box-shadow: 8px 8px var(--space-deep);
 }
@@ -352,10 +352,10 @@
 }
 
 .pocket-box {
-  background: var(--void);
+  background: var(--box);
   border: 4px solid #fff;
   box-shadow:
-    inset 0 0 0 3px var(--void),
+    inset 0 0 0 3px var(--box),
     inset 0 0 0 5px #fff,
     6px 6px var(--space-deep);
   padding: 1rem 1.2rem;
@@ -390,10 +390,10 @@
   margin: 0;
   padding: 0.35rem 1.1rem;
   list-style: none;
-  background: var(--void);
+  background: var(--box);
   border: 4px solid #fff;
   box-shadow:
-    inset 0 0 0 3px var(--void),
+    inset 0 0 0 3px var(--box),
     inset 0 0 0 5px #fff,
     6px 6px var(--space-deep);
 }
@@ -725,51 +725,12 @@ button.is-active .pixel-hand {
   line-height: 1.3;
 }
 
-.project-frame {
-  margin: 0.6rem 0 0;
-  padding: 0.5rem;
-  background: var(--void);
-  border: 4px solid #fff;
-  box-shadow: 8px 8px 0 var(--space-deep);
-}
-
-.project-screen {
-  display: grid;
-  aspect-ratio: 4 / 3;
-  place-items: center;
-  overflow: hidden;
-  background: linear-gradient(160deg, #3a14c8, #7b4dff 60%, #c9a6ff);
-  border: 2px solid #fff;
-}
-
-.project-screen span {
-  padding: 1rem;
-  font-family: var(--font-pixel);
-  font-size: clamp(2rem, 7vw, 4.4rem);
-  text-align: center;
-  text-shadow: 5px 5px 0 var(--void);
-}
-
-.project-screen iframe {
-  width: 100%;
-  height: 100%;
-  border: 0;
-  background: #fff;
-}
-
-.project-screen img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  image-rendering: pixelated;
-}
-
 .project-tech {
   padding: 1rem 1.2rem 1.2rem;
-  background: var(--void);
+  background: var(--box);
   border: 4px solid #fff;
   box-shadow:
-    inset 0 0 0 4px var(--void),
+    inset 0 0 0 4px var(--box),
     inset 0 0 0 6px #fff,
     7px 7px var(--space-deep);
 }
@@ -918,7 +879,7 @@ button.is-active .pixel-hand {
 .playground textarea {
   width: 100%;
   padding: 0.5rem 0.7rem;
-  background: var(--void);
+  background: var(--box);
   border: 3px solid #fff;
   color: #fff;
   font-family: var(--font-pixel);
