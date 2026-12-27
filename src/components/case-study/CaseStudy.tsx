@@ -19,11 +19,11 @@ import {
   type EndpointEntry,
 } from "./parseCaseStudy";
 
-/** Alias de sección: origen ES y salida EN de DeepL. */
-const RX_RETO = /^(Reto y rol|Challenge and Role)$/i;
+/** Alias de sección: origen ES, salida EN de DeepL y nombres canónicos nuevos. */
+const RX_RETO = /^(Reto y rol|Challenge and Role|Retos t[eé]cnicos|Technical challenges)$/i;
 const RX_STACK = /^Stack$/i;
-const RX_ARQUITECTURA = /^(Arquitectura|Architecture)$/i;
-const RX_ENDPOINTS = /^(Endpoints|APIs y endpoints)$/i;
+const RX_ARQUITECTURA = /^(Arquitectura|Architecture|C[oó]mo funciona|How it works)$/i;
+const RX_ENDPOINTS = /^(Endpoints|APIs y endpoints|Servicios y endpoints|Services and endpoints)$/i;
 /** Sección que se descarta entera: la info de despliegue vive en la demo. */
 const RX_DESCARTADA = /^(Despliegue|Deployment)$/i;
 const RX_RESULTADOS = /^(Resultados|Results)$/i;
@@ -38,6 +38,9 @@ const RX_ISO_FENCE = /```isoplan[^\n]*\n([\s\S]*?)```/;
 
 /** Viñetas previas al diagrama: alimentan el ol.flow del demo. */
 const RX_BULLET = /^\s*[-*]\s+/;
+
+/** Etiqueta «Otros»/«Others» del «## Stack»: absorbe los chips restantes. */
+const RX_OTROS_LABEL = /^(otros|others)$/i;
 
 /**
  * Párrafo introductorio entre el h1 y el primer `##`: el contenido real de la
@@ -303,15 +306,23 @@ export default function CaseStudy({ project }: { project: Project }) {
     : null;
 
   // Cada categoría se lleva a casa los chips que menciona su viñeta
-  // («Frontend: Angular 21…» → chip Angular); los chips que ninguna
-  // categoría menciona cierran la lista en «Otros». Las categorías sin
+  // («Frontend: Angular 21…» → chip Angular). La categoría «Otros» explícita
+  // del markdown absorbe los chips que ninguna categoría menciona: la fila
+  // «Otros» es única (i18n), sin duplicar la automática. Las categorías sin
   // chips no se pintan: el Stack solo muestra tecnologías.
   const techs = project.tecnologias ?? [];
   const catsConChips = stackCats
     .map((g) => ({ label: g.label, chips: matchChips(g.value, techs) }))
     .filter((g) => g.chips.length > 0);
+  const catsVisibles = catsConChips.filter((g) => !RX_OTROS_LABEL.test(g.label));
+  const chipsOtrosExplicitos = catsConChips
+    .filter((g) => RX_OTROS_LABEL.test(g.label))
+    .flatMap((g) => g.chips);
   const mencionados = new Set(catsConChips.flatMap((c) => c.chips.map((tc) => tc.nombre)));
-  const otrosChips = techs.filter((tc) => !mencionados.has(tc.nombre));
+  const otrosChips = [
+    ...chipsOtrosExplicitos,
+    ...techs.filter((tc) => !mencionados.has(tc.nombre)),
+  ];
 
   return (
     <article className="case-study">
@@ -327,13 +338,14 @@ export default function CaseStudy({ project }: { project: Project }) {
       {reto && section(t.detail.secChallenges, prose(reto.body))}
       {api && showApis && endpoints ? section(t.detail.secEndpoints, endpointsContent(api)) : null}
       {/* Stack: bloque único como el demo — SOLO tecnologías: cada categoría
-          del <dl> muestra sus chips (icono + nombre) y los chips que ninguna
-          categoría menciona cierran en «Otros»; sin prosa ni notas. */}
-      {(catsConChips.length > 0 || otrosChips.length > 0) && (
+          del <dl> muestra sus chips (icono + nombre) y la fila «Otros» (i18n)
+          cierra la lista con los chips que ninguna categoría menciona; sin
+          prosa ni notas. */}
+      {(catsVisibles.length > 0 || otrosChips.length > 0) && (
         <section className="case-study__section case-study__stack">
           <h2>{t.detail.stack}</h2>
           <dl className="case-study__stack-list">
-            {catsConChips.map((g, i) => (
+            {catsVisibles.map((g, i) => (
               <Fragment key={`${g.label}-${i}`}>
                 <dt>{g.label}</dt>
                 <dd>

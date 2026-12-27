@@ -79,6 +79,54 @@ Limitación final.
 `,
 };
 
+/** PORTFOLIO.md con los encabezados canónicos (nombres nuevos + orden nuevo). */
+const caseStudyCanonico = `# Demo
+Intro.
+
+## Avisos
+> Aviso de prueba.
+
+## Cómo funciona
+La prosa antes.
+
+- Paso uno.
+- Paso dos.
+
+\`\`\`isoplan
+{ "nodes": [ { "id": "a", "label": "A" } ] }
+\`\`\`
+
+Más prosa después.
+
+## Retos técnicos
+El reto.
+
+## Servicios y endpoints
+
+**\`tickets-service\` (REST):**
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| \`GET\` | \`/api/tickets\` | Lista tickets |
+
+## Stack
+- **Frontend:** Angular, Vite.
+- **Backend:** React.
+- **Base de datos:** PostgreSQL.
+- **Infraestructura:** Docker.
+- **Testing:** JUnit 5.
+- **Otros:** TypeScript.
+
+## Resultados
+- Éxito uno
+
+## Limitaciones
+Limitación final.
+
+## Despliegue
+Docker Compose.
+`;
+
 function renderCaseStudy(override: Partial<Project> = {}) {
   const merged = { ...project, ...override };
   return render(
@@ -282,5 +330,131 @@ El reto.
     expect(screen.getByText("Limitación final.")).not.toBeNull();
     const h2s = [...container.querySelectorAll("h2")].map((h) => h.textContent);
     expect(h2s.slice(-2)).toEqual(["Resultados", "Limitaciones y siguientes pasos"]);
+  });
+});
+
+describe("CaseStudy (encabezados canónicos del PORTFOLIO.md)", () => {
+  it("«Cómo funciona», «Retos técnicos» y «Servicios y endpoints» se reconocen y ordenan como el demo", () => {
+    const { container } = renderCaseStudy({ caseStudy: caseStudyCanonico });
+    const headings = [...container.querySelectorAll("h2")].map((h) =>
+      (h.textContent ?? "").replace(/\s+/g, " ").trim(),
+    );
+    expect(headings).toEqual([
+      en.detail.secHow,
+      en.detail.secChallenges,
+      en.detail.secEndpoints,
+      en.detail.stack,
+      "Resultados",
+      "Limitaciones",
+    ]);
+  });
+
+  it("«Cómo funciona» pinta .scheme con el isograma y las viñetas previas como ol.flow", async () => {
+    const { container } = renderCaseStudy({ caseStudy: caseStudyCanonico });
+    expect(screen.getByText("La prosa antes.")).not.toBeNull();
+    const scheme = container.querySelector(".case-study .scheme");
+    expect(scheme).not.toBeNull();
+    const iso = await screen.findByTestId("isoplan");
+    expect(scheme?.contains(iso)).toBe(true);
+    const flow = container.querySelector(".case-study ol.flow");
+    expect(flow).not.toBeNull();
+    expect(flow?.querySelectorAll("li").length).toBe(2);
+    expect(flow?.textContent).toContain("Paso uno.");
+    expect(screen.getByText("Más prosa después.")).not.toBeNull();
+  });
+
+  it("«Retos técnicos» no cae en «otras»: sale con su título i18n", () => {
+    const { container } = renderCaseStudy({ caseStudy: caseStudyCanonico });
+    expect(screen.getByText(en.detail.secChallenges)).not.toBeNull();
+    expect(screen.getByText("El reto.")).not.toBeNull();
+    // El encabezado crudo del markdown no reaparece como sección suelta al final.
+    expect(screen.queryByText("Retos técnicos")).toBeNull();
+  });
+
+  it("«Servicios y endpoints» agrupa en <details> con filas ep por método", () => {
+    const { container } = renderCaseStudy({ caseStudy: caseStudyCanonico });
+    expect(screen.getByText(en.detail.secEndpoints)).not.toBeNull();
+    const details = container.querySelector(".case-study details");
+    expect(details).not.toBeNull();
+    expect(details?.querySelector("summary")?.textContent).toBe("tickets-service");
+    const row = details?.querySelector(".ep li");
+    expect(row?.querySelector("b")?.textContent).toBe("GET");
+    expect(row?.querySelector("code")?.textContent).toBe("/api/tickets");
+  });
+
+  it("las variantes EN de los encabezados (salida DeepL) también se reconocen", () => {
+    const { container } = renderCaseStudy({
+      caseStudy: `# Demo
+Intro.
+
+## How it works
+Prosa.
+
+\`\`\`isoplan
+{ "nodes": [ { "id": "a", "label": "A" } ] }
+\`\`\`
+
+## Technical challenges
+Reto.
+
+## Services and endpoints
+
+| Método | Ruta | Descripción |
+| --- | --- | --- |
+| \`GET\` | \`/api/tickets\` | Lista tickets |
+
+## Stack
+- **Frontend:** Angular.
+
+## Results
+- Éxito
+
+## Limitations
+Fin.
+`,
+    });
+    const headings = [...container.querySelectorAll("h2")].map((h) => h.textContent);
+    expect(headings).toEqual([
+      en.detail.secHow,
+      en.detail.secChallenges,
+      en.detail.secEndpoints,
+      en.detail.stack,
+      "Results",
+      "Limitations",
+    ]);
+  });
+
+  it("la viñeta «Otros» explícita absorbe los chips restantes: una sola fila «Otros»", () => {
+    const { container } = renderCaseStudy({
+      tecnologias: [
+        { nombre: "Angular", svgPath: "M0 0h24v24H0z", hex: "#dd0031" },
+        { nombre: "React", svgPath: "M0 0h24v24H0z", hex: "#61dafb" },
+        { nombre: "Vite", svgPath: "M0 0h24v24H0z", hex: "#646cff" },
+        { nombre: "Svelte", svgPath: "M0 0h24v24H0z", hex: "#ff3e00" },
+      ],
+      caseStudy: `# Demo
+Intro.
+
+## Stack
+- **Frontend:** Angular.
+- **Otros:** React.
+`,
+    });
+    const dl = container.querySelector(".case-study__stack-list") as Element;
+    const kids = [...dl.children];
+    const dts = kids.filter((el) => el.tagName === "DT").map((el) => el.textContent);
+    const otrosRows = dts.filter((d) => d === "Otros" || d === en.detail.stackOther);
+    expect(otrosRows).toHaveLength(1);
+    const iOtros = kids.findIndex(
+      (el) => el.tagName === "DT" && el.textContent === en.detail.stackOther,
+    );
+    expect(iOtros).toBeGreaterThanOrEqual(0);
+    const dd = kids[iOtros + 1] as Element;
+    const chips = [...dd.querySelectorAll(".case-study__stack-chips li")].map(
+      (li) => li.textContent,
+    );
+    // Los chips de la viñeta explícita (React) y los no mencionados (Vite,
+    // Svelte) viven en la MISMA fila, etiquetada con el i18n («Others»).
+    expect(chips).toEqual(["React", "Vite", "Svelte"]);
   });
 });
