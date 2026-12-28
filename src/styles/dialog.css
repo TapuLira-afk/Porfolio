@@ -83,59 +83,342 @@
   text-underline-offset: 0.25em;
 }
 
-/* Contacto: la mascota tecleando (GIF con fondo transparente) acompaña a
-   «¿Hablamos?» y al correo (GitHub y GitLab ya no van aquí; están en la
-   navbar y el footer). La tarjeta ocupa todo el ancho del shell; en móvil se
-   apila centrado y desde 700 px el grupo va centrado — GIF a la izquierda,
-   texto y correo a la derecha. */
-#contacto .dialog {
+/* Contacto — tira cómica EN cuadrado del sitio (v11, pedidos de Lira): el
+   CUADRO mide el 80% del ancho disponible; el CONTENIDO conserva SIEMPRE el
+   mismo tamaño (la escena fija de v7 — no escala con él). v10 = propuestas
+   P1+P2 aprobadas por Lira: el cuadro es una VENTANA DE RPG (doble borde
+   interno fino como .dialog + escuadras doradas en las esquinas), el
+   bocadillo entra con pop de fotogramas escalonados, «¿Hablamos?» se
+   mecanografía y un cursor «▶» parpadeante señala el botón dorado — todo al
+   entrar en viewport (.is-inview lo pone Contact.tsx) y con guarda
+   prefers-reduced-motion. v11 (pedido de Lira): el cuadro pasa a HORIZONTAL —
+   la escena a la IZQUIERDA y el correo a la DERECHA al MISMO NIVEL (centro
+   vertical común). FUERA la nota «Pincha aquí» y la flecha; personaje
+   abajo-izquierda; bocadillo BLANCO relleno encima con el rabillo cayendo en
+   el lateral de la gorra (geometría v4.3, DISEÑO ACEPTADO de Lira); enlace de
+   correo a la derecha de la escena (botón de mando dorado con el sobre). Todo
+   el texto de diálogo va en Gaeñu (--font-hand); la fuente pixel queda para
+   el título. Debajo de 700 px se apila en columna (bocadillo → LIRA → correo)
+   conservando la punta del rabillo sobre la gorra. */
+.contact-comic {
+  max-width: 62rem;
+  margin-inline: auto;
+  /* El cuadro ancla las escuadras doradas (::before, position: relative) y
+     la columna centrada mantiene el orden móvil (bocadillo → LIRA → correo).
+     v11: en desktop pasa a fila (escena izquierda + correo derecha al mismo
+     nivel); el correo sigue siendo hijo directo del cuadro. */
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.4rem;
-  padding-block: 1.8rem;
-  text-align: center;
+  /* El cuadrado del sitio alrededor del cómic: fondo oscuro --box, borde
+     blanco de 4px y sombra desplazada, como los diálogos. */
+  padding: clamp(0.9rem, 2.2vw, 1.5rem);
+  background: var(--box);
+  border: 4px solid #fff;
+  /* v10 P1: doble borde interno fino — la misma receta que .dialog (ventana
+     de RPG: blanco → anillo oscuro → línea blanca interior) + sombra viva. */
+  box-shadow:
+    inset 0 0 0 4px var(--box),
+    inset 0 0 0 6px #fff,
+    7px 7px var(--space-deep);
+  --sprite-w: clamp(150px, 42vw, 220px);
+  --sprite-h: calc(var(--sprite-w) * 0.8963); /* 389 / 434 */
+  --bubble-w: clamp(170px, 48vw, 230px);
+  --bubble-h: calc(var(--bubble-w) * 0.7766); /* 584 / 752 */
 }
 
-.contact-gif {
-  flex: none;
-  width: clamp(150px, 40vw, 190px);
+/* v10 P1: escuadras doradas en las 4 esquinas (ornamento pixel de ventana
+   de diálogo JRPG). CSS puro: 8 franjas de gradiente sólido (brazo horizontal
+   + vertical por esquina) — bordes duros, cero imágenes. Quedan dentro del
+   campo oscuro, junto a la línea blanca interior, sin tocar el contenido
+   (el correo ancla a 3%/4% y las escuadras miden 8+14px de alcance). */
+.contact-comic::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  z-index: 1;
+  pointer-events: none;
+  --c: var(--gold);
+  --t: 4px; /* grosor de la franja */
+  --l: 14px; /* largo del brazo */
+  background:
+    linear-gradient(var(--c), var(--c)) left top / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) left top / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) right top / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) right top / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) left bottom / var(--t) var(--l),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--l) var(--t),
+    linear-gradient(var(--c), var(--c)) right bottom / var(--t) var(--l);
+  background-repeat: no-repeat;
+}
+
+/* Escenario: en móvil, columna ordenada por `order` (bocadillo → LIRA).
+   El rabillo (97.4% del alto del bocadillo) queda sobre la parte alta de
+   la gorra con un margen negativo: -2.6% del bocadillo (la cola cuelga
+   2.6% bajo su base) -3.86% del sprite (el asset arranca con aire
+   transparente por encima de la gorra). */
+.contact-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+/* El bocadillo ES el asset de solo borde; el texto vive encima como DOM real. */
+.contact-bubble {
+  order: 1;
+  position: relative;
+  width: var(--bubble-w);
+  aspect-ratio: 752 / 584;
+}
+
+/* v6 (objetivo de Lira): bocadillo BLANCO PLANO sobre el --box, sin contorno
+   visible. La forma la da ::before como máscara CSS del asset relleno
+   (bocadillo-relleno.webp — misma silueta, bbox y cola que el asset de
+   contorno, verificado al píxel: el contorno entra 100% dentro del relleno y
+   la cola queda en (19%, 97.4%)), pintado de blanco. La máscara no toca el
+   texto. */
+.contact-bubble::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: #fff;
+  -webkit-mask: url("../assets/bocadillo-relleno.webp") center / 100% 100% no-repeat;
+  mask: url("../assets/bocadillo-relleno.webp") center / 100% 100% no-repeat;
+}
+
+.contact-lira {
+  order: 2;
+  width: var(--sprite-w);
   height: auto;
-  /* Pixel-art escalado desde 434 px de ancho: bordes duros, sin difuminado. */
+  margin-top: calc(var(--bubble-h) * -0.026 - var(--sprite-h) * 0.0386);
   image-rendering: pixelated;
+  /* v6: el GIF NATURAL (juicio de Lira sobre el negativo de v5: su objetivo
+     muestra la tinta original (33,31,29)+relleno blanco (253,253,253),
+     medido al píxel). El blanco del sprite (18.7% de sus píxeles) ya se lee
+     sobre el --box; la tinta oscura queda sutil, como en su mockup. */
 }
 
-.contact-body {
-  width: 100%;
-  min-width: 0;
-}
-
-#contacto .dialog-text {
-  margin: 0 0 1.1rem;
-  font-size: clamp(1.5rem, 2.6vw, 2rem);
-}
-
-#contacto .menu-list {
+/* «¿Hablamos?»: solo Gaeñu en tinta oscura (--box: 17.7:1 sobre el blanco
+   del relleno, supera con holgura AA). El inset inferior descarta la zona de
+   la cola; centrar deja el texto en el cuerpo de la burbuja. */
+.contact-bubble-text {
+  position: absolute;
+  inset: 6% 9% 27% 9%;
+  display: grid;
+  place-items: center;
   margin: 0;
+  font-family: var(--font-hand);
+  font-weight: 700;
+  font-size: clamp(1.05rem, 4.6vw, 1.45rem);
+  line-height: 1.15;
+  text-align: center;
+  color: var(--box);
 }
 
+/* v10 P2 · diálogo vivo: al entrar el cuadro en viewport (.is-inview lo pone
+   Contact.tsx con IntersectionObserver, una sola vez) el bocadillo hace POP
+   con fotogramas escalonados — crece desde la boca (la cola vive en 19%×97%
+   del bocadillo, como en todo el sitio: transform de fotogramas duros). */
+.contact-comic.is-inview .contact-bubble {
+  transform-origin: 19% 97%;
+  animation: bubble-pop 0.4s steps(4, end) both;
+}
+
+@keyframes bubble-pop {
+  0% {
+    transform: scale(0);
+  }
+  65% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* v10 P2 · «¿Hablamos?» se mecanografía: revelado por clip-path con pasos
+   (fotogramas duros, coherente con el pixel art). El TEXTO REAL queda siempre
+   en el DOM (accesible: los lectores lo leen completo); el clip es solo
+   visual. Empieza tras el pop (retardo 0.55s). */
+.contact-comic.is-inview .contact-bubble-text {
+  animation: bubble-type 0.9s steps(10, end) 0.55s both;
+}
+
+@keyframes bubble-type {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+/* Enlace de correo como botón de mando del porfolio (v6, pedido de Lira):
+   mismo formato que .project-code — círculo .pad-btn con el sobre pixel
+   DENTRO + etiqueta al lado. Variante --demo (dorado): sobre el --box es la
+   que más contrasta y recuerda al acento ámbar del objetivo de Lira. El
+   pisón (hover/focus/active) replica el de .project-code; el sobre hereda
+   currentColor (--void sobre el dorado, 10.9:1). */
+.contact-mail {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.8rem;
+  order: 5;
+  width: fit-content;
+  max-width: 94%;
+  margin-top: clamp(0.9rem, 2.6vw, 1.3rem);
+  font-family: var(--font-pixel);
+  font-size: 1rem;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: var(--ink);
+}
+
+.contact-mail .pixel-icon {
+  width: 55%;
+  height: 55%;
+}
+
+/* v10 P2: cursor de selección de RPG «▶» parpadeando a la izquierda del
+   botón dorado («elige tu opción»). Triángulo de bordes (duro, pixel-perfect
+   sin assets); el parpadeo reutiliza el blink de base.css (mismo cursor que
+   la máquina de escribir del diálogo «sobre mí»). El margen negativo compensa
+   el gap del flex para dejarlo pegado al pad, como un cursor de menú. */
+.contact-mail::before {
+  content: "";
+  flex: none;
+  width: 0;
+  height: 0;
+  border-top: 0.42em solid transparent;
+  border-bottom: 0.42em solid transparent;
+  border-right: 0.62em solid var(--ink);
+  margin-right: -0.45rem;
+  animation: blink 0.8s steps(2) infinite;
+}
+
+/* La etiqueta (correo completo) puede partirse en pantallas estrechas sin
+   desbordar el cuadrado. */
+.contact-mail-text {
+  overflow-wrap: anywhere;
+}
+
+.contact-mail:is(:hover, :focus-visible) {
+  color: var(--floor);
+}
+
+.contact-mail:is(:hover, :focus-visible) .pad-btn {
+  transform: translate(2px, 2px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040,
+    2px 2px var(--void);
+}
+
+.contact-mail:active .pad-btn {
+  transform: translate(4px, 4px);
+  box-shadow:
+    inset 2px 2px 0 #ffffff66,
+    inset -3px -3px 0 #00000040;
+}
+
+.contact-mail:focus-visible {
+  outline: 3px dashed var(--floor);
+  outline-offset: 4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-mail,
+  .contact-mail .pad-btn {
+    transition: none;
+  }
+
+  /* v10 P2: sin cursor parpadeante, sin pop ni máquina de escribir — todo
+     queda directamente en su estado final (texto completo, bocadillo a escala
+     1, cursor estático). */
+  .contact-mail::before,
+  .contact-comic.is-inview .contact-bubble,
+  .contact-comic.is-inview .contact-bubble-text {
+    animation: none;
+  }
+}
+
+/* Desktop (v12, pedidos de Lira): el CUADRO mide el 80% del ancho del
+   contenedor (.shell) y es HORIZONTAL — la escena FIJA de v7 (--sprite-w
+   × 1.5, proporción 104/100 de la referencia 333×322) queda a la IZQUIERDA
+   (flex: none, no escala con el cuadro) y el correo ANCLA ABAJO a la derecha
+   del cuadro (right 3% / bottom 4% — los mismos valores de la referencia de
+   Lira medidos en v9; «el correo debe ir abajo»). La geometría aprobada sigue
+   relativa al escenario: sprite abajo-izquierda (left 2%, top 28%, width 66%);
+   bocadillo arriba-derecha (left 45%, top 1%, width 55%) con la cola cayendo
+   en el lateral dcho. de la gorra (punta del asset 19.3% del ancho de la
+   burbuja => cola a ~55.6% de la escena, sobre la gorra). */
 @media (min-width: 700px) {
-  #contacto .dialog {
+  .contact-comic {
+    /* v9: el ancho del CUADRO lo pide Lira — 80% del .shell. El contenido
+       no escala: la escena conserva su tamaño fijo. */
+    width: 80%;
+    max-width: 100%;
+
+    /* v12: HORIZONTAL — la escena ancla a la izquierda; el correo (absolute,
+       fuera del flujo) baja a la esquina abajo-derecha del cuadro. */
     flex-direction: row;
-    justify-content: center;
     align-items: center;
-    gap: clamp(2.5rem, 6vw, 4.5rem);
-    padding-block: 2.2rem;
+    /* v13 (pedido de Lira: «ajusta un poco el cuadrado» — al ver la v12 con su
+       ancla 6%/15% el cuadro dejaba medio vacío: hueco grande arriba-derecha y
+       aire bajo el correo): el CUADRO se ciñe al contenido — tope 44rem (704px)
+       en vez de estirarse al 80% del .shell. A 1280px el correo (right 6%)
+       queda pegado a la derecha del bocadillo (~10px de separación) y el hueco
+       sobrante pasa a ser un respiradero pequeño; el ancla de Lira NO se toca.
+       Debajo de ~950px el 80% ya manda (tope inerte): el correo conserva su
+       holgura con el sprite sin cambios. */
+    max-width: 44rem;
   }
 
-  .contact-gif {
-    width: clamp(180px, 20vw, 240px);
-  }
-
-  .contact-body {
+  .contact-stage {
+    display: block;
+    position: relative;
+    /* v9: tamaño FIJO de v7 (no escala con el cuadro). v11: anclado a la
+       izquierda del cuadro — flex: none evita que se encoja como item flex. */
     flex: none;
-    width: auto;
-    max-width: 30rem;
+    width: calc(var(--sprite-w) * 1.5);
+    aspect-ratio: 104 / 100;
+  }
+
+  .contact-lira {
+    position: absolute;
+    left: 2%;
+    /* El objetivo mide el sprite con topo en el 28% de la escena (geometría
+       v4.3 aprobada — se conserva intacta en v12; el correo ancla abajo-
+       derecha del cuadro y no toca al sprite: el pie queda en el 68% izq.
+       de la escena y el correo arranca después de su borde derecho). */
+    top: 28%;
+    width: 66%;
+    margin-top: 0;
+  }
+
+  .contact-bubble {
+    position: absolute;
+    left: 45%;
+    top: 1%;
+    width: 55%;
+    order: initial;
+  }
+
+  .contact-mail {
+    /* v12 (pedido de Lira: «el correo debe ir abajo»): el correo baja a la
+       esquina ABAJO-DERECHA del cuadro — los mismos anclajes de la referencia
+       de Lira medidos en v9 (right 3% / bottom 4%), con la escena anclada a
+       la izquierda. Al ser absolute vuelve a tener el ancho completo del
+       campo interior (sin la banda 700–835px que lo partía en 2 líneas en
+       v11): en todos los anchos desktop va en UNA línea. */
+    position: absolute;
+    right: 6%;
+    bottom: 15%;
+    max-width: none;
+    margin-top: 0;
+    font-size: clamp(1rem, 1.6vw, 1.4rem);
   }
 }
 
