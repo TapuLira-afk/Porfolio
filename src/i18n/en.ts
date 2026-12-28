@@ -37,6 +37,10 @@ const en: Dict = {
   },
   tech: {
     title: "technologies",
+    filter: "Category",
+    prevCategory: "Previous category",
+    nextCategory: "Next category",
+    medalCount: (n: number) => (n === 1 ? "1 technology" : `${n} technologies`),
     groups: {
       all: "All",
       frontend: "Frontend",

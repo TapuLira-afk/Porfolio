@@ -351,46 +351,106 @@
   }
 }
 
-/* tech — medallero: pestañas del pocket + rejilla de medallas (ver medals.css) */
+/* tech — filtro de categoría (switch) + rejilla de medallas (ver medals.css) */
 .pocket {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
 }
 
-.pocket-box {
+/* Switch de categoría con la identidad «pocket-box» del sitio: fondo oscuro,
+   marco blanco pixel, sombra dura; flechas pixel rojas tipo cursor que se
+   desplazan al pasar el ratón/enfocar (prototipo:
+   docs/style-reference/moldes-prototype.html). */
+.switch {
+  display: flex;
+  align-items: stretch;
+  justify-self: center;
+  width: min(100%, 26rem);
   background: var(--box);
   border: 4px solid #fff;
   box-shadow:
     inset 0 0 0 3px var(--box),
     inset 0 0 0 5px #fff,
     6px 6px var(--space-deep);
-  padding: 1rem 1.2rem;
+  padding: 9px;
+  gap: 9px;
 }
 
-.pocket-tabs {
+.switch button {
+  display: grid;
+  place-items: center;
+  min-width: 3.2rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--gold);
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+.switch button span {
+  display: grid;
+  filter: drop-shadow(3px 3px 0 rgb(0 0 0 / 0.5));
+  transition: transform 0.12s steps(2);
+}
+
+/* la flecha del botón izquierdo apunta hacia fuera (espejo de la derecha) */
+.switch button .flip {
+  scale: -1 1;
+}
+
+.switch button:is(:hover, :focus-visible) span {
+  transform: translateX(4px);
+}
+
+.switch button:active span {
+  transform: translateX(7px);
+  filter: none;
+}
+
+.switch button:focus-visible {
+  outline: 3px dashed var(--floor);
+  outline-offset: 2px;
+}
+
+.switch-screen {
+  flex: 1;
+  display: grid;
+  justify-items: center;
+  gap: 0.15rem;
+  padding: 0.35rem;
+}
+
+.switch-screen strong {
+  font-size: 1.7rem;
+}
+
+.switch-screen span {
+  font-size: 1rem;
+  color: var(--lilac);
+}
+
+.dots {
   display: flex;
-  gap: clamp(1rem, 4vw, 3rem);
-  overflow-x: auto;
-  font-family: var(--font-pixel);
-  text-transform: uppercase;
+  gap: 6px;
+  margin-top: 0.2rem;
 }
 
-.pocket-tabs button {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  white-space: nowrap;
-  color: var(--grey);
-  min-height: 2rem;
+.dots i {
+  width: 6px;
+  height: 6px;
+  background: #4b388f;
 }
 
-.pocket-tabs button:is(.is-active, :hover, :focus-visible) {
-  color: var(--floor);
+.dots i.on {
+  background: var(--gold);
 }
 
-.pocket button:hover .pixel-hand {
-  visibility: visible;
+@media (prefers-reduced-motion: reduce) {
+  .switch button span {
+    transition: none;
+  }
 }
 
 .is-active > .pixel-hand,
@@ -1150,25 +1210,6 @@ a.lh-ring:focus-visible .lh-ring-number {
 
   .hero {
     padding-bottom: 2rem;
-  }
-
-  .pocket-tabs {
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem;
-    font-size: clamp(0.75rem, 3.55vw, 1rem);
-  }
-
-  .pocket-tabs button {
-    gap: 0.3rem;
-  }
-
-  .pocket-tabs .pixel-hand {
-    display: none;
-  }
-
-  .pocket-tabs button.is-active {
-    box-shadow: inset 0 -2px var(--lilac);
   }
 
   .dialog {

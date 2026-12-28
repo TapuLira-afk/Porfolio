@@ -13,7 +13,7 @@ afterEach(() => {
 });
 
 // Cuatro categorías: frontend (dos medallas) y una medalla en backend,
-// devops y other. Los ids determinan la etiqueta del pestaña vía i18n.
+// devops y other. Los ids determinan la etiqueta de la opción vía i18n.
 const GROUPS: TechUsageGroup[] = [
   {
     id: "frontend",
@@ -79,25 +79,27 @@ describe("Tech — medallero", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("«Todas» es la primera pestaña, está activa por defecto y muestra todas las tecnologías", () => {
+  it("el switch arranca en «Todas» con el conteo total y muestra todas las tecnologías", () => {
     renderSuccess();
 
-    // Labels reales del idioma por defecto en tests (es), con los renombrados
-    // (devops → «DevOps», other → «Otros»).
-    const tabNames = [...document.querySelectorAll(".pocket-tabs button")].map((b) =>
-      b.textContent?.trim(),
-    );
-    expect(tabNames[0]).toBe("Todas");
-    for (const label of ["Todas", "Frontend", "Backend", "DevOps", "Otros"])
-      expect(screen.getByRole("button", { name: label })).toBeTruthy();
+    // Labels reales del idioma por defecto en tests (es). Nombres y conteos
+    // salen de los datos reales del hook.
+    const group = screen.getByRole("group", { name: "Categoría" });
+    expect(group.querySelector("strong")?.textContent).toBe("Todas");
+    expect(group.querySelector(".switch-screen span")?.textContent).toBe("5 tecnologías");
 
-    // «Todas» activa por defecto: se pintan las medallas de TODAS las categorías.
-    expect(screen.getByRole("button", { name: "Todas" }).getAttribute("aria-pressed")).toBe("true");
+    // Un dot por categoría (Todas + 4 grupos), con el actual en dorado.
+    const dots = [...group.querySelectorAll(".dots i")];
+    expect(dots).toHaveLength(5);
+    expect(dots.filter((d) => d.className === "on")).toHaveLength(1);
+    expect(dots[0].className).toBe("on");
+
+    // «Todas» por defecto: se pintan las medallas de TODAS las categorías.
     for (const name of ["HTML", "React", "Java", "Docker", "Python"])
       expect(screen.getByRole("button", { name })).toBeTruthy();
   });
 
-  it("la última fila se completa con huecos vacíos decorativos (aria-hidden, sin foco)", () => {
+  it("la última fila se completa con moldes circulares decorativos (aria-hidden, sin foco)", () => {
     renderSuccess();
 
     // 5 medallas y 6 columnas (el valor por defecto; en jsdom no hay
@@ -107,6 +109,7 @@ describe("Tech — medallero", () => {
     for (const slot of empties) {
       expect(slot.getAttribute("aria-hidden")).toBe("true");
       expect(slot.querySelector("button, a, [tabindex]")).toBeNull();
+      expect(slot.querySelector(".mold-circle")).toBeTruthy();
     }
   });
 
@@ -132,22 +135,55 @@ describe("Tech — medallero", () => {
     expect(paths(react).every((d) => d === "M6 0")).toBe(true);
   });
 
-  it("al pulsar una pestaña muestra las medallas de ese grupo y quita el activo anterior", () => {
+  it("las flechas del switch navegan las categorías y actualizan pantalla y tecnologías", () => {
     renderSuccess();
+    const group = screen.getByRole("group", { name: "Categoría" });
+    const prev = screen.getByRole("button", { name: "Categoría anterior" });
+    const next = screen.getByRole("button", { name: "Categoría siguiente" });
 
-    fireEvent.click(screen.getByRole("button", { name: "DevOps" }));
-
-    expect(screen.getByRole("button", { name: "DevOps" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "Todas" }).getAttribute("aria-pressed")).toBe(
-      "false",
-    );
+    // Avanzar a DevOps (Todas → Frontend → Backend → DevOps).
+    fireEvent.click(next);
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(group.querySelector("strong")?.textContent).toBe("DevOps");
+    expect(group.querySelector(".switch-screen span")?.textContent).toBe("1 tecnología");
     expect(screen.getByRole("button", { name: "Docker" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "HTML" })).toBeNull();
+
+    // Retroceder una categoría vuelve a Backend.
+    fireEvent.click(prev);
+    expect(group.querySelector("strong")?.textContent).toBe("Backend");
+
+    // Al final de la lista se da la vuelta: «Otros» (última) → «Todas».
+    fireEvent.click(next);
+    fireEvent.click(next);
+    expect(group.querySelector("strong")?.textContent).toBe("Otros");
+    fireEvent.click(next);
+    expect(group.querySelector("strong")?.textContent).toBe("Todas");
+
+    // Y hacia atrás desde «Todas» se va a la última («Otros»).
+    fireEvent.click(prev);
+    expect(group.querySelector("strong")?.textContent).toBe("Otros");
   });
 
-  it("las categorías vacías no se pintan ni como pestaña", () => {
+  it("cada medalla descansa sobre su molde generado del mismo svgPath", () => {
+    renderSuccess();
+
+    // El molde (svg.medal-mold) y la medalla comparten la silueta del icono:
+    // ningún clip escrito a mano por tecnología.
+    const medals = [...document.querySelectorAll(".medal")];
+    expect(medals).toHaveLength(5);
+    for (const medal of medals) {
+      const moldPath = medal.querySelector("svg.medal-mold path");
+      expect(moldPath).toBeTruthy();
+      expect(moldPath?.getAttribute("d")).toBeTruthy();
+      // El filtro es el compartido #mold, definido una sola vez en la página.
+      expect(moldPath?.getAttribute("filter")).toBe("url(#mold)");
+    }
+    expect(document.querySelectorAll("filter#mold")).toHaveLength(1);
+  });
+
+  it("las categorías vacías no aparecen en el switch", () => {
     hook.mockReturnValue({
       status: "success",
       groups: [
@@ -159,10 +195,16 @@ describe("Tech — medallero", () => {
       retry: vi.fn(),
     });
     render(<Tech />);
-    expect(screen.getByRole("button", { name: "Frontend" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Backend" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "DevOps" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Otros" })).toBeNull();
+    const group = screen.getByRole("group", { name: "Categoría" });
+
+    // Solo «Todas» y «Frontend»: dos dots, y navegar sigue dentro de ellos.
+    expect(group.querySelectorAll(".dots i")).toHaveLength(2);
+    expect(group.querySelector("strong")?.textContent).toBe("Todas");
+    fireEvent.click(screen.getByRole("button", { name: "Categoría siguiente" }));
+    expect(group.querySelector("strong")?.textContent).toBe("Frontend");
+    expect(group.querySelector(".switch-screen span")?.textContent).toBe("1 tecnología");
+    fireEvent.click(screen.getByRole("button", { name: "Categoría siguiente" }));
+    expect(group.querySelector("strong")?.textContent).toBe("Todas");
   });
 });
 

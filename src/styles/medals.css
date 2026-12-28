@@ -1,32 +1,52 @@
 /* ============================================================
    MEDALLERO DE TECNOLOGÍAS
    Cada tecnología es una medalla metálica recortada a la silueta
-   de su logo (ver MedalArt.tsx): relleno del color de la tecnología,
-   velo diagonal, borde doble (oscuro + degradado oro↔lila) que
-   sigue el contorno, relieve y halo de color. Al pasar el puntero
-   (o al enfocar con teclado): destello, elevación y chispas pixel.
-   Todo se apaga con prefers-reduced-motion.
+   de su logo (ver MedalArt.tsx) que descansa sobre SU molde
+   hundido (ver TechMold.tsx + el filtro compartido #mold de
+   MoldFilter.tsx): la silueta del molde se genera del mismo
+   svgPath del icono, funde los subpaths y se hunde con sombra
+   arriba y luz lila abajo. Al pasar el puntero (o al enfocar con
+   teclado): la medalla se levanta y descubre el molde, además de
+   destello, halo de color y chispas pixel. Todo se apaga con
+   prefers-reduced-motion.
    ============================================================ */
 
 /* --- estuche ---------------------------------------------------
-   Panel con el marco blanco pixel de la cabecera (.pocket-box) y una
-   cuadrícula de casillas cuadradas hundidas donde encaja cada medalla,
-   como el estuche de un juego (referencia: docs/style-reference/
-   estilo-medallas.html, adaptado a los morados del sitio). Las
-   columnas las decide el CSS (6 escritorio → 4 tablet → 3 móvil) y
-   Tech.tsx las lee para rellenar la última fila con huecos vacíos.
-   Filas uniformes (aspect-ratio: 1) + última fila completa = el estuche
-   siempre es un rectángulo entero y no da saltos bruscos al cambiar
-   de pestaña. */
+   Panel con el marco blanco pixel de la cabecera (.pocket-box) y
+   interior de terciopelo (retícula de puntos + degradado elíptico);
+   las esquinas doradas del bloque «retoque final» rematan el panel.
+   La rejilla es libre (sin casillas hundidas): cada medalla ocupa
+   su celda y su molde hace de hueco. Las columnas las decide el CSS
+   (6 escritorio → 4 tablet → 3 → 2 móvil) y Tech.tsx las lee para
+   rellenar la última fila con moldes circulares. */
 
 .medal-case {
-  background: var(--box);
+  position: relative;
+  background:
+    radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1.5px) 0 0 / 6px 6px,
+    radial-gradient(ellipse at 50% 0, #2a1c55, var(--box) 70%);
   border: 4px solid #fff;
   box-shadow:
     inset 0 0 0 3px var(--box),
     inset 0 0 0 5px #fff,
     6px 6px var(--space-deep);
-  padding: clamp(0.7rem, 1.6vw, 1.1rem);
+  padding: clamp(0.9rem, 2vw, 1.4rem);
+}
+
+/* Retoque final: cuatro píxeles dorados en las esquinas interiores. */
+.medal-case::after {
+  content: "";
+  position: absolute;
+  inset: 12px;
+  pointer-events: none;
+  --s: linear-gradient(#f4c46a 0 0);
+  background:
+    var(--s) 0 0,
+    var(--s) 100% 0,
+    var(--s) 0 100%,
+    var(--s) 100% 100%;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
 }
 
 .medal-grid {
@@ -35,19 +55,13 @@
   list-style: none;
   display: grid;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  gap: clamp(0.55rem, 1.2vw, 0.9rem);
+  gap: clamp(0.7rem, 1.6vw, 1.1rem);
+  row-gap: 1.6rem;
 }
 
-/* Casilla: hueco hundido (borde superior/izquierdo oscuro, inferior/
-   derecho claro) donde encaja la medalla con su nombre debajo. */
 .medal-slot {
-  aspect-ratio: 1;
-  display: flex;
   min-width: 0;
-  background: color-mix(in srgb, var(--box) 62%, var(--void));
-  box-shadow:
-    inset 3px 3px 0 rgb(0 0 0 / 0.4),
-    inset -3px -3px 0 rgb(255 255 255 / 0.09);
+  display: flex;
 }
 
 /* --- medalla ------------------------------------------------- */
@@ -60,13 +74,41 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: clamp(0.3rem, 0.8vw, 0.5rem);
-  padding: 8%;
+  gap: 0.2rem;
+  padding: 0.6rem 4%;
   background: none;
   border: 0;
   cursor: pointer;
   color: var(--floor);
   font-family: var(--font-pixel);
+}
+
+/* El escenario guarda el molde (silueta hundida) y encima la medalla; al
+   pasar el ratón la medalla se levanta y descubre el molde. ::before pinta
+   la luz de color de la tecnología bajo el molde (retocado final del
+   prototipo): tenue en reposo, intensa al levantar la medalla. */
+.medal-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+.medal-stage::before {
+  content: "";
+  position: absolute;
+  inset: 6%;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in srgb, var(--tech) 55%, #a78bfa),
+    transparent
+  );
+  opacity: 0.22;
+  transition: opacity 0.2s ease;
+}
+
+.medal:is(:hover, :focus-visible) .medal-stage::before {
+  opacity: 0.55;
 }
 
 .medal-art {
@@ -80,31 +122,75 @@
     filter 0.18s ease;
 }
 
-/* Dentro de la casilla la medalla escala con ella (el hueco reserva
-   margen para el contorno y la sombra). */
-.medal .medal-art {
-  width: 54%;
+/* El molde y la medalla comparten el mismo viewBox y ocupan el mismo
+   espacio; el trazo grueso + filtro del molde lo hacen visiblemente más
+   grande que la medalla. */
+.medal-mold {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 66%;
+  aspect-ratio: 1;
+  overflow: visible;
+}
+
+.medal-stage .medal-art {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;
+  width: 66%;
   height: auto;
 }
 
+/* Placa del nombre: píldora oscura con anillo lila y sombra dura. */
 .medal-name {
-  font-size: clamp(0.75rem, 2vw, 0.95rem);
+  font-size: clamp(0.72rem, 1.4vw, 0.9rem);
   line-height: 1.2;
   letter-spacing: 0.02em;
   text-align: center;
   overflow-wrap: anywhere;
-  transition: color 0.18s ease;
+  padding: 0.25rem 0.7rem;
+  background: #120b29;
+  box-shadow:
+    0 0 0 2px #4b388f,
+    0 4px 0 2px rgb(0 0 0 / 0.35);
+  transition:
+    color 0.18s ease,
+    box-shadow 0.18s ease;
 }
 
-/* Hover / foco de teclado: elevación + halo del color de la tecnología. */
+/* Hover / foco de teclado: la medalla se levanta y revela el molde; la
+   placa se tiñe de oro con su anillo. */
 .medal:is(:hover, :focus-visible) .medal-art {
-  transform: translateY(-2px) scale(1.03);
+  transform: translateY(-12%) scale(1.05);
   filter: drop-shadow(0 6px 7px rgb(0 0 0 / 0.5))
     drop-shadow(0 0 13px color-mix(in srgb, var(--tech) 65%, transparent));
 }
 
 .medal:is(:hover, :focus-visible) .medal-name {
   color: var(--gold);
+  box-shadow:
+    0 0 0 2px var(--gold),
+    0 4px 0 2px rgb(0 0 0 / 0.35);
+}
+
+/* Hueco vacío: molde circular tenue y punteado, decorativo. */
+.medal-slot--empty {
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+}
+
+.mold-circle {
+  width: 52%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #140d2b;
+  border: 2px dashed #4b388f;
+  box-shadow: inset 0 4px 6px rgb(0 0 0 / 0.6);
+  opacity: 0.75;
 }
 
 /* --- destello (recorrido inclinado dentro de la silueta) ----- */
@@ -303,6 +389,18 @@
   }
 }
 
+/* Móvil: dos columnas (prototipo) con la placa más compacta. */
+@media (max-width: 560px) {
+  .medal-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .medal-name {
+    padding: 0.25rem 0.4rem;
+    overflow-wrap: normal;
+  }
+}
+
 /* --- movimiento reducido ------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
@@ -315,6 +413,10 @@
 
   .medal:is(:hover, :focus-visible) .medal-art {
     transform: none;
+  }
+
+  .medal-stage::before {
+    transition: none;
   }
 
   /* Sin destello ni chispas: la realce queda en color + halo estático. */
@@ -331,12 +433,6 @@
 /* --- móvil ---------------------------------------------------- */
 
 @media (max-width: 520px) {
-  .medal-slot {
-    box-shadow:
-      inset 2px 2px 0 rgb(0 0 0 / 0.4),
-      inset -2px -2px 0 rgb(255 255 255 / 0.09);
-  }
-
   .tech-dialog {
     padding: 2rem 1.2rem 1.6rem;
   }

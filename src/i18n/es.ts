@@ -36,6 +36,10 @@ const es = {
   },
   tech: {
     title: "tecnologías",
+    filter: "Categoría",
+    prevCategory: "Categoría anterior",
+    nextCategory: "Categoría siguiente",
+    medalCount: (n: number) => (n === 1 ? "1 tecnología" : `${n} tecnologías`),
     groups: {
       all: "Todas",
       frontend: "Frontend",
