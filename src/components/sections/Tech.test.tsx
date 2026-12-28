@@ -12,7 +12,8 @@ afterEach(() => {
   hook.mockReset();
 });
 
-// Tres categorías: frontend (dos medallas), backend y tools (una cada una).
+// Cuatro categorías: frontend (dos medallas) y una medalla en backend,
+// devops y other. Los ids determinan la etiqueta del pestaña vía i18n.
 const GROUPS: TechUsageGroup[] = [
   {
     id: "frontend",
@@ -49,8 +50,12 @@ const GROUPS: TechUsageGroup[] = [
     ],
   },
   {
-    id: "tools",
+    id: "devops",
     items: [{ name: "Docker", count: 4, svgPath: "M4 12", hex: "2496ED", projects: [] }],
+  },
+  {
+    id: "other",
+    items: [{ name: "Python", count: 2, svgPath: "M9 9", hex: "3776AB", projects: [] }],
   },
 ];
 
@@ -74,21 +79,35 @@ describe("Tech — medallero", () => {
     expect(retry).toHaveBeenCalledTimes(1);
   });
 
-  it("pinta una pestaña por categoría y, por defecto, las medallas del primer grupo", () => {
+  it("«Todas» es la primera pestaña, está activa por defecto y muestra todas las tecnologías", () => {
     renderSuccess();
 
-    // Labels reales del idioma por defecto en tests (es).
-    for (const label of ["Frontend", "Backend", "Herramientas"])
+    // Labels reales del idioma por defecto en tests (es), con los renombrados
+    // (devops → «DevOps», other → «Otros»).
+    const tabNames = [...document.querySelectorAll(".pocket-tabs button")].map((b) =>
+      b.textContent?.trim(),
+    );
+    expect(tabNames[0]).toBe("Todas");
+    for (const label of ["Todas", "Frontend", "Backend", "DevOps", "Otros"])
       expect(screen.getByRole("button", { name: label })).toBeTruthy();
 
-    // El primer grupo está activo por defecto y solo se pintan sus medallas.
-    expect(screen.getByRole("button", { name: "Frontend" }).getAttribute("aria-pressed")).toBe(
-      "true",
-    );
-    expect(screen.getByRole("button", { name: "HTML" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "React" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Java" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Docker" })).toBeNull();
+    // «Todas» activa por defecto: se pintan las medallas de TODAS las categorías.
+    expect(screen.getByRole("button", { name: "Todas" }).getAttribute("aria-pressed")).toBe("true");
+    for (const name of ["HTML", "React", "Java", "Docker", "Python"])
+      expect(screen.getByRole("button", { name })).toBeTruthy();
+  });
+
+  it("la última fila se completa con huecos vacíos decorativos (aria-hidden, sin foco)", () => {
+    renderSuccess();
+
+    // 5 medallas y 6 columnas (el valor por defecto; en jsdom no hay
+    // ResizeObserver): la última fila necesita 1 hueco para quedar completa.
+    const empties = [...document.querySelectorAll(".medal-slot--empty")];
+    expect(empties).toHaveLength(1);
+    for (const slot of empties) {
+      expect(slot.getAttribute("aria-hidden")).toBe("true");
+      expect(slot.querySelector("button, a, [tabindex]")).toBeNull();
+    }
   });
 
   it("no pinta ningún conteo xN", () => {
@@ -116,12 +135,12 @@ describe("Tech — medallero", () => {
   it("al pulsar una pestaña muestra las medallas de ese grupo y quita el activo anterior", () => {
     renderSuccess();
 
-    fireEvent.click(screen.getByRole("button", { name: "Herramientas" }));
+    fireEvent.click(screen.getByRole("button", { name: "DevOps" }));
 
-    expect(screen.getByRole("button", { name: "Herramientas" }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: "DevOps" }).getAttribute("aria-pressed")).toBe(
       "true",
     );
-    expect(screen.getByRole("button", { name: "Frontend" }).getAttribute("aria-pressed")).toBe(
+    expect(screen.getByRole("button", { name: "Todas" }).getAttribute("aria-pressed")).toBe(
       "false",
     );
     expect(screen.getByRole("button", { name: "Docker" })).toBeTruthy();
@@ -142,7 +161,8 @@ describe("Tech — medallero", () => {
     render(<Tech />);
     expect(screen.getByRole("button", { name: "Frontend" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Backend" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Herramientas" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "DevOps" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Otros" })).toBeNull();
   });
 });
 

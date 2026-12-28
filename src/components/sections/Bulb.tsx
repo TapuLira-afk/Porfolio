@@ -284,11 +284,21 @@ export default function Bulb() {
       } else return;
     };
 
+    // En pantallas táctiles, cancelar el touchstart evita que el navegador
+    // derive un click de compatibilidad después del toque (el ratón no genera
+    // touchstart). Hace falta: cuando tapThrough cede el toque a un control
+    // (p. ej. una medalla bajo la bombilla), el click de compatibilidad
+    // posterior caería sobre lo recién activado y un <dialog> con cierre por
+    // backdrop se cerraría en el mismo gesto. El arrastre usa pointer events
+    // y no se ve afectado.
+    const onTouchStart = (e: TouchEvent) => e.preventDefault();
+
     pull.addEventListener("pointerdown", onDown);
     pull.addEventListener("pointermove", onMove);
     pull.addEventListener("pointerup", endDrag);
     pull.addEventListener("pointercancel", endDrag);
     pull.addEventListener("keydown", onKey);
+    pull.addEventListener("touchstart", onTouchStart, { passive: false });
 
     const frame = (now: number) => {
       const dt = Math.min((now - last) / 1000, CONFIG.maxDt);
@@ -443,6 +453,7 @@ export default function Bulb() {
       pull.removeEventListener("pointerup", endDrag);
       pull.removeEventListener("pointercancel", endDrag);
       pull.removeEventListener("keydown", onKey);
+      pull.removeEventListener("touchstart", onTouchStart);
     };
   }, []);
 

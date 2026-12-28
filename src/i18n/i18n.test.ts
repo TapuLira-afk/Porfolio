@@ -22,6 +22,15 @@ describe("i18n: sección de tecnologías (medallero)", () => {
     }
   });
 
+  it("«Todas» y los renombrados de categoría (DevOps, Otros) existen en ES y EN", () => {
+    expect(es.tech.groups.all).toBe("Todas");
+    expect(en.tech.groups.all).toBe("All");
+    expect(es.tech.groups.devops).toBe("DevOps");
+    expect(en.tech.groups.devops).toBe("DevOps");
+    expect(es.tech.groups.other).toBe("Otros");
+    expect(en.tech.groups.other).toBe("Other");
+  });
+
   it("el diálogo tiene sus textos en ES y EN", () => {
     expect(es.tech.dialog.usedIn).toBeTruthy();
     expect(en.tech.dialog.usedIn).toBeTruthy();

@@ -38,12 +38,13 @@ const en: Dict = {
   tech: {
     title: "technologies",
     groups: {
+      all: "All",
       frontend: "Frontend",
       backend: "Backend",
       databases: "Databases",
       testing: "Testing",
-      devops: "DevOps & deployment",
-      other: "Other languages",
+      devops: "DevOps",
+      other: "Other",
       tools: "Tools",
     },
     dialog: {
