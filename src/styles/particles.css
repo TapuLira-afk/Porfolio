@@ -1,0 +1,25 @@
+/* Capa CSS del fondo de partículas (WebGL2). Las dos primeras reglas son el
+   CSS de react-bits; .particles-bg ancla el contenedor al viewport, detrás
+   del contenido y sin capturar punteros. Va después de .particles-container
+   para ganar el empate de especificidad. */
+.particles-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.particles-canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.particles-bg {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+}

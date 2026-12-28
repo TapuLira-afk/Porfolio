@@ -1,8 +1,9 @@
 /* Fondo pixel-art: los objetos tech (Tux, GitHub, VS Code, Arch, «ASCII» y el
    logo) son sprites PNG monocromos en lavanda con fondo transparente, tomadas
    de docs/style-reference/objetos/ y esparcidas por los bordes de la pantalla;
-   las estrellas pixel parpadean entre medias. Los sprites se escalan con
-   image-rendering: pixelated para conservar sus bordes duros. */
+   las estrellas pixel parpadean entre medias y seis copias pequeñas de los
+   objetos derivan muy despacio por las bandas laterales. Los sprites se
+   escalan con image-rendering: pixelated para conservar sus bordes duros. */
 import arch from "../../assets/objetos/arch.png";
 import ascii from "../../assets/objetos/ascii.png";
 import github from "../../assets/objetos/github.png";
@@ -89,6 +90,81 @@ const stars = [
   [44, 68],
 ];
 
+/* Objetos que se suman al cielo de estrellas: derivan muy despacio (34–44 s,
+   ida y vuelta) en las bandas laterales y con opacidad baja, para no competir
+   con el contenido. Mismos PNG que los anclajes de los bordes, más pequeños y
+   transparentes; la animación vive en .drifter (base.css). */
+type Drifter = {
+  src: string;
+  w: number;
+  h: number;
+  x: number;
+  y: number;
+  size: number;
+  dur: number;
+  delay: number;
+  dx: number;
+  dy: number;
+  rot: number;
+};
+
+const drifters: Drifter[] = [
+  { src: tux, w: 332, h: 400, x: 9, y: 58, size: 34, dur: 38, delay: -4, dx: 10, dy: -16, rot: -5 },
+  { src: arch, w: 396, h: 396, x: 16, y: 12, size: 28, dur: 44, delay: -8, dx: 12, dy: 10, rot: 4 },
+  {
+    src: logoMorado,
+    w: 400,
+    h: 396,
+    x: 24,
+    y: 86,
+    size: 30,
+    dur: 34,
+    delay: -24,
+    dx: -10,
+    dy: -12,
+    rot: 7,
+  },
+  {
+    src: ascii,
+    w: 400,
+    h: 120,
+    x: 62,
+    y: 88,
+    size: 54,
+    dur: 40,
+    delay: -16,
+    dx: 10,
+    dy: -10,
+    rot: -3,
+  },
+  {
+    src: github,
+    w: 400,
+    h: 400,
+    x: 78,
+    y: 12,
+    size: 30,
+    dur: 42,
+    delay: -12,
+    dx: -12,
+    dy: 14,
+    rot: 6,
+  },
+  {
+    src: vscode,
+    w: 400,
+    h: 400,
+    x: 84,
+    y: 76,
+    size: 32,
+    dur: 36,
+    delay: -20,
+    dx: -8,
+    dy: -14,
+    rot: -8,
+  },
+];
+
 export default function Doodles() {
   return (
     <div className="doodles" aria-hidden="true">
@@ -97,6 +173,31 @@ export default function Doodles() {
           key={`s${i}`}
           className="star"
           style={{ left: `${x}%`, top: `${y}%`, animationDelay: `${(i % 5) * 0.6}s` }}
+        />
+      ))}
+
+      {drifters.map(({ src, w, h, x, y, size, dur, delay, dx, dy, rot }, i) => (
+        <img
+          key={`dr${i}`}
+          className="drifter"
+          src={src}
+          alt=""
+          width={w}
+          height={h}
+          decoding="async"
+          draggable={false}
+          style={
+            {
+              left: `${x}%`,
+              top: `${y}%`,
+              width: size,
+              "--dur": `${dur}s`,
+              "--delay": `${delay}s`,
+              "--dx": `${dx}px`,
+              "--dy": `${dy}px`,
+              "--rot": `${rot}deg`,
+            } as React.CSSProperties
+          }
         />
       ))}
 

@@ -2,6 +2,7 @@
 @import "./styles/fonts.css";
 @import "./styles/tokens.css";
 @import "./styles/base.css";
+@import "./styles/particles.css";
 @import "./styles/dialog.css";
 @import "./styles/sections.css";
 @import "./styles/medals.css";

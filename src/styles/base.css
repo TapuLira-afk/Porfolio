@@ -115,8 +115,29 @@ main {
     0 4px white;
 }
 
+.drifter {
+  position: absolute;
+  /* Mismo pixel-art que los anclajes: bordes duros y deriva muy lenta
+     (34–44 s, ida y vuelta). Las variables (--dur, --dx…) las fija cada
+     objeto desde Doodles.tsx; con reduced-motion la animación se apaga. */
+  image-rendering: pixelated;
+  opacity: 0.5;
+  animation: drift var(--dur, 36s) ease-in-out var(--delay, 0s) infinite alternate;
+}
+
+@keyframes drift {
+  from {
+    transform: translate3d(0, 0, 0) rotate(var(--rot, 0deg));
+  }
+  to {
+    transform: translate3d(var(--dx, 10px), var(--dy, -14px), 0)
+      rotate(calc(var(--rot, 0deg) + 5deg));
+  }
+}
+
 @media (max-width: 1200px) {
-  .doodle {
+  .doodle,
+  .drifter {
     opacity: 0.3;
   }
 }
@@ -164,6 +185,7 @@ main {
 
   .star,
   .caret,
+  .drifter,
   .dialog-next .pixel-hand {
     animation: none !important;
   }
