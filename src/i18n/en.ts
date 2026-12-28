@@ -37,7 +37,19 @@ const en: Dict = {
   },
   tech: {
     title: "technologies",
-    groups: { frontend: "Frontend", backend: "Backend", tools: "Tools" },
+    groups: {
+      frontend: "Frontend",
+      backend: "Backend",
+      databases: "Databases",
+      testing: "Testing",
+      devops: "DevOps & deployment",
+      other: "Other languages",
+      tools: "Tools",
+    },
+    dialog: {
+      usedIn: "used in",
+      close: "close",
+    },
   },
   projects: {
     title: "projects",

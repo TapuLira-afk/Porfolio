@@ -9,7 +9,7 @@ type State =
 
 type StateWithRetry = State & { retry: () => void };
 
-function slugify(s: string): string {
+export function slugify(s: string): string {
   return s
     .toLowerCase()
     .normalize("NFD")

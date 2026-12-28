@@ -36,10 +36,19 @@ const es = {
   },
   tech: {
     title: "tecnologías",
-    groups: { frontend: "Frontend", backend: "Backend", tools: "Herramientas" } as Record<
-      string,
-      string
-    >,
+    groups: {
+      frontend: "Frontend",
+      backend: "Backend",
+      databases: "Bases de datos",
+      testing: "Testing",
+      devops: "DevOps y despliegue",
+      other: "Otros lenguajes",
+      tools: "Herramientas",
+    } as Record<string, string>,
+    dialog: {
+      usedIn: "usado en",
+      close: "cerrar",
+    },
   },
   projects: {
     title: "proyectos",

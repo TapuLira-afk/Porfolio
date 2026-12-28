@@ -1,13 +1,22 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage } from "../../i18n/LanguageContext";
-import { useTechUsage } from "../../hooks/useTechUsage";
-import ApiTechIcon from "../ui/ApiTechIcon";
+import { useTechUsage, type TechUsageItem } from "../../hooks/useTechUsage";
+import TechMedal from "../ui/TechMedal";
+import TechDialog from "../ui/TechDialog";
 import PixelHand from "../ui/PixelHand";
 
 export default function Tech() {
   const { t } = useLanguage();
   const { status, groups, retry } = useTechUsage();
   const [groupId, setGroupId] = useState<string | null>(null);
+  const [selected, setSelected] = useState<TechUsageItem | null>(null);
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
+
+  // Al cerrarse el diálogo, el foco vuelve a la medalla que lo abrió. El
+  // efecto corre tras desmontar el diálogo (DOM ya actualizado).
+  useEffect(() => {
+    if (selected === null && triggerRef.current) triggerRef.current.focus();
+  }, [selected]);
 
   if (status === "loading")
     return (
@@ -57,22 +66,24 @@ export default function Tech() {
               ))}
             </div>
 
-            <ul className="tech-box">
+            <ul className="medal-grid">
               {group.items.map((item) => (
-                <li className="tech-row" key={item.name}>
-                  <span className="tech-item">
-                    <ApiTechIcon
-                      tech={{ nombre: item.name, svgPath: item.svgPath, hex: item.hex }}
-                    />
-                    <span className="tech-name">{item.name}</span>
-                  </span>
-                  <span className="tech-count">x{item.count}</span>
+                <li className="medal-cell" key={item.name}>
+                  <TechMedal
+                    item={item}
+                    onOpen={(trigger) => {
+                      triggerRef.current = trigger;
+                      setSelected(item);
+                    }}
+                  />
                 </li>
               ))}
             </ul>
           </div>
         )}
       </div>
+
+      {selected && <TechDialog item={selected} onClose={() => setSelected(null)} />}
     </section>
   );
 }

@@ -54,13 +54,56 @@ describe("useTechUsage", () => {
       {
         id: "frontend",
         items: [
-          { name: "React", count: 2, svgPath: "", hex: "" }, // suma ejercicios + proyectos
-          { name: "CSS", count: 1, svgPath: "", hex: "" }, // empate alfabético antes que HTML
-          { name: "HTML", count: 1, svgPath: "", hex: "" },
+          {
+            name: "React",
+            count: 2,
+            svgPath: "",
+            hex: "",
+            projects: [
+              { name: "ej-react", slug: "ej-react" }, // suma ejercicios + proyectos
+              { name: "pro-1", slug: "pro-1" },
+            ],
+          },
+          {
+            name: "CSS",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "ej-html", slug: "ej-html" }], // empate alfabético antes que HTML
+          },
+          {
+            name: "HTML",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "ej-html", slug: "ej-html" }],
+          },
         ],
       },
-      { id: "backend", items: [{ name: "Spring Boot", count: 1, svgPath: "", hex: "" }] },
-      { id: "tools", items: [{ name: "Redis", count: 1, svgPath: "", hex: "" }] }, // desconocida → tools
+      {
+        id: "backend",
+        items: [
+          {
+            name: "Spring Boot",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          },
+        ],
+      },
+      {
+        id: "tools",
+        items: [
+          {
+            name: "Redis",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          },
+        ],
+      }, // desconocida → tools
     ]);
   });
 
@@ -78,10 +121,120 @@ describe("useTechUsage", () => {
       {
         id: "frontend",
         items: [
-          { name: "HTML", count: 1, svgPath: "M12 2", hex: "E34F26" },
-          { name: "React", count: 1, svgPath: "M6 0", hex: "61DAFB" },
+          {
+            name: "HTML",
+            count: 1,
+            svgPath: "M12 2",
+            hex: "E34F26",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          },
+          {
+            name: "React",
+            count: 1,
+            svgPath: "M6 0",
+            hex: "61DAFB",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          },
         ],
       },
+    ]);
+  });
+
+  it("cuenta una vez los proyectos que salen en los dos ficheros (dedupe por nombre)", async () => {
+    // Regresión: tdsgt/Project-2026 están en projects.json Y en proyectos.json;
+    // sin dedupe se contaban doble en el medallero.
+    const dup = () => entry("tdsgt", [tech("Angular"), tech("Java")]);
+    fetchMock.mockImplementation((url: string) =>
+      json(url.endsWith("proyectos.json") ? [dup()] : [dup()]),
+    );
+    const useTechUsage = await loadUseTechUsage();
+    const { result } = renderHook(() => useTechUsage());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    const flat = result.current.groups.flatMap((g) => g.items);
+    expect(flat).toEqual([
+      {
+        name: "Angular",
+        count: 1,
+        svgPath: "",
+        hex: "",
+        projects: [{ name: "tdsgt", slug: "tdsgt" }],
+      },
+      {
+        name: "Java",
+        count: 1,
+        svgPath: "",
+        hex: "",
+        projects: [{ name: "tdsgt", slug: "tdsgt" }],
+      },
+    ]);
+  });
+
+  it("genera el slug enlazable de cada proyecto (mismo criterio que useProjects)", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith("proyectos.json")
+        ? json([
+            entry("El-Reloj-del-Juicio-Final", [tech("HTML")]),
+            entry("game_card", [tech("HTML")]),
+          ])
+        : json([]),
+    );
+    const useTechUsage = await loadUseTechUsage();
+    const { result } = renderHook(() => useTechUsage());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    expect(result.current.groups[0].items[0].projects).toEqual([
+      { name: "El-Reloj-del-Juicio-Final", slug: "el-reloj-del-juicio-final" },
+      { name: "game_card", slug: "game-card" },
+    ]);
+  });
+
+  it("las tecnologías excluidas (Laya, Vite) no aparecen en ninguna categoría", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith("proyectos.json")
+        ? json([entry("tdsgt", [tech("Laya"), tech("Angular"), tech("Vite"), tech("HTML")])])
+        : json([]),
+    );
+    const useTechUsage = await loadUseTechUsage();
+    const { result } = renderHook(() => useTechUsage());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    const names = result.current.groups.flatMap((g) => g.items.map((i) => i.name));
+    expect(names).toEqual(["Angular", "HTML"]); // empate → alfabético; ni Laya ni Vite
+  });
+
+  it("reparte cada tecnología en su categoría (databases, testing, devops, other)", async () => {
+    fetchMock.mockImplementation((url: string) =>
+      url.endsWith("proyectos.json")
+        ? json([
+            entry("p", [
+              tech("PostgreSQL"),
+              tech("MongoDB"),
+              tech("Vitest"),
+              tech("k6"),
+              tech("Docker"),
+              tech("K3s"),
+              tech("Python"),
+            ]),
+          ])
+        : json([]),
+    );
+    const useTechUsage = await loadUseTechUsage();
+    const { result } = renderHook(() => useTechUsage());
+    await waitFor(() => expect(result.current.status).toBe("success"));
+
+    // Orden de TECH_GROUP_IDS (frontend/backend vacíos se omiten) y alfabético dentro.
+    expect(result.current.groups.map((g) => g.id)).toEqual([
+      "databases",
+      "testing",
+      "devops",
+      "other",
+    ]);
+    expect(result.current.groups.map((g) => g.items.map((i) => i.name))).toEqual([
+      ["MongoDB", "PostgreSQL"],
+      ["k6", "Vitest"],
+      ["Docker", "K3s"],
+      ["Python"],
     ]);
   });
 
@@ -102,8 +255,20 @@ describe("useTechUsage", () => {
       {
         id: "tools",
         items: [
-          { name: "constructor", count: 1, svgPath: "", hex: "" }, // orden alfabético tras empate
-          { name: "toString", count: 1, svgPath: "", hex: "" },
+          {
+            name: "constructor",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          }, // orden alfabético tras empate
+          {
+            name: "toString",
+            count: 1,
+            svgPath: "",
+            hex: "",
+            projects: [{ name: "pro-1", slug: "pro-1" }],
+          },
         ],
       },
     ]);

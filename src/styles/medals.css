@@ -1,0 +1,303 @@
+/* ============================================================
+   MEDALLERO DE TECNOLOGÍAS
+   Cada tecnología es una medalla metálica recortada a la silueta
+   de su logo (ver MedalArt.tsx): relleno del color de la tecnología,
+   velo diagonal, borde doble (oscuro + degradado oro↔lila) que
+   sigue el contorno, relieve y halo de color. Al pasar el puntero
+   (o al enfocar con teclado): destello, elevación y chispas pixel.
+   Todo se apaga con prefers-reduced-motion.
+   ============================================================ */
+
+/* --- rejilla ------------------------------------------------ */
+
+.medal-grid {
+  margin: 0;
+  padding: 0.5rem 0 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(116px, 1fr));
+  gap: 1.6rem 0.5rem;
+  justify-items: center;
+}
+
+.medal-cell {
+  display: flex;
+}
+
+/* --- medalla ------------------------------------------------- */
+
+.medal {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0.4rem;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--floor);
+  font-family: var(--font-pixel);
+}
+
+.medal-art {
+  width: 88px;
+  height: 88px;
+  /* Relieve: sombra suave bajo la silueta metálica. */
+  filter: drop-shadow(0 3px 4px rgb(0 0 0 / 0.55));
+  transition:
+    transform 0.18s ease,
+    filter 0.18s ease;
+}
+
+.medal-name {
+  font-size: 0.95rem;
+  letter-spacing: 0.02em;
+  text-align: center;
+  transition: color 0.18s ease;
+}
+
+/* Hover / foco de teclado: elevación + halo del color de la tecnología. */
+.medal:is(:hover, :focus-visible) .medal-art {
+  transform: translateY(-2px) scale(1.03);
+  filter: drop-shadow(0 6px 7px rgb(0 0 0 / 0.5))
+    drop-shadow(0 0 13px color-mix(in srgb, var(--tech) 65%, transparent));
+}
+
+.medal:is(:hover, :focus-visible) .medal-name {
+  color: var(--gold);
+}
+
+/* --- destello (recorrido inclinado dentro de la silueta) ----- */
+
+.medal-shine {
+  transform: skewX(-18deg);
+  transform-box: view-box;
+  transform-origin: center;
+}
+
+.medal:is(:hover, :focus-visible) .medal-shine {
+  animation: medal-shine 0.85s cubic-bezier(0.3, 0, 0.2, 1);
+}
+
+@keyframes medal-shine {
+  from {
+    transform: skewX(-18deg) translateX(0);
+  }
+  to {
+    transform: skewX(-18deg) translateX(54px);
+  }
+}
+
+/* --- chispas pixel (estrella de plus en box-shadow) ---------- */
+
+.medal::before,
+.medal::after {
+  content: "";
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.medal::before {
+  top: 0;
+  right: 16%;
+  background: var(--gold);
+  box-shadow:
+    4px 0 var(--gold),
+    -4px 0 var(--gold),
+    0 4px var(--gold),
+    0 -4px var(--gold);
+}
+
+.medal::after {
+  bottom: 34%;
+  left: 12%;
+  width: 3px;
+  height: 3px;
+  background: var(--floor);
+  box-shadow:
+    3px 0 var(--floor),
+    -3px 0 var(--floor),
+    0 3px var(--floor),
+    0 -3px var(--floor);
+}
+
+.medal:is(:hover, :focus-visible)::before {
+  animation: star-pop 0.7s ease-out;
+}
+
+.medal:is(:hover, :focus-visible)::after {
+  animation: star-pop 0.7s ease-out 0.18s;
+}
+
+@keyframes star-pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(0deg);
+  }
+  35% {
+    opacity: 1;
+    transform: scale(1.15) rotate(45deg);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.6) rotate(90deg);
+  }
+}
+
+/* --- diálogo de la medalla ---------------------------------- */
+
+.tech-dialog {
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(92vw, 380px);
+  max-height: 86svh;
+  overflow-y: auto;
+  padding: 2.4rem 1.6rem 1.9rem;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.55rem;
+  text-align: center;
+  color: var(--ink);
+  /* La misma identidad «pocket-box» del resto del sitio. */
+  background: var(--box);
+  border: 4px solid #fff;
+  box-shadow:
+    inset 0 0 0 3px var(--box),
+    inset 0 0 0 5px #fff,
+    8px 8px var(--space-deep);
+}
+
+.tech-dialog::backdrop {
+  background: rgb(10 10 10 / 0.72);
+}
+
+.tech-dialog-close {
+  position: absolute;
+  top: 0.4rem;
+  right: 0.5rem;
+  min-width: 2.4rem;
+  min-height: 2.4rem;
+  display: grid;
+  place-items: center;
+  background: none;
+  border: 0;
+  cursor: pointer;
+  color: var(--grey);
+  font-family: var(--font-pixel);
+  font-size: 1.1rem;
+  transition: color 0.15s ease;
+}
+
+.tech-dialog-close:is(:hover, :focus-visible) {
+  color: var(--floor);
+}
+
+.medal-art-lg {
+  width: 132px;
+  height: 132px;
+}
+
+.tech-dialog-name {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-pixel);
+  font-size: 1.5rem;
+  color: var(--floor);
+  overflow-wrap: anywhere;
+}
+
+.tech-dialog-cat {
+  margin: 0;
+  font-family: var(--font-pixel);
+  font-size: 0.8rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--lilac);
+}
+
+.tech-dialog-used {
+  margin: 0.7rem 0 0;
+  font-family: var(--font-pixel);
+  font-size: 0.85rem;
+  color: var(--grey);
+}
+
+.tech-dialog-list {
+  margin: 0.1rem 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+}
+
+.tech-dialog-list a {
+  color: var(--floor);
+  text-decoration-line: underline;
+  text-decoration-color: var(--lilac);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+  transition: color 0.15s ease;
+}
+
+.tech-dialog-list a:is(:hover, :focus-visible) {
+  color: var(--gold);
+  text-decoration-color: var(--gold);
+}
+
+/* --- movimiento reducido ------------------------------------- */
+
+@media (prefers-reduced-motion: reduce) {
+  .medal-art,
+  .medal-name,
+  .tech-dialog-close,
+  .tech-dialog-list a {
+    transition: none;
+  }
+
+  .medal:is(:hover, :focus-visible) .medal-art {
+    transform: none;
+  }
+
+  /* Sin destello ni chispas: la realce queda en color + halo estático. */
+  .medal-shine {
+    display: none;
+  }
+
+  .medal::before,
+  .medal::after {
+    animation: none !important;
+  }
+}
+
+/* --- móvil ---------------------------------------------------- */
+
+@media (max-width: 520px) {
+  .medal-grid {
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 1.2rem 0.35rem;
+  }
+
+  .medal-art {
+    width: 76px;
+    height: 76px;
+  }
+
+  .medal-name {
+    font-size: 0.85rem;
+  }
+
+  .tech-dialog {
+    padding: 2rem 1.2rem 1.6rem;
+  }
+
+  .medal-art-lg {
+    width: 108px;
+    height: 108px;
+  }
+}

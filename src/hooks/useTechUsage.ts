@@ -1,12 +1,17 @@
 import { useEffect, useState } from "react";
 import { TECH_GROUP_IDS, techCategoryOf, type TechCategoryId } from "../data/technologies";
+import { slugify } from "./useProjects";
 import type { ProjectJson } from "../types/projects";
+
+export type TechUsageProject = { name: string; slug: string };
 
 export type TechUsageItem = {
   name: string;
   count: number;
   svgPath: string;
   hex: string;
+  // Proyectos donde se usa (para el enlace del diálogo de la medalla).
+  projects: TechUsageProject[];
 };
 export type TechUsageGroup = { id: TechCategoryId; items: TechUsageItem[] };
 
@@ -39,23 +44,40 @@ function fetchJson(file: string): Promise<ProjectJson[]> {
 
 function buildGroups(entries: ProjectJson[]): TechUsageGroup[] {
   // Conteo + datos del icono (svgPath/hex son consistentes entre entradas;
-  // se conserva el primero visto).
-  const counts = new Map<string, { count: number; svgPath: string; hex: string }>();
+  // se conserva el primero visto) + lista de proyectos donde se usa.
+  const stats = new Map<
+    string,
+    {
+      count: number;
+      svgPath: string;
+      hex: string;
+      projects: TechUsageProject[];
+    }
+  >();
   for (const entry of entries)
     for (const tech of entry.tecnologias ?? []) {
-      const prev = counts.get(tech.nombre);
-      counts.set(tech.nombre, {
+      if (techCategoryOf(tech.nombre) === null) continue; // excluidas (Laya, Vite)
+      const prev = stats.get(tech.nombre);
+      stats.set(tech.nombre, {
         count: (prev?.count ?? 0) + 1,
         svgPath: prev?.svgPath ?? tech.svgPath,
         hex: prev?.hex ?? tech.hex,
+        projects: [...(prev?.projects ?? []), { name: entry.name, slug: slugify(entry.name) }],
       });
     }
 
   const byCategory = new Map<TechCategoryId, TechUsageItem[]>();
-  for (const [name, icon] of counts) {
+  for (const [name, icon] of stats) {
     const id = techCategoryOf(name);
+    if (id === null) continue;
     const items = byCategory.get(id) ?? [];
-    items.push({ name, count: icon.count, svgPath: icon.svgPath, hex: icon.hex });
+    items.push({
+      name,
+      count: icon.count,
+      svgPath: icon.svgPath,
+      hex: icon.hex,
+      projects: icon.projects,
+    });
     byCategory.set(id, items);
   }
 
@@ -82,9 +104,17 @@ export function useTechUsage(): TechUsageState {
     Promise.all([fetchJson("projects.json"), fetchJson("proyectos.json")])
       .then(([exercises, projects]) => {
         if (cancelled) return;
+        // Dedupe por nombre de proyecto: tdsgt y Project-2026 salen en los dos
+        // ficheros y, sin esto, se contaban doble en el medallero.
+        const seen = new Set<string>();
+        const unique = [...exercises, ...projects].filter((p) => {
+          if (seen.has(p.name)) return false;
+          seen.add(p.name);
+          return true;
+        });
         setState({
           status: "success",
-          groups: buildGroups([...exercises, ...projects]),
+          groups: buildGroups(unique),
         });
       })
       .catch(() => {

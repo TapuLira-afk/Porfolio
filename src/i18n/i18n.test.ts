@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import es from "./es";
 import en from "./en";
+import { TECH_GROUP_IDS } from "../data/technologies";
 
 describe("i18n: elipsis tipográfica", () => {
   it("usa … (U+2026) en carga y envío en ambos idiomas", () => {
@@ -8,5 +9,23 @@ describe("i18n: elipsis tipográfica", () => {
     expect(en.loading).toBe("Loading…");
     expect(es.playground.sending).toBe("enviando…");
     expect(en.playground.sending).toBe("sending…");
+  });
+});
+
+describe("i18n: sección de tecnologías (medallero)", () => {
+  it("cada categoría tiene etiqueta en ES y EN", () => {
+    // La paridad estructural no la fuerza tsc (groups va como Record<string,string>):
+    // este test evita que una etiqueta se quede en un solo idioma o falte.
+    for (const id of TECH_GROUP_IDS) {
+      expect(es.tech.groups[id], `es.tech.groups.${id}`).toBeTruthy();
+      expect(en.tech.groups[id], `en.tech.groups.${id}`).toBeTruthy();
+    }
+  });
+
+  it("el diálogo tiene sus textos en ES y EN", () => {
+    expect(es.tech.dialog.usedIn).toBeTruthy();
+    expect(en.tech.dialog.usedIn).toBeTruthy();
+    expect(es.tech.dialog.close).toBeTruthy();
+    expect(en.tech.dialog.close).toBeTruthy();
   });
 });
