@@ -102,20 +102,18 @@ describe("useProjects", () => {
   });
 
   it("un fallo deja el estado en error y retry vuelve a pedir", async () => {
-    fetchMock
-      .mockRejectedValueOnce(new Error("network")) // projects.json
-      .mockResolvedValueOnce(json(RAW)); // proyectos.json
+    fetchMock.mockRejectedValueOnce(new Error("network")); // projects.json
     const useProjects = await loadUseProjects();
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("error"));
     fetchMock.mockResolvedValue(json(RAW));
     result.current.retry();
     await waitFor(() => expect(result.current.status).toBe("success"));
-    expect(fetchMock).toHaveBeenCalledTimes(4); // 2 ficheros × (fallo + reintento)
+    expect(fetchMock).toHaveBeenCalledTimes(2); // 1 fichero × (fallo + reintento)
   });
 });
 
-describe("useProjects fusión por defecto", () => {
+describe("useProjects petición por defecto", () => {
   const urls = () => fetchMock.mock.calls.map(([url]) => url as string);
 
   const mkProject = (name: string, description: string, lenguajes: string[]): ProjectJson => ({
@@ -128,33 +126,27 @@ describe("useProjects fusión por defecto", () => {
     nameUserUrl: "u",
   });
 
-  it("fusiona ambos ficheros por defecto y proyectos.json gana en duplicados", async () => {
+  it("por defecto solo pide projects.json (proyectos.json es su subconjunto topic:proyecto)", async () => {
     const projectsFile = [
       mkProject("Project-2026", "version projects.json", ["JavaScript"]),
       mkProject("Alfa", "solo en projects.json", ["A", "B", "C", "D", "E", "F", "G"]),
     ];
-    const proyectosFile = [
-      mkProject("Project-2026", "version proyectos.json", ["JavaScript", "TypeScript", "Rust"]),
-      mkProject("tdsgt", "solo en proyectos.json", ["Go", "Rust"]),
-    ];
     fetchMock.mockImplementation(async (input) => {
       const u = String(input);
       if (u.endsWith("data/projects.json")) return json(projectsFile);
-      if (u.endsWith("data/proyectos.json")) return json(proyectosFile);
       return { ok: false, status: 404 };
     });
     const useProjects = await loadUseProjects();
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("success"));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
-    expect(urls().some((u) => u.endsWith("data/projects.json"))).toBe(true);
-    expect(urls().some((u) => u.endsWith("data/proyectos.json"))).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(urls().every((u) => u.endsWith("data/projects.json"))).toBe(true);
     const projects = result.current.status === "success" ? result.current.projects : [];
-    // Unión ordenada por nivel (8, 4, 3); el duplicado sale con la versión de proyectos.json.
-    expect(projects.map((p) => p.name)).toEqual(["Alfa", "Project-2026", "tdsgt"]);
+    // Orden por nivel (8, 4); proyectos.json ya no se pide por defecto.
+    expect(projects.map((p) => p.name)).toEqual(["Alfa", "Project-2026"]);
     const dup = projects.find((p) => p.name === "Project-2026");
-    expect(dup?.description).toBe("version proyectos.json");
-    expect(dup?.level).toBe(4);
+    expect(dup?.description).toBe("version projects.json");
+    expect(dup?.level).toBe(2); // 1 lenguaje → nivel 2 (deriveLevel = len + 1)
   });
 
   it("con archivo explícito solo pide ese fichero", async () => {
@@ -170,20 +162,15 @@ describe("useProjects fusión por defecto", () => {
     expect(String(fetchMock.mock.calls[0][0])).toContain("data/proyectos.json");
   });
 
-  it("con lang=en pide los .en de ambos ficheros y cada uno cae a su base si 404", async () => {
+  it("con lang=en pide projects.en.json y cae a su base si 404 (sin pedir proyectos.*)", async () => {
     mockLang.current = "en";
     const projectsBase = [
       mkProject("Project-2026", "project-2026 base", ["JavaScript"]),
       mkProject("Alfa", "alfa base", ["A", "B", "C", "D", "E", "F", "G"]),
     ];
-    const proyectosEn = [
-      mkProject("Project-2026", "project-2026 EN", ["JavaScript", "TypeScript", "Rust"]),
-      mkProject("tdsgt", "tdsgt EN", ["Go", "Rust"]),
-    ];
     fetchMock.mockImplementation(async (input) => {
       const u = String(input);
       if (u.endsWith("data/projects.en.json")) return { ok: false, status: 404 };
-      if (u.endsWith("data/proyectos.en.json")) return json(proyectosEn);
       if (u.endsWith("data/projects.json")) return json(projectsBase);
       return { ok: false, status: 404 };
     });
@@ -191,29 +178,25 @@ describe("useProjects fusión por defecto", () => {
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("success"));
     expect(urls().some((u) => u.endsWith("data/projects.en.json"))).toBe(true);
-    expect(urls().some((u) => u.endsWith("data/proyectos.en.json"))).toBe(true);
     expect(urls().some((u) => u.endsWith("data/projects.json"))).toBe(true);
-    // proyectos.en.json existió: su base no se pidió.
-    expect(urls().every((u) => !u.endsWith("data/proyectos.json"))).toBe(true);
+    // El subconjunto proyectos.* ya no se pide por defecto.
+    expect(urls().every((u) => !u.includes("proyectos"))).toBe(true);
     const projects = result.current.status === "success" ? result.current.projects : [];
-    // Sin perder el otro fichero: Alfa viene del base de projects.json y tdsgt del .en.
-    expect(projects.map((p) => p.name)).toEqual(["Alfa", "Project-2026", "tdsgt"]);
-    expect(projects.find((p) => p.name === "Project-2026")?.description).toBe("project-2026 EN");
+    expect(projects.map((p) => p.name)).toEqual(["Alfa", "Project-2026"]);
+    expect(projects.find((p) => p.name === "Project-2026")?.description).toBe("project-2026 base");
   });
 
-  it("retry limpia la caché de ambos ficheros y reintentar vuelve a pedir los dos", async () => {
+  it("retry limpia la caché y reintentar vuelve a pedir projects.json", async () => {
     fetchMock.mockResolvedValue({ ok: false, status: 500 });
     const useProjects = await loadUseProjects();
     const { result } = renderHook(() => useProjects());
     await waitFor(() => expect(result.current.status).toBe("error"));
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
     fetchMock.mockResolvedValue(json(RAW));
     result.current.retry();
     await waitFor(() => expect(result.current.status).toBe("success"));
-    expect(fetchMock).toHaveBeenCalledTimes(4);
-    const reintentadas = urls().slice(2);
-    expect(reintentadas.some((u) => u.endsWith("data/projects.json"))).toBe(true);
-    expect(reintentadas.some((u) => u.endsWith("data/proyectos.json"))).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    expect(String(fetchMock.mock.calls[1][0])).toContain("data/projects.json");
   });
 });
 

@@ -101,20 +101,16 @@ export function useTechUsage(): TechUsageState {
   useEffect(() => {
     let cancelled = false;
     setState({ status: "loading", groups: [] });
-    Promise.all([fetchJson("projects.json"), fetchJson("proyectos.json")])
-      .then(([exercises, projects]) => {
+    // Un único fichero: projects.json es el catálogo completo y proyectos.json
+    // (topic:proyecto) es su subconjunto — el mismo update-projects.yml genera
+    // ambos desde la misma API, así que el superset ya contiene al subconjunto
+    // y el dedupe por nombre dejaba de hace falta.
+    fetchJson("projects.json")
+      .then((entries) => {
         if (cancelled) return;
-        // Dedupe por nombre de proyecto: tdsgt y Project-2026 salen en los dos
-        // ficheros y, sin esto, se contaban doble en el medallero.
-        const seen = new Set<string>();
-        const unique = [...exercises, ...projects].filter((p) => {
-          if (seen.has(p.name)) return false;
-          seen.add(p.name);
-          return true;
-        });
         setState({
           status: "success",
-          groups: buildGroups(unique),
+          groups: buildGroups(entries),
         });
       })
       .catch(() => {

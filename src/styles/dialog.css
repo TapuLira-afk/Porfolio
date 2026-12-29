@@ -537,6 +537,24 @@
   white-space: nowrap;
 }
 
+.mobile-nav a {
+  position: relative;
+}
+
+/* P3-2 (audit impeccable): área táctil invisible ≥24×24 px (WCAG 2.5.8 /
+   tamaño objetivo mínimo). El texto mide ~19 px de alto; el ::after amplía la
+   zona de toque centrada sin mover el layout (absoluto) ni el espaciado
+   visual (verificado: 0 colisiones entre círculos de 24 px a 320/390 px). */
+.mobile-nav a::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100%, 24px);
+  height: max(100%, 24px);
+}
+
 .mobile-nav a.is-active {
   color: var(--floor);
 }

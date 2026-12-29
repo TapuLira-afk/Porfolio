@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import { useLanguage } from "../i18n/LanguageContext";
+import { usePauseOnHidden } from "../hooks/usePauseOnHidden";
 import Doodles from "../components/ui/Doodles";
 import Particles from "../components/ui/Particles";
 import Navbar from "../components/layout/Navbar";
@@ -8,6 +9,7 @@ import Footer from "../components/layout/Footer";
 
 export default function BaseLayout({ children }: { children: ReactNode }) {
   const { t } = useLanguage();
+  usePauseOnHidden(); // P2-1: pausa las animaciones CSS con la pestaña oculta
   return (
     <div className="world">
       <a className="skip-link" href="#contenido">

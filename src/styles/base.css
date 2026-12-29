@@ -190,3 +190,13 @@ main {
     animation: none !important;
   }
 }
+
+/* P2-1 (audit impeccable): con la pestaña oculta, pausa las animaciones CSS
+   (las 7 `infinite`: twinkle, drift, blink, nudge, loader-dots, loader-nudge).
+   !important para ganarle al shorthand `animation:` de cada regla sin importar
+   la especificidad. Las ramas rAF ya se auto-limitan (ver usePauseOnHidden). */
+html.tab-hidden *,
+html.tab-hidden *::before,
+html.tab-hidden *::after {
+  animation-play-state: paused !important;
+}

@@ -15,6 +15,7 @@ dist
 
 # Documentación local de trabajo (referencias de estilo, planes de agentes)
 docs/
+DESIGN.md
 
 # Tests y cobertura
 coverage

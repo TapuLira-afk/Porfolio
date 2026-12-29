@@ -94,8 +94,13 @@ function fetchProjects(file: string, fallback?: string): Promise<Project[]> {
   return promise;
 }
 
-// Archivos pedidos por defecto: el último gana en duplicados (Map por name).
-const DEFAULT_FILES = ["projects.json", "proyectos.json"];
+// Archivos pedidos por defecto: SOLO projects.json (catálogo completo).
+// proyectos.json es su subconjunto `topic:proyecto` — el mismo update-projects.yml
+// genera ambos desde la misma API (github.com/TapuLira-afk), así que el superset
+// siempre contiene al subconjunto y pedir los dos redundaba (~55 KB por montaje).
+// Quien necesite el subconjunto lo pide explícito: useProjects("proyectos.json")
+// (Projects.tsx, el carrusel de repos reales).
+const DEFAULT_FILES = ["projects.json"];
 
 export function useProjects(file?: string): StateWithRetry {
   const { lang } = useLanguage();

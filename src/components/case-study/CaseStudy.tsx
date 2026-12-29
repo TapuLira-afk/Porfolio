@@ -187,7 +187,9 @@ function endpointsContent(api: NonNullable<ReturnType<typeof parseEndpointSectio
       {groups.map((group) => (
         <details key={group.name}>
           <summary>{group.name}</summary>
-          {group.intro ? <p className="case-study__group-intro">{md(group.intro)}</p> : null}
+          {/* div, no p: md() renderiza ReactMarkdown que ya produce <p> anidados
+              (HTML inválido: <p> no puede contener <p>). */}
+          {group.intro ? <div className="case-study__group-intro">{md(group.intro)}</div> : null}
           {epRows(group.entries)}
         </details>
       ))}
@@ -197,7 +199,7 @@ function endpointsContent(api: NonNullable<ReturnType<typeof parseEndpointSectio
           {epRows(entries)}
         </details>
       ))}
-      {tail ? <p className="case-study__tail">{md(tail)}</p> : null}
+      {tail ? <div className="case-study__tail">{md(tail)}</div> : null}
     </>
   );
 }

@@ -36,9 +36,8 @@ async function loadUseTechUsage() {
 }
 
 beforeEach(() => {
-  fetchMock = vi.fn((url: string) =>
-    url.endsWith("proyectos.json") ? json(PROJECTS) : json(EXERCISES),
-  );
+  // El hook pide un único fichero (projects.json, superset de proyectos.json).
+  fetchMock = vi.fn(() => json([...EXERCISES, ...PROJECTS]));
   vi.stubGlobal("fetch", fetchMock);
 });
 
@@ -108,10 +107,8 @@ describe("useTechUsage", () => {
   });
 
   it("conserva el svgPath y el hex de cada tecnología para pintar su icono", async () => {
-    fetchMock.mockImplementation((url: string) =>
-      url.endsWith("proyectos.json")
-        ? json([entry("pro-1", [tech("HTML", "M12 2", "E34F26"), tech("React", "M6 0", "61DAFB")])])
-        : json([]),
+    fetchMock.mockImplementation(() =>
+      json([entry("pro-1", [tech("HTML", "M12 2", "E34F26"), tech("React", "M6 0", "61DAFB")])]),
     );
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
@@ -140,16 +137,19 @@ describe("useTechUsage", () => {
     ]);
   });
 
-  it("cuenta una vez los proyectos que salen en los dos ficheros (dedupe por nombre)", async () => {
-    // Regresión: tdsgt/Project-2026 están en projects.json Y en proyectos.json;
-    // sin dedupe se contaban doble en el medallero.
-    const dup = () => entry("tdsgt", [tech("Angular"), tech("Java")]);
-    fetchMock.mockImplementation((url: string) =>
-      json(url.endsWith("proyectos.json") ? [dup()] : [dup()]),
-    );
+  it("pide un único fichero: projects.json (superset de proyectos.json)", async () => {
+    // Regresión: antes se pedían projects.json Y proyectos.json (55 KB extra
+    // por montaje) con dedupe posterior. projects.json ya lo contiene todo
+    // (mismo update-projects.yml genera ambos desde la misma API).
+    fetchMock.mockImplementation(() => json([entry("tdsgt", [tech("Angular"), tech("Java")])]));
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
     await waitFor(() => expect(result.current.status).toBe("success"));
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const url = String(fetchMock.mock.calls[0][0]);
+    expect(url).toContain("data/projects.json");
+    expect(url).not.toContain("proyectos.json");
 
     const flat = result.current.groups.flatMap((g) => g.items);
     expect(flat).toEqual([
@@ -171,13 +171,11 @@ describe("useTechUsage", () => {
   });
 
   it("genera el slug enlazable de cada proyecto (mismo criterio que useProjects)", async () => {
-    fetchMock.mockImplementation((url: string) =>
-      url.endsWith("proyectos.json")
-        ? json([
-            entry("El-Reloj-del-Juicio-Final", [tech("HTML")]),
-            entry("game_card", [tech("HTML")]),
-          ])
-        : json([]),
+    fetchMock.mockImplementation(() =>
+      json([
+        entry("El-Reloj-del-Juicio-Final", [tech("HTML")]),
+        entry("game_card", [tech("HTML")]),
+      ]),
     );
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
@@ -190,10 +188,8 @@ describe("useTechUsage", () => {
   });
 
   it("las tecnologías excluidas (Laya, Vite) no aparecen en ninguna categoría", async () => {
-    fetchMock.mockImplementation((url: string) =>
-      url.endsWith("proyectos.json")
-        ? json([entry("tdsgt", [tech("Laya"), tech("Angular"), tech("Vite"), tech("HTML")])])
-        : json([]),
+    fetchMock.mockImplementation(() =>
+      json([entry("tdsgt", [tech("Laya"), tech("Angular"), tech("Vite"), tech("HTML")])]),
     );
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
@@ -204,20 +200,18 @@ describe("useTechUsage", () => {
   });
 
   it("reparte cada tecnología en su categoría (databases, testing, devops, other)", async () => {
-    fetchMock.mockImplementation((url: string) =>
-      url.endsWith("proyectos.json")
-        ? json([
-            entry("p", [
-              tech("PostgreSQL"),
-              tech("MongoDB"),
-              tech("Vitest"),
-              tech("k6"),
-              tech("Docker"),
-              tech("K3s"),
-              tech("Python"),
-            ]),
-          ])
-        : json([]),
+    fetchMock.mockImplementation(() =>
+      json([
+        entry("p", [
+          tech("PostgreSQL"),
+          tech("MongoDB"),
+          tech("Vitest"),
+          tech("k6"),
+          tech("Docker"),
+          tech("K3s"),
+          tech("Python"),
+        ]),
+      ]),
     );
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
@@ -242,10 +236,8 @@ describe("useTechUsage", () => {
     // Regresión: "toString"/"constructor" existen en Object.prototype; sin
     // hasOwnProperty la búsqueda leería la propiedad heredada y el ítem
     // desaparecería del render en vez de caer en tools.
-    fetchMock.mockImplementation((url: string) =>
-      url.endsWith("proyectos.json")
-        ? json([entry("pro-1", [tech("toString"), tech("constructor")])])
-        : json([]),
+    fetchMock.mockImplementation(() =>
+      json([entry("pro-1", [tech("toString"), tech("constructor")])]),
     );
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
@@ -274,24 +266,24 @@ describe("useTechUsage", () => {
     ]);
   });
 
-  it("cachea una petición por archivo", async () => {
+  it("cachea la petición: dos montajes comparten un único fetch", async () => {
     const useTechUsage = await loadUseTechUsage();
     const a = renderHook(() => useTechUsage());
     const b = renderHook(() => useTechUsage());
     await waitFor(() => expect(a.result.current.status).toBe("success"));
     await waitFor(() => expect(b.result.current.status).toBe("success"));
-    expect(fetchMock).toHaveBeenCalledTimes(2); // una vez por archivo
+    expect(fetchMock).toHaveBeenCalledTimes(1); // un solo fichero, una sola vez
   });
 
   it("un fallo deja el estado en error y retry vuelve a pedir", async () => {
-    fetchMock.mockRejectedValueOnce(new Error("network")); // primer fetch: projects.json
+    fetchMock.mockRejectedValueOnce(new Error("network")); // projects.json
     const useTechUsage = await loadUseTechUsage();
     const { result } = renderHook(() => useTechUsage());
     await waitFor(() => expect(result.current.status).toBe("error"));
-    expect(fetchMock).toHaveBeenCalledTimes(2); // ambos archivos se pidieron
+    expect(fetchMock).toHaveBeenCalledTimes(1); // el fichero fallido sale de la caché
 
     result.current.retry();
     await waitFor(() => expect(result.current.status).toBe("success"));
-    expect(fetchMock).toHaveBeenCalledTimes(3); // solo se repite el archivo fallido
+    expect(fetchMock).toHaveBeenCalledTimes(2); // se vuelve a pedir
   });
 });

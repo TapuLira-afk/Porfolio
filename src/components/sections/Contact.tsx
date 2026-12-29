@@ -62,6 +62,7 @@ export default function Contact() {
               width={434}
               height={389}
               decoding="async"
+              loading="lazy"
             />
             <div className="contact-bubble">
               <p className="contact-bubble-text">{t.contact.text}</p>
