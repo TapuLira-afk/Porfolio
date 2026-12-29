@@ -200,3 +200,14 @@ html.tab-hidden *::before,
 html.tab-hidden *::after {
   animation-play-state: paused !important;
 }
+
+/* FIX sobre (audit): iconos pixel-art que se pierden la última columna en
+   rasterizadores con clip de borde (el SVG del icono a 16.94px → clip de 16px
+   y el snapping crispEdges empuja la rect de la columna 11 fuera del viewport:
+   se pierde la pared derecha del sobre). `overflow: visible` (el default UA en
+   SVG es hidden) desactiva ese clip sin cambiar layout, currentColor, masks ni
+   crispEdges — cero riesgo visual en motores que ya rasterizan bien (Chromium,
+   Firefox): la geometría del arte está íntegra dentro del viewBox. */
+.pixel-icon {
+  overflow: visible;
+}
