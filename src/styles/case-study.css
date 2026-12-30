@@ -15,7 +15,7 @@
 /* Tarjeta de sección: cada <section> del flujo es un panel autónomo. */
 .case-study__section {
   background: var(--box);
-  border: 2px solid #fff;
+  border: 2px solid var(--ink);
   box-shadow: 6px 6px 0 var(--space-deep);
   padding: clamp(20px, 4vw, 32px);
   margin: 0 0 32px;
@@ -47,7 +47,7 @@
 .case-study h2 {
   margin: 0 0 1.2rem;
   padding-bottom: 0.6rem;
-  border-bottom: 2px dashed rgba(201, 166, 255, 0.55);
+  border-bottom: 2px dashed color-mix(in srgb, var(--lilac) 55%, transparent);
   font-size: 1.5rem;
 }
 
@@ -110,14 +110,14 @@
 .case-study code {
   font-family: inherit;
   font-weight: 700;
-  background: rgba(255, 255, 255, 0.14);
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
   padding: 0.08em 0.35em;
   border-radius: 2px;
   font-size: 1em;
 }
 
 .case-study pre {
-  background: #17171c;
+  background: var(--code);
   border: 3px solid var(--space);
   margin: 0 0 1.2rem;
   padding: 1rem;
@@ -170,7 +170,7 @@
    blanco y sombra dura. */
 .case-study__intro {
   background: var(--box);
-  border: 2px solid #fff;
+  border: 2px solid var(--ink);
   box-shadow: 6px 6px 0 var(--space-deep);
   padding: clamp(20px, 4vw, 32px);
   margin: 1.25rem 0 2rem;
@@ -198,7 +198,7 @@
   max-width: 62ch;
   margin: 0 0 1.5rem;
   padding: 14px 18px;
-  background: rgba(244, 196, 106, 0.1);
+  background: color-mix(in srgb, var(--gold) 10%, transparent);
   border: 2px solid var(--gold);
   border-left: 8px solid var(--gold);
   color: var(--ink);
@@ -248,7 +248,7 @@
    overflow-x para móviles: el svg del paquete exige ~760 px. */
 .case-study .scheme {
   overflow-x: auto;
-  background: #17171c;
+  background: var(--code);
   padding: 12px;
   margin: 0 0 16px;
 }
@@ -272,7 +272,7 @@
 
 .case-study .flow li {
   border-top: 6px solid var(--juice);
-  background: #17171c;
+  background: var(--code);
   padding: 12px;
   margin: 0;
   counter-increment: n;
@@ -296,7 +296,7 @@
 /* Pliegues de endpoints: un <details> por grupo, borde blanco y summary
    pixel sobre morado profundo (sin marcadores ni +/−). */
 .case-study details {
-  border: 2px solid #fff;
+  border: 2px solid var(--ink);
   margin: 0 0 12px;
 }
 
@@ -405,7 +405,7 @@
 
 .case-study .case-study__stack-table tr + tr th,
 .case-study .case-study__stack-table tr + tr td {
-  border-top: 2px dashed rgba(201, 166, 255, 0.35);
+  border-top: 2px dashed color-mix(in srgb, var(--lilac) 35%, transparent);
 }
 
 /* Misma escala real que el cuerpo de la ficha (1.25rem): la jerarquía de la
@@ -458,7 +458,7 @@
   }
 
   .case-study .case-study__stack-table tr + tr {
-    border-top: 2px dashed rgba(201, 166, 255, 0.35);
+    border-top: 2px dashed color-mix(in srgb, var(--lilac) 35%, transparent);
   }
 
   .case-study .case-study__stack-table th,

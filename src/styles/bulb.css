@@ -42,13 +42,13 @@
 }
 
 .lb-cord .r-ghost {
-  stroke: #fff;
+  stroke: var(--ink);
   stroke-width: 3;
   filter: blur(2px);
 }
 
 .lb-cord .r-rim {
-  stroke: #0a0a0a;
+  stroke: var(--void);
   stroke-width: 4.6;
 }
 
@@ -58,7 +58,7 @@
 }
 
 .lb-cord .r-hl {
-  stroke: #fff;
+  stroke: var(--ink);
   stroke-width: 1;
   transform: translate(-0.7px, 0);
 }
@@ -169,11 +169,11 @@
 }
 
 .lb-handle .string.h-day {
-  background: #fff;
+  background: var(--ink);
 }
 
 .lb-handle .knob.h-day {
-  border-color: #fff;
+  border-color: var(--ink);
   background: var(--space);
 }
 
@@ -204,7 +204,7 @@
   inset: 0;
   z-index: 0;
   pointer-events: none;
-  background: radial-gradient(ellipse at 50% 20%, #1a0f4d 0%, #0a0626 55%, #030112 100%);
+  background: radial-gradient(ellipse at 50% 20%, var(--abyss) 0%, var(--night) 55%, #030112 100%);
   opacity: calc(1 - var(--lit));
 }
 

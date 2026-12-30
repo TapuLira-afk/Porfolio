@@ -25,10 +25,10 @@
   background:
     radial-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1.5px) 0 0 / 6px 6px,
     radial-gradient(ellipse at 50% 0, #2a1c55, var(--box) 70%);
-  border: 4px solid #fff;
+  border: 4px solid var(--ink);
   box-shadow:
     inset 0 0 0 3px var(--box),
-    inset 0 0 0 5px #fff,
+    inset 0 0 0 5px var(--ink),
     6px 6px var(--space-deep);
   padding: clamp(0.9rem, 2vw, 1.4rem);
 }
@@ -39,7 +39,7 @@
   position: absolute;
   inset: 12px;
   pointer-events: none;
-  --s: linear-gradient(#f4c46a 0 0);
+  --s: linear-gradient(var(--gold) 0 0);
   background:
     var(--s) 0 0,
     var(--s) 100% 0,
@@ -154,7 +154,7 @@
   padding: 0.25rem 0.7rem;
   background: #120b29;
   box-shadow:
-    0 0 0 2px #4b388f,
+    0 0 0 2px var(--space-soft),
     0 4px 0 2px rgb(0 0 0 / 0.35);
   transition:
     color 0.18s ease,
@@ -188,7 +188,7 @@
   aspect-ratio: 1;
   border-radius: 50%;
   background: #140d2b;
-  border: 2px dashed #4b388f;
+  border: 2px dashed var(--space-soft);
   box-shadow: inset 0 4px 6px rgb(0 0 0 / 0.6);
   opacity: 0.75;
 }
@@ -291,15 +291,15 @@
   color: var(--ink);
   /* La misma identidad «pocket-box» del resto del sitio. */
   background: var(--box);
-  border: 4px solid #fff;
+  border: 4px solid var(--ink);
   box-shadow:
     inset 0 0 0 3px var(--box),
-    inset 0 0 0 5px #fff,
+    inset 0 0 0 5px var(--ink),
     8px 8px var(--space-deep);
 }
 
 .tech-dialog::backdrop {
-  background: rgb(10 10 10 / 0.72);
+  background: color-mix(in srgb, var(--void) 72%, transparent);
 }
 
 .tech-dialog-close {

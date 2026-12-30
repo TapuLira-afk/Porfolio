@@ -2,7 +2,7 @@ html {
   color-scheme: dark;
   scroll-behavior: smooth;
   scrollbar-width: thin;
-  scrollbar-color: #fff rgb(10 10 10 / 40%);
+  scrollbar-color: var(--ink) color-mix(in srgb, var(--void) 40%, transparent);
 }
 
 ::-webkit-scrollbar {
@@ -11,12 +11,12 @@ html {
 }
 
 ::-webkit-scrollbar-track {
-  background: rgb(10 10 10 / 40%);
+  background: color-mix(in srgb, var(--void) 40%, transparent);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #fff;
-  border: 3px solid rgb(10 10 10 / 40%);
+  background: var(--ink);
+  border: 3px solid color-mix(in srgb, var(--void) 40%, transparent);
   background-clip: padding-box;
 }
 
@@ -40,10 +40,10 @@ a {
   left: 0.6rem;
   z-index: 100;
   transform: translateY(-250%);
-  border: 3px solid #fff;
+  border: 3px solid var(--ink);
   padding: 0.4rem 0.9rem;
   background: var(--void);
-  color: #fff;
+  color: var(--ink);
   font-family: var(--font-pixel);
   text-transform: uppercase;
 }
@@ -103,7 +103,7 @@ main {
   position: absolute;
   width: 4px;
   height: 4px;
-  background: #fff;
+  background: var(--ink);
   animation: twinkle 3s steps(2) infinite;
 }
 
@@ -168,7 +168,7 @@ main {
      nunca ensancha su contenedor y evita layout shifts al terminar. */
   margin-right: calc(-0.55em - 2px);
   vertical-align: -0.12em;
-  background: #fff;
+  background: var(--ink);
   animation: blink 0.8s steps(2) infinite;
 }
 
